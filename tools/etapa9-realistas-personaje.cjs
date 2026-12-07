@@ -1,0 +1,48 @@
+/* Galería, láminas de contacto y comprobación de PNG. No retoca las fotos originales. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {pathToFileURL}=require('node:url'),{chromium}=require('./browser.cjs');
+const parent=path.resolve(__dirname,'../prototipo/etapa9-realistas-v1');
+const dir=path.resolve(parent,process.argv[2]||'');
+if(!dir.startsWith(parent+path.sep))throw Error('Debe indicarse una carpeta de personaje dentro del paquete.');
+const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
+const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+(async()=>{
+ const m=read(path.join(dir,'manifest.json')),name=m.character;
+ if(!m.images.length||m.images.length!==m.imageCount)throw Error('Cantidad de imágenes incompleta.');
+ for(const i of m.images){const dest=path.join(dir,i.file);if(fs.existsSync(dest)){if(hash(dest)!==hash(i.generationSource))throw Error('Existe otro PNG: '+dest);}else fs.copyFileSync(i.generationSource,dest);}
+ for(const i of m.images){if(!fs.existsSync(path.resolve(dir,i.promptFile)))throw Error('Falta el prompt de '+i.id);for(const ref of i.references){if(!fs.existsSync(path.resolve(dir,ref.file)))throw Error('Falta una referencia de '+i.id+': '+ref.file);}}
+ const card=i=>`<figure><a href="${esc(i.file)}" target="_blank" rel="noopener"><img src="${esc(i.file)}" alt="${esc(name+': '+i.title)}"></a><figcaption><strong>${esc(i.title)}</strong><a href="${esc(i.file)}" download>Descargar PNG original</a>${i.action==='sin_gafas'?'<br>Variante generada; sus lentes forman parte del aspecto habitual.':''}${/perfil/.test(i.id)?'<br>Ángulo generado con apoyo de la lámina corporal.':''}</figcaption></figure>`;
+ const css=`*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#101a28;color:#edf3fa;font:16px system-ui,sans-serif}main{max-width:1420px;margin:auto;padding:28px 22px}h1{font-size:clamp(29px,4vw,45px);margin:9px 0 14px}h2{margin:36px 0 15px;font-size:24px}p{line-height:1.65;color:#c5d3e2;max-width:1000px}.kicker{color:#8be4ce;font-size:12px;font-weight:800;letter-spacing:2px}nav{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}a{color:#9de7d6}nav a{padding:11px 15px;border:1px solid #48617b;border-radius:9px;text-decoration:none}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:850px}figure{margin:0;background:#1b2a40;border:1px solid #3b4e66;border-radius:12px;overflow:hidden}figure img{width:100%;aspect-ratio:2/3;display:block;object-fit:contain;background:#dce3e8}.compare img{aspect-ratio:1/1}figcaption{padding:13px;line-height:1.5;font-size:14px}figcaption strong{display:block;color:#fff}.small{font-size:13px}footer{margin-top:32px;border-top:1px solid #3b4e66;padding-top:15px}@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:650px){main{padding:23px 13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.compare{grid-template-columns:1fr}figcaption{padding:10px;font-size:12px}nav a{flex:1 1 42%;text-align:center}}`;
+ const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · Modelos fotorrealistas</title><style>${css}</style></head><body><main><p class="kicker">ETAPA 9 · REFERENCIAS FOTORREALISTAS · LOCAL</p><h1>${esc(name)} · ${m.images.length} imágenes</h1><p>${esc(m.description)} ${esc(m.referenceIntro||'La foto original del rostro tiene prioridad en cada generación.')}</p><nav><a href="#poses">Ver poses</a><a href="vista_general.png">Lámina general</a><a href="comparacion_rostro.png">Comparación del rostro</a><a href="LEEME.txt">Referencias y uso</a><a href="manifest.json">Datos y prompts</a></nav><h2>Identidad de referencia</h2><section class="compare"><figure><a href="${esc(m.mainFaceReference)}" target="_blank"><img src="${esc(m.mainFaceReference)}" alt="Referencia principal de ${esc(name)}"></a><figcaption><strong>${esc(m.referenceLabel||'Foto original')}</strong>Referencia principal de rostro.</figcaption></figure><figure><a href="01_rostro_base.png" target="_blank"><img src="01_rostro_base.png" alt="Retrato generado de ${esc(name)}"></a><figcaption><strong>Retrato base generado</strong>Rasgos y textura de piel para comparar con la referencia.</figcaption></figure></section><h2 id="poses">Imágenes individuales</h2><section class="grid">${m.images.map(card).join('')}</section><footer><p class="small">Son fotografías generadas de poses, no modelos 3D ni ciclos animados. Los perfiles y la espalda interpretan los ángulos con las referencias disponibles. El alfa original se conserva, incluidos bordes suaves y halos del generador. Revisión visual del parecido, sin garantía de identidad exacta. Todo permanece en local.</p></footer></main></body></html>`;
+ fs.writeFileSync(path.join(dir,'index.html'),html);
+ const browser=await chromium.launch({headless:true,channel:'chrome'});
+ try{
+  const page=await browser.newPage();
+  const dataFile=p=>'data:image/'+(/\.jpe?g$/i.test(p)?'jpeg':'png')+';base64,'+fs.readFileSync(p).toString('base64');
+  const input={name,images:m.images.map(i=>({...i,data:dataFile(path.join(dir,i.file))})),reference:dataFile(path.join(dir,m.mainFaceReference)),referenceLabel:m.referenceLabel||'Foto real de referencia',referenceTitle:m.referenceTitle||'ROSTRO ORIGINAL Y RETRATO BASE',referenceCaption:m.referenceCaption||'Foto original como referencia principal · Looks elegante y urbano · Poses individuales',referenceCrop:m.referenceCrop||null};
+  const result=await page.evaluate(async input=>{
+   const load=async data=>{const i=new Image();i.src=data;await i.decode();return i;};
+   const images=await Promise.all(input.images.map(async i=>({...i,img:await load(i.data)})));
+   const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});let reference=await load(input.reference);if(input.referenceCrop){const r=input.referenceCrop,c=make(r.width,r.height),q=c.getContext('2d');q.drawImage(reference,r.x,r.y,r.width,r.height,0,0,r.width,r.height);reference=c;}
+   const fit=(g,i,x,y,w,h)=>{const k=Math.min(w/i.width,h/i.height);g.drawImage(i,x+(w-i.width*k)/2,y+(h-i.height*k)/2,i.width*k,i.height*k);};
+   const metadata=[];
+   for(const i of images){const c=make(i.img.width,i.img.height),g=c.getContext('2d');g.drawImage(i.img,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let zero=0,soft=0,opaque=0;for(let n=3;n<d.length;n+=4){if(!d[n])zero++;else if(d[n]===255)opaque++;else soft++;}metadata.push({id:i.id,width:c.width,height:c.height,alphaZero:zero,alphaSoft:soft,alphaOpaque:opaque,transparentRequested:i.transparentRequested});}
+   const cols=5,cellW=356,cellH=500,rows=Math.ceil(images.length/cols),board=make(cols*cellW+20,rows*cellH+115),g=board.getContext('2d');g.fillStyle='#142032';g.fillRect(0,0,board.width,board.height);g.fillStyle='#8be4ce';g.font='bold 28px system-ui';g.fillText(input.name.toUpperCase()+' · '+images.length+' MODELOS FOTORREALISTAS',22,42);g.fillStyle='#c5d3e2';g.font='18px system-ui';g.fillText(input.referenceCaption,22,76);
+   images.forEach((i,n)=>{const x=18+n%cols*cellW,y=100+Math.floor(n/cols)*cellH,w=338,h=448;g.fillStyle='#dce3e8';g.fillRect(x,y,w,h);fit(g,i.img,x+4,y+4,w-8,h-8);g.fillStyle='#f0f5fa';g.font='15px system-ui';g.fillText(i.id.slice(0,2)+' · '+i.title.replace('perfil mirando a la ','perfil '),x+3,y+h+25,w-6);});
+   const compare=make(1240,740),h=compare.getContext('2d');h.fillStyle='#142032';h.fillRect(0,0,1240,740);h.fillStyle='#8be4ce';h.font='bold 27px system-ui';h.fillText(input.name.toUpperCase()+' · '+input.referenceTitle,25,42);
+   [reference,images[0].img].forEach((i,n)=>{const x=20+n*610,y=70;h.fillStyle='#dce3e8';h.fillRect(x,y,600,600);fit(h,i,x,y,600,600);h.fillStyle='#edf3fa';h.font='19px system-ui';h.fillText(n?'Retrato generado':input.referenceLabel,x+5,705);});
+   return{metadata,board:board.toDataURL().split(',')[1],compare:compare.toDataURL().split(',')[1]};
+  },input);
+  for(const i of result.metadata){if(i.width<1000||i.height<1000||i.alphaSoft+i.alphaOpaque<1000)throw Error('PNG incompleto: '+i.id);if(i.transparentRequested&&!i.alphaZero)throw Error('Falta alfa: '+i.id);}
+  fs.writeFileSync(path.join(dir,'vista_general.png'),Buffer.from(result.board,'base64'));
+  fs.writeFileSync(path.join(dir,'comparacion_rostro.png'),Buffer.from(result.compare,'base64'));
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:1300,height:900});await page.goto(pathToFileURL(path.join(dir,'index.html')).href);
+  const desktop=await page.evaluate(async()=>{await Promise.all([...document.images].map(i=>i.decode()));return{loaded:document.images.length,overflow:document.documentElement.scrollWidth>innerWidth+1};});
+  await page.setViewportSize({width:390,height:844});const mobile=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1}));
+  if(errors.length||desktop.overflow||mobile.overflow)throw Error(JSON.stringify({desktop,mobile,errors}));
+  fs.writeFileSync(path.join(dir,'revision-tecnica.json'),JSON.stringify({date:m.date,images:result.metadata,desktop,mobile,errors,visualReview:m.visualReview,limitations:m.limitations,alphaOriginalPreserved:true},null,2)+'\n');
+  console.log(JSON.stringify({character:name,images:m.images.length,desktop,mobile,errors}));
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

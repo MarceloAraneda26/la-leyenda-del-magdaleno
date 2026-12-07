@@ -15,10 +15,10 @@ const B=process.env.MAGDALENO_BASE_URL||'http://127.0.0.1:4173/',out=path.join(_
  await p.evaluate(()=>{const a=__e4;const walk=c=>{a.key('ArrowRight',true);let n=0;while(c()&&n++<60*600){a.step(1);if(a.hu.focus&&a.hu.ready){a.key('Enter',true);a.step(1);a.key('Enter',false);a.key('ArrowRight',true);}}a.key('ArrowRight',false);};walk(()=>a.mode()==='huincha');});k=await reload();assert(k.texto.includes('EL REGRESO'),k.texto);await p.click('#e4-continue');await p.waitForTimeout(1200);
  r.regreso=await p.evaluate(()=>({mode:__e4.mode(),dialogo:__e4.dialog()?.n}));assert.equal(r.regreso.mode,'cut');assert(r.regreso.dialogo>0);
  // Calle: alcanzar el tramo 2.
- await p.evaluate(()=>{const a=__e4;while(a.dialog())a.next();a.step(1);a.st.p.x=2050;a.step(2);});k=await reload();assert(k.texto.includes('TRAMO 2 DE 3'),k.texto);await p.click('#e4-continue');
- r.calle=await p.evaluate(()=>({mode:__e4.mode(),tramo:__e4.st.tramo,x:Math.round(__e4.st.p.x)}));assert.deepEqual(r.calle,{mode:'street',tramo:1,x:2000});
+ await p.evaluate(()=>{const a=__e4;while(a.dialog())a.next();a.step(1);a.st.p.x=2550;a.step(2);});k=await reload();assert(k.texto.includes('TRAMO 2 DE 3'),k.texto);await p.click('#e4-continue');
+ r.calle=await p.evaluate(()=>({mode:__e4.mode(),tramo:__e4.st.tramo,x:Math.round(__e4.st.p.x)}));assert.deepEqual(r.calle,{mode:'street',tramo:1,x:2500});
  // PONG, con un punto en contra: se retoma 0 a 0.
- await p.evaluate(()=>{const a=__e4;a.st.p.x=5450;a.st.waves.forEach(w=>{w.spawned=true;w.done=true;});a.st.lock=null;a.st.enemies=[];a.step(1);});
+ await p.evaluate(()=>{const a=__e4;a.st.p.x=6750;a.st.waves.forEach(w=>{w.spawned=true;w.done=true;});a.st.lock=null;a.st.enemies=[];a.step(1);});
  r.pongAntes=await p.evaluate(()=>__e4.mode());k=await reload();assert(k.texto.includes('EL PONG'),k.texto);await p.click('#e4-continue');
  r.pong=await p.evaluate(()=>({mode:__e4.mode(),me:__e4.pg.me,him:__e4.pg.him}));assert.deepEqual(r.pong,{mode:'pong',me:0,him:0});
  // Final.

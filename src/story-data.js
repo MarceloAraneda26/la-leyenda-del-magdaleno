@@ -9,7 +9,7 @@ const relief={marcelo:'¡Al fin! Voy a registrar esto como una victoria. Todaví
 const debt={marcelo:'«Ahora me deben un favor». Eso no estaba en los términos y condiciones.',ruzio:'«Ahora me deben un favor». Chale. Prefiero que me cobre en efectivo.',pulga:'«Ahora me deben un favor». Pero weon… ¿qué acabamos de firmar?',tobi:'«Ahora me deben un favor». ¡Yaaaa la cagooo! Este recibo viene con misión extra.',pallo:'«Ahora me deben un favor». Una deuda sin condiciones claras. Esto no me gusta.',cote:'«Ahora me deben un favor». Oiga, una cosa es el trueque y otra meter a mis amigos en algo raro.'};
 M.stories={
  parral(hero){const others=M.order.filter(id=>id!==hero);return{id:'parral-ending',location:'BAJO EL ACOPLADO · EL VECINO',lastLabel:'CERRAR CONVERSACIÓN',lines:[
-  line('cote','¡CORREEEE!! ¡Debajo del acoplado! Ya… acá no nos alcanza. Respiren, estamos todos.'),
+  line('cote','¡Debajo del acoplado, rápido! Ya… acá no nos alcanza. Respiren, estamos todos.'),
   line(hero,hello[hero]),
   line('camanchaca','Mañana hay que madrugar… responder correos… pagar cuentas…'),
   line('cote','Ahora no. Mis amigos necesitan un respiro. ¡Sigue de largo!'),

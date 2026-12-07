@@ -32,7 +32,7 @@ try{
  await waiting.waitForFunction(()=>!document.getElementById('campaign-gate'));ok('Otra pestaña recibe el desbloqueo',await waiting.locator('main').evaluate(el=>!el.inert));
  await page.locator('#runner-stage3').click();await ready(page,3);ok('Etapa 3 conserva el protagonista',await page.locator('[data-hero=pallo]').getAttribute('aria-pressed')==='true');
  await open(page,'etapa3.html?qa=1&hero=pallo');await ready(page,3);
- await page.evaluate(()=>{__scooter.setManual();Scooter.start('pallo',false,83);Scooter.session.checkpoint=900;Scooter.session.rescued=[Scooter.session.roster[0]];Scooter.save();});
+ await page.evaluate(()=>{__scooter.setManual();Scooter.start('pallo',false,83);Scooter.session.checkpoint=1200;Scooter.session.rescued=[Scooter.session.roster[0]];Scooter.save();});
  const threeMid=await page.evaluate(()=>localStorage.getItem(Scooter.saveKey));
  await page.evaluate(()=>{const S=Scooter;S.session.rescued=[...S.session.roster];S.session.distance=S.length-.1;S.session.speed=60;S.session.obstacles=[];__scooter.step();});
  await page.evaluate(()=>{while(Magdaleno.story.active)Magdaleno.story.next();});

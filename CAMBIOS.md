@@ -1,5 +1,52 @@
 # Cambios de versión
 
+## 0.10.12: etapas más largas, Coté de apoyo, cinemáticas y recuerdos escolares nuevos · 7 de diciembre de 2026
+
+- Etapa 3: el recorrido pasa de 5200 a 8400 m y dura unos 3 minutos limpios (antes 2 minutos y 28). Los scooters van de 32 a 39 m/s en el plano y de 58 a 78 m/s en la bajada (antes 25 a 30 y 46 a 62). La calle se dibuja a 2,4 píxeles por metro (antes 1,6), así que el avance se ve cerca del doble de rápido. Las zonas de choque conservan su tamaño en pantalla.
+- Etapa 3: rescates a los 850 y 3150 m, cruces en 0, 1200, 2400, 3600, 4900 y 6800 m, y bajada desde los 4900 m, que ahora dura unos 46 segundos (antes 29). En el plano hay una fila de obstáculos cada 85 m (antes 112), una cada 2 a 2,7 segundos. Los guardados de versiones anteriores siguen en el cruce equivalente.
+- Etapa 1: la Ciudad de los Pendientes suma 18 columnas y hay cinco pendientes más entre las tres zonas. Enemigos, proyectiles, peligros y jefes tienen un 15 % más de resistencia y daño. Después de caer a un hoyo, la protección dura 1,6 segundos (antes 1), para no volver a caer de inmediato si hay un enemigo al borde. La partida simulada pasa de unos 132 a 157 segundos; el bot sin ayudas muere en 2 de 5 partidas (antes ninguna).
+- Etapa 2: el recorrido pasa de 2100 a 2500 m, la niebla avanza más rápido y las filas de obstáculos van cada 45 m (antes 48). Una carrera limpia tarda unos 120 segundos (antes 102). Los guardados anteriores se llevan al cruce equivalente.
+- Etapa 4: cada tramo tiene tres oleadas (antes dos) y la calle mide 6900 (antes 5600). Los pasteros pegan 14 (antes 12), atacan más seguido y caminan un poco más rápido; los chismes quitan 9 (antes 8). En el PONG, que sigue a 5 puntos, Don Mario mueve la paleta un 5 % más rápido.
+- Etapa 3, ajuste del 30 de noviembre para que el scooter se sienta rápido:
+  - el plano va de 35 a 41 m/s (antes 32 a 39) y una carrera limpia dura unos 172 segundos (antes 179);
+  - las casas avanzan casi tres veces más rápido, hay una vereda con bolardos en primer plano y estelas que crecen con la velocidad;
+  - las ruedas giran y el conductor se inclina al acelerar y al frenar.
+- Etapa 3, segundo y tercer ajuste del 30 de noviembre, porque seguía lenta:
+  - el plano va de 62 a 72 m/s y la bajada de 96 a 115 m/s; una carrera limpia dura cerca de un minuto y medio (94 a 105 segundos);
+  - racha de filas limpias: hasta un 12 % más de velocidad, con rótulo y barra sobre el conductor; un golpe la corta;
+  - el conductor va más atrás en la pantalla (24 %) para ver más camino, el freno es más fuerte (40 %) y el rodar suena más agudo a mayor velocidad;
+  - la prueba de la etapa 3 acepta ahora entre 80 y 140 segundos de recorrido (antes 170 a 230).
+- Etapa 4, 7 de diciembre: caras escolares rehechas. Desde bajo la nariz se dibuja una mandíbula juvenil, más angosta y con mentón redondo, con piel lisa, sombra suave, un leve rubor y una sonrisa simple (abierta con dientes en Pulga y Tobi, como en sus sprites). Las orejas y patillas se redondean hacia la mandíbula. A Coté se le alisan los puntos de sombreado de mejillas y mentón. Ojos, lentes, nariz y pelo no cambian.
+- Etapa 4, 7 de diciembre: cuerpos escolares redibujados con proporciones de niño. Cabeza más grande, tronco con hombros redondeados, contorno oscuro como los sprites, brazos junto al cuerpo (ya no se abren como alas al caminar) y piernas que se levantan por turno. Los compañeros y profesores genéricos tienen cara redondeada con orejas, flequillo y ojos con brillo.
+- Etapa 4, 7 de diciembre: los recuerdos de la huincha corren en cámara lenta y el que se mira se agranda y queda centrado, para que se alcancen a ver los golpes y las caídas. El contador de recuerdos pasó a la esquina superior derecha.
+- Etapa 4, 7 de diciembre: nuevo recuerdo, el rescate de Pita, la perrita de Chelo, con Pallo y Ruzio (siete recuerdos en total): la encuentran cachorra en una cajita debajo de un banco de la plaza. Pita está dibujada según sus fotos de cachorra. Los comentarios de la huincha son texto base por revisar.
+- Coté, 30 de noviembre: pelo largo, ondulado y suelto, con la parte de arriba tomada, según su lámina de polera rosada. Cambia el sprite de las etapas 1 a 3 y, en el recuerdo escolar de la etapa 4, dos mechones caen sobre los hombros. La cara no cambia.
+- Marcelo, 3 de diciembre: en pantalla pasa a llamarse «Chelo» en todo el juego (selección de protagonista, indicadores, diálogos de las etapas 5 y 7, ayuda del scooter, recuerdo y créditos de la etapa 4, y videoclip secreto). En el código y en los guardados sigue siendo `marcelo`, así que las partidas guardadas no cambian. La prueba de humo busca ahora el botón «Elegir a Chelo».
+- Coté, 5 de diciembre: deja de gritar y pasa a animar y avisar, como guía del grupo.
+  - Etapa 2: su frase es «¡VAMOS, NO PAREN!» y el botón se llama ÁNIMO (antes GRITO y «CORREEEE!!»). La mecánica no cambia.
+  - Etapa 3: su ayuda se llama ABRE CAMINO y avisa «Auto adelante. Lo desvío, ustedes sigan.».
+  - Etapa 4: dice cuántos rivales vienen encima y los aleja.
+  - Etapas 5, 6 y 8: frases de aviso en vez de «CORREEEE!!». En la etapa 6 avisa quiénes persiguen y cuándo frenar. En la bodega de la etapa 8 es ella quien presenta a cada tribu rival y avisa la fórmula baja.
+  - Etapa 7 (plaza): ayuda táctica por radio. Avisa qué tribu entra y por dónde («Llegaron más flaites, por la izquierda.»), marca al rival más peligroso y saca al protagonista cuando lo rodean. Las oleadas ahora llegan en grupos por tribu. Detalle en `prototipo/ETAPA_7.md`.
+- Cinemáticas en todos los diálogos, 5 de diciembre (estilo aprobado con la prueba de la plaza):
+  - motor común `src/cinematica.js`: quienes hablan aparecen en escena con su sprite del juego, la cámara pasa del plano general al plano medio o a un plano de dos, la boca se mueve con la letra que suena y el texto sale como subtítulo entre barras de cine;
+  - quien no tiene sprite de cuerpo (Vecino Clandestino, Camanchaca, Vieja Califa, Don Mario, repartidor) aparece con su retrato en plano de busto a la derecha y el grupo se corre a la izquierda; las voces de parlante o teléfono quedan en off;
+  - se usa en las etapas 1 (`src/game.js`), 2 y 3 (`src/story.js`), 4 (`src/etapa4.js`) y 5 a 8 (`prototipo/etapa5.js` a `etapa8.js`); en las escenas pintadas de las etapas 6 y 8 el fondo se ve nítido y quien habla queda chico en una esquina;
+  - el cuadro de diálogo de cada etapa sigue existiendo (botones, teclado, lectores de pantalla y pruebas), solo queda invisible mientras dura la cinemática. Con «reducir movimiento» la cámara corta en vez de deslizarse;
+  - la plaza de la etapa 7 deja `prototipo/cinematica.js` y usa el motor común; `src/cinematica.js` queda en el caché sin conexión.
+- Videos de revisión, 5 de diciembre: `tools/video-gameplay.cjs` graba en 1080p (PNG sin pérdida, 1920 × 1080, CRF 16) y `tools/etapa9-video-hd.cjs` graba el videoclip secreto en 1080p.
+- Etapas 6 a 8 más variadas, 6 de diciembre (estaban repetitivas y les faltaban momentos memorables):
+  - Etapa 6 (persecución): paso a nivel con barreras, campana y un tren de nueve carros que cruza la avenida. Si se pasa con menos de 1,3 s de aviso sale «¡JUSTO!» en cámara lenta y los perseguidores quedan del otro lado; si no alcanza, hay que esperar a que pase el tren. En el callejón hay una rampa que hace saltar la camioneta («¡VUELAAA!») y una zanja que la frena si no se toma el salto. Se corrigió que el portón del sitio no cerrara cuando un rival quedaba detenido en él.
+  - Etapa 7 (plaza): al despejar la quinta oleada entra El Campeón, con presentación cinemática. Los golpes casi no lo mueven, pero embiste en línea recta después de un aviso en el suelo (carril rojo). Si choca con la pileta o con la orilla queda aturdido, y solo ahí se le puede sacar. La primera vez vuelve a entrar enojado, embiste más seguido y trae dos flaites de refuerzo. También se puede tirar a los rivales al agua de la pileta con un empujón fuerte del protagonista («¡AL AGUA!»). Coté avisa cada embestida y cada choque. Si se pierde contra El Campeón, se retoma en su pelea.
+  - Etapa 8 (retos):
+    - «Al seco» tiene tres tramos (calma, síncopa y un remate rápido), burbujas rojas trampa y racha de aciertos.
+    - «De cabeza» pasa a 12 preguntas, con preguntas AL REVÉS y vueltas completas de la sala.
+    - En «El africano» la zona se achica y hay ráfagas avisadas e hipo.
+    - «El brindis imposible» tiene tres rondas (4, 5 y 6 nombres); en la última los amigos cambian de lugar en los botones.
+    - «La última ronda» suma turnos dobles (dos amigos en orden) y la máscara, que pide no tocar a nadie.
+- Etapa 9 (videoclip), 7 de diciembre: Ruzio sale sin polera en su ropa urbana, con cadena dorada, pelo en el pecho, jeans, cinturón blanco y boina. Los cuadros con polera quedan en `prototipo/etapa9-assets-v1/respaldos/ruzio_urbano_con_polera_20261207/` y el cambio se rehace con `node tools/etapa9-ruzio-sin-polera.cjs`, que también regenera las vistas reflejadas y las láminas. Ese mismo día se pulió: el cuello acanalado de la polera y el contorno bajo la barba se funden con la piel del pecho, los bordes de las mangas se borran en los brazos con una transición de tono, el torso toma el matiz de los brazos y un trozo de cinturón ya no se confunde con polera. Después se adelgazó: todo el cuerpo bajo el cuello se angosta un 12 % (16 % en las vistas de lado, por la panza), con la cabeza igual para no mover el lipsync; se quitó además la sombra bajo los pectorales. Como el torso todavía parecía una polera color piel, se le agregó anatomía (función anatomia()): se difuminan los pliegues de tela y se pintan sombreado lateral cálido, clavículas, contorno de pectorales, pezones, esternón y la «V» de la cadera; de lado, un pectoral y la espalda en sombra; de espalda, columna y omóplatos.
+- Pruebas actualizadas con los largos, cruces, y duraciones nuevos. La prueba de guardado de la etapa 3 revisa también la migración desde la versión 2.
+
 ## 0.10.11: acompañantes en la botella falsa y favor pendiente · 10 de noviembre de 2026
 
 - Al descubrir la botella falsa están los dos acompañantes que el protagonista rescató en la etapa 3. Si no hay registro de esa partida, o se eligió otro protagonista, se completa con amigos fijos.

@@ -20,12 +20,12 @@ La ciudad es una recreación ficticia de Parral para esta aventura: calles noctu
 
 | Tramo | Distancia | Acción |
 |---|---:|---|
-| Centro de Parral | 0–520 m | Primeras botillerías cerradas; obstáculos individuales. Coté se suma a los 220 m. |
-| Las cortinas abajo | 520–1040 m | Aparecen combinaciones de obstáculos. Cruce de control y recuperación de resistencia. |
-| Calles sin respuesta | 1040–1560 m | Continúa la búsqueda y crece la presión de la niebla. |
-| La última cuadra | 1560–2100 m | Últimas botillerías cerradas, escape y refugio. |
+| Centro de Parral | 0–620 m | Primeras botillerías cerradas; obstáculos individuales. Coté se suma a los 220 m. |
+| Las cortinas abajo | 620–1240 m | Aparecen combinaciones de obstáculos. Cruce de control y recuperación de resistencia. |
+| Calles sin respuesta | 1240–1860 m | Continúa la búsqueda y crece la presión de la niebla. |
+| La última cuadra | 1860–2500 m | Últimas botillerías cerradas, escape y refugio. |
 
-Una carrera limpia tarda unos 102 segundos. Los puntos de control están en 0, 520, 1040 y 1560 metros. Hay al menos un carril libre en cada fila de obstáculos y separación suficiente para cambiar entre los tres carriles.
+Desde 0.10.12 el recorrido mide 2500 m (antes 2100), la niebla avanza más rápido y las filas de obstáculos van cada 45 m (antes 48). Una carrera limpia tarda unos 120 segundos (antes 102). Los puntos de control están en 0, 620, 1240 y 1860 metros; los guardados anteriores se llevan al cruce equivalente. Hay al menos un carril libre en cada fila de obstáculos y separación suficiente para cambiar entre los tres carriles.
 
 ## Controles
 
@@ -33,7 +33,7 @@ Una carrera limpia tarda unos 102 segundos. Los puntos de control están en 0, 5
 |---|---|---|
 | Carril izquierdo/derecho | Flechas o A/D | Botones ◀ ▶; también admite deslizar sobre el escenario. |
 | Saltar | Espacio, W o flecha arriba | SALTAR; también admite deslizar hacia arriba. |
-| Grito de Coté | V | GRITO. |
+| Ánimo de Coté | V | ÁNIMO. |
 | Pausa | Escape o P | PAUSA. Girar o salir de la aplicación también pausa. |
 
 El menú funciona en vertical. La persecución pide el celular en horizontal. Los controles principales admiten dos toques simultáneos.
@@ -53,9 +53,9 @@ Balance simulado con bots en 0.8.2: esquivar todo sin gritar pierde a los 1454 m
 
 Se usa el sprite de `Cote_referencias/16bit/Cote_96x160.png`, copiado a `assets/cote.png`: pelo oscuro recogido, blusa roja, pantalones y zapatos negros. La identidad procede de las referencias existentes del proyecto.
 
-Coté tiene mucho carácter y, a la vez, es dulce y protectora con sus amigos. Su frase es **«CORREEEE!!»**. Al sumarse grita «¡Sigan, que yo la freno!»; después del estallido tranquiliza al protagonista: «Tranquilo, estoy contigo. Sigue avanzando». Los avisos de peligro conservan prioridad sobre estas intervenciones.
+Coté tiene mucho carácter y, a la vez, es dulce y protectora con sus amigos. Desde el 5 de diciembre su rol es de ánimo y apoyo, no de grito: su frase es **«¡VAMOS, NO PAREN!»** (antes «CORREEEE!!»). Al sumarse dice «Sigan, yo la aguanto.»; después del estallido tranquiliza al protagonista: «Tranquilo, estoy contigo. Sigue avanzando». Los avisos de peligro conservan prioridad sobre estas intervenciones.
 
-Coté se incorpora a los 220 metros y abre un primer espacio de respiro. Corre cerca del protagonista, con una altura visible de aproximadamente el 88 % de la suya y un margen para los brazos. El botón GRITO hace retroceder la niebla, la frena durante **6 segundos** y se recupera en **22 segundos**. Los obstáculos siguen activos. Las ondas salen de su rostro, el personaje abre los brazos y aparece «CORREEEE!!». El sonido sigue siendo un efecto del juego, sin grabación de voz personal.
+Coté se incorpora a los 220 metros y abre un primer espacio de respiro. Corre cerca del protagonista, con una altura visible de aproximadamente el 88 % de la suya y un margen para los brazos. El botón ÁNIMO (antes GRITO) hace retroceder la niebla, la frena durante **6 segundos** y se recupera en **22 segundos**. Los obstáculos siguen activos. Las ondas salen de su rostro, el personaje abre los brazos y aparece «¡VAMOS, NO PAREN!». El sonido sigue siendo un efecto del juego, sin grabación de voz personal.
 
 ## Cierre y etapa 3
 

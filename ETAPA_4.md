@@ -15,7 +15,7 @@ Al terminar los recuerdos vuelve al presente, confundido, y entiende que el obje
 | Parte | Contenido | Duración estimada (propuesta) |
 |---|---|---|
 | 1. La botella falsa | Se descubre el engaño de la Vieja Califa y llega la camanchaca | 30 a 45 s |
-| 2. La huincha de recuerdos | Seis recuerdos vistos como visitante | 4 a 6 min |
+| 2. La huincha de recuerdos | Siete recuerdos vistos como visitante | 4 a 6 min |
 | 3. El regreso | Despertar confundido, reflexión y llegada del equipo | 1 min |
 | 4. Camino a Don Mario | Combate como en la etapa 1 contra pasteros y viejas sapas | 5 a 7 min |
 | 5. El PONG | Partida contra Don Mario en su máquina | 1 a 2 min |
@@ -47,8 +47,11 @@ En total serían unos 13 a 18 minutos. Como referencia, una partida limpia de la
 | Comer lentejas con alcohol, emborracharse y no poder caminar bien | Ruzio | Ruzio sale del comedor caminando en zigzag, chocando con sillas. |
 | Jugar a perseguirse con compañeros, chocar con otros, caer y quedar tendido en el piso | Pulga | Carrera en el patio, choque con otros niños y Pulga tendido en el suelo. |
 | Llevar el estandarte del colegio | Coté | Coté marchando con el estandarte en un desfile. |
+| Encontrar a Pita, la perrita de Chelo, en una cajita debajo de un banco de una plaza, y adoptarla (agregado el 7 de diciembre de 2026, de jóvenes y con uniforme) | Chelo, Pallo y Ruzio | Los tres cruzan la plaza, ven a Pita cachorra asomada en la cajita bajo el banco, Chelo la saca y la abraza, y se la llevan. Pita está dibujada según sus fotos de cachorra (Downloads/Amigos/Pita_referencias): mezcla de ovejero, lomo gris oscuro y negro, patas y mejillas color fuego, hocico oscuro y orejas con la punta doblada. |
 
-Escenarios: escenario o gimnasio del baile, estadio, sala de clases, comedor, patio y desfile.
+Escenarios: escenario o gimnasio del baile, estadio, sala de clases, comedor, patio, desfile y la plaza donde encontraron a Pita.
+
+**Ritmo (7 de diciembre de 2026):** los jugadores sentían que los recuerdos pasaban demasiado rápido. Ahora las escenas corren en cámara lenta (al 55 %) y el recuerdo que se mira se agranda y queda centrado. Cada recuerdo dura entre 9 y 16 segundos antes de que aparezca SEGUIR, y el propio unos 18.
 
 ### Aspecto en los recuerdos (confirmado)
 
@@ -82,7 +85,7 @@ El protagonista despierta en Buenos Aires, frente a El Muñeco, sin saber cuánt
 **Propuesta:**
 - La pantalla de la máquina ocupa el escenario, con estética retro.
 - Controles: ▲ ▼ en el celular, ↑ ↓ en el teclado.
-- Gana el primero que llegue a 5 puntos. Don Mario juega bien, pero comete errores para que se le pueda ganar.
+- Gana el primero que llegue a 5 puntos. Desde 0.10.12 Don Mario mueve la paleta un 5 % más rápido. Don Mario juega bien, pero comete errores para que se le pueda ganar.
 - Si pierdes, revancha inmediata sin castigo y con una frase de Don Mario.
 - Frases base: al llegar, «Nadie se lleva el último Magdaleno sin ganarme una partida»; si pierdes, «¿Otra? La máquina no se cansa y yo tampoco»; al ganarle, «Hace años que nadie me ganaba. Llévenselo, pero compártanlo».
 
@@ -202,12 +205,12 @@ Qué incluye:
 - **Parte 2:** huincha con los seis recuerdos animados. Desde 0.10.2 el protagonista se detiene frente a cada uno hasta que termina su escena y se sigue con SEGUIR. Los amigos aparecen con uniforme, con la cara de su sprite real. Desde 0.10.7 esa cara aparece sin barba ni bigote, para que se vean como escolares. Desde 0.10.10 cada uno tiene su contextura: Marcelo robusto, Tobi de hombros anchos, Ruzio redondeado, Pallo intermedio y Pulga delgado; manos y cuello toman el tono de piel de su cara. El comentario cambia según el protagonista y su recuerdo va al final.
 - **Parte 3:** reflexión del protagonista y llegada del equipo, uno por uno.
 - **Parte 4:**
-  - Tres tramos con dos oleadas cada uno contra pasteros (cuerpo a cuerpo) y viejas sapas (lanzan chismes que hay que saltar; desde 0.10.3 levantan el brazo con un «!» medio segundo antes).
+  - Tres tramos con tres oleadas cada uno (dos hasta 0.10.11; desde 0.10.12 la calle mide 6900 y los pasteros pegan 14 en vez de 12) contra pasteros (cuerpo a cuerpo) y viejas sapas (lanzan chismes que hay que saltar; desde 0.10.3 levantan el brazo con un «!» medio segundo antes).
   - Desde 0.10.3 el protagonista pelea con su arma de la etapa 1 (Z) y carga energía para su definitiva (V), con el mismo efecto que en la etapa 1.
   - Los enemigos huyen con una frase al ser derrotados.
   - Desde 0.10.6 los tramos se llaman El Barrio, La Plaza y La Avenida, cada uno con sus lugares, y los enemigos tienen contorno y sombreado como los amigos.
-  - El equipo ayuda por turnos, cada uno a su manera: Marcelo aturde, Ruzio golpea el suelo, Pulga remata, Tobi empuja, Pallo cura y Coté espanta con su «CORREEEE!!».
-- **Parte 5:** PONG a 5 puntos contra Don Mario, con revancha si pierdes. Desde 0.10.4, en celular el campo, la pelota y las paletas se ven más grandes.
+  - El equipo ayuda por turnos, cada uno a su manera: Marcelo aturde, Ruzio golpea el suelo, Pulga remata, Tobi empuja, Pallo cura y Coté avisa cuántos vienen encima y los aleja («COTÉ: 3 ENCIMA. ¡TE LOS ALEJO!»; antes gritaba «CORREEEE!!»).
+- **Parte 5:** PONG a 5 puntos contra Don Mario (desde 0.10.12 mueve la paleta un 5 % más rápido), con revancha si pierdes. Desde 0.10.4, en celular el campo, la pelota y las paletas se ven más grandes.
 - **Parte 6:** desde 0.10.5, Don Mario entrega la botella con un gesto, el grupo brinda con «¡SALUD!» y pasan los créditos, que se pueden saltar. La campaña queda registrada como completada al llegar a la mesa.
 
 Controles: ← → caminar, Espacio saltar, Z arma, V definitiva, ↑ ↓ en el PONG, Esc pausa. En celular aparecen botones táctiles según la parte.

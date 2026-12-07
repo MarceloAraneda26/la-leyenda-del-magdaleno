@@ -1,9 +1,10 @@
 {
-  "gameVersion": "0.10.11",
+  "gameVersion": "0.10.12",
   "saveSchema": 1,
-  "stage3SaveSchema": 2,
-  "stage": "12.6: arte de enemigos y ciudad en la etapa 4",
-  "date": "2026-11-10",
+  "stage2SaveSchema": 2,
+  "stage3SaveSchema": 3,
+  "stage": "12.7: etapas más largas, Coté de apoyo, cinemáticas y recuerdos escolares nuevos",
+  "date": "2026-12-07",
   "campaignSaveSchema": 1,
   "stage4SaveSchema": 1
 }

@@ -13,8 +13,8 @@
         {id:'azoteas',name:'AZOTEAS DEL VUELTO',platforms:[[30,33,8],[35,38,6],[40,43,8]],reward:[36,37,6],guard:['bill',36,6]},
         {id:'pasaje',name:'PASAJE DE LOS TRÁMITES',platforms:[[101,104,8],[106,109,6],[111,113,8]],reward:[107,108,6],guard:['phone',108,6]}
       ],
-      extras:[['folder',123]],
-      hazards:[{id:'cable',kind:'pulse',col:128,offset:0,period:5,warn:1,active:.8,damage:10}]
+      extras:[['folder',123],['coin',160],['mail',168]],
+      hazards:[{id:'cable',kind:'pulse',col:128,offset:0,period:5,warn:1,active:.8,damage:12}]
     },
     {
       steps:[[19,1],[20,2],[21,1],[81,1],[82,1]],
@@ -22,8 +22,8 @@
         {id:'paradero',name:'TECHO DEL PARADERO',platforms:[[13,16,8],[18,21,7]],reward:[19,20,7],guard:['bill',19,7]},
         {id:'cerco',name:'POR SOBRE EL CERCO',platforms:[[57,60,8],[62,65,6],[67,69,8]],reward:[63,64,6],guard:['phone',64,6]}
       ],
-      extras:[],
-      hazards:[{id:'cruce',kind:'traffic',col:84,width:7*T,offset:1.2,period:6.2,warn:1,active:2.2,damage:12}]
+      extras:[['clock',54]],
+      hazards:[{id:'cruce',kind:'traffic',col:84,width:7*T,offset:1.2,period:6.2,warn:1,active:2.2,damage:14}]
     },
     {
       steps:[[18,1],[19,2],[20,1],[79,1],[80,2],[81,1]],
@@ -31,7 +31,7 @@
         {id:'mirador',name:'MIRADOR DE LA JUNTA',platforms:[[29,32,8],[34,37,6],[39,42,8]],reward:[35,36,6],guard:['bill',35,6]},
         {id:'pinos',name:'SENDERO DE LOS PINOS',platforms:[[62,65,8],[67,70,6],[72,75,8]],reward:[68,69,6],guard:['phone',69,6]}
       ],
-      extras:[['folder',31],['bill',98]],
+      extras:[['folder',31],['clock',44],['coin',58],['bill',98]],
       hazards:[
         {id:'roca1',kind:'rock',col:91,offset:.4,period:5.5,warn:1.2,active:1.1,damage:10},
         {id:'roca2',kind:'rock',col:98,offset:2.5,period:5.5,warn:1.2,active:1.1,damage:10}

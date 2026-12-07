@@ -1,6 +1,6 @@
 # La Leyenda del Magdaleno
 
-## Versión móvil 0.10.11 · campaña de cuatro etapas
+## Versión móvil 0.10.12 · campaña de cuatro etapas
 
 La etapa 4 cierra la leyenda: la botella de la Vieja Califa era falsa y la camanchaca lleva al protagonista a sus recuerdos del colegio. De vuelta en el presente, el equipo completo atraviesa la ciudad contra pasteros y viejas sapas hasta los arcades de Don Mario, donde el último Magdaleno se gana en un PONG. [Jugar la etapa 4](etapa4.html) · [Diseño](ETAPA_4.md).
 
@@ -8,7 +8,7 @@ Los cierres de las etapas 2 y 3 tienen conversaciones con retratos, avance manua
 
 La campaña se juega en orden: **1. El Matahombres de la montaña → 2. El Vecino → 3. La Vieja Califa de El Muñeco → 4. Los arcades de Don Mario**. Completar una etapa desbloquea la siguiente. El menú muestra el progreso y los enlaces directos también respetan los bloqueos. Las etapas desbloqueadas se pueden repetir sin perder acceso a las posteriores.
 
-[Jugar la campaña](index.html?v=0.10.11).
+[Jugar la campaña](index.html?v=0.10.12).
 
 Los desbloqueos se guardan en este navegador y dispositivo, aparte de los puntos de control. Las partidas válidas anteriores se reconocen al actualizar: una partida de etapa 2 conserva el acceso a la 2; una de etapa 3 conserva el acceso a las tres. No se borran las partidas existentes. Si el navegador impide el guardado permanente, se intenta conservar la campaña durante la pestaña.
 
@@ -18,7 +18,7 @@ Los desbloqueos se guardan en este navegador y dispositivo, aparte de los puntos
 
 La etapa 1 termina sin stock: el Matahombres cierra y manda al grupo a buscar en Parral. La etapa 2 cambia a una persecución frontal con tres carriles, hoyos, suciedad y veredas con personas durmiendo. La camanchaca persigue al protagonista y Coté, la sexta amiga, la frena con su grito. [Jugar la etapa 2](etapa2.html?v=0.9.1) · [Recorrido y narrativa](ETAPA_2.md).
 
-La etapa 2 termina con los seis bajo el acoplado de un camión, frente al clandestino «El Vecino». Coté grita «CORREEEE!!» y después vuelve a tranquilizar a sus amigos. La compra del licor queda para la etapa 3. Los guardados de las dos etapas se conservan por separado.
+La etapa 2 termina con los seis bajo el acoplado de un camión, frente al clandestino «El Vecino». Coté los guía hasta el refugio y después vuelve a tranquilizar a sus amigos. La compra del licor queda para la etapa 3. Los guardados de las dos etapas se conservan por separado.
 
 La plataforma principal es el celular en horizontal, con controles de dos pulgares, cámara que acompaña los saltos, botones contextuales y guardado local. El menú funciona en vertical; la partida pide girar el teléfono. Escritorio conserva el teclado.
 
@@ -154,6 +154,51 @@ Los scripts de navegador usan Playwright del entorno de desarrollo local. El jue
 En la versión 0.3 se completó una partida automatizada con cada uno de los cinco protagonistas usando controles normales y daño activo. Se acelera el reloj de simulación y se avanza el diálogo automáticamente, sin teletransporte ni invulnerabilidad. También se comprobaron los 30 recorridos opcionales (seis por personaje), los avisos y el daño de cada peligro, la ayuda de los cinco aliados y las variaciones musicales. Los controles táctiles se probaron mediante emulación de Chrome con dos dedos simultáneos; queda pendiente el dispositivo físico.
 
 En la versión 0.4 se probaron seis resoluciones táctiles: selección de los cinco protagonistas, diálogos, movimiento + salto + golpe simultáneos, liberación de controles, pausa y reanudación. Se comprobó la recarga del juego sin conexión después de instalar el service worker. Las cinco campañas y la apertura local siguen pasando sus pruebas.
+
+## Muestras de gameplay con sonido (solo local)
+
+Para evaluar movimientos, lectura y sonido se usa ahora `tools/video-gameplay-real.cjs`.
+Graba la composición completa del navegador y el audio sintetizado del juego a velocidad real,
+sin modificar el reloj, la física, la vida o los tiempos de las habilidades. Emula un teléfono
+horizontal de 844 × 390 y conserva los controles táctiles. No sustituye una prueba en teléfono físico.
+
+Con el servidor local iniciado, ejemplos:
+
+```powershell
+node tools/video-gameplay-real.cjs --stage 3 --seconds 75 --name piloto_scooter
+node tools/video-gameplay-real.cjs --stage 7 --seconds 90 --intro --name piloto_combate
+node tools/video-gameplay-real.cjs --stage 8 --seconds 75 --name piloto_bodega
+```
+
+Las muestras se guardan en `qa/gameplay-mejorado-AAAA-MM-DD` (fecha de Chile), junto con capturas e informes de
+audio, imagen y estado de la partida. El nombre debe ser nuevo: no se sobrescriben videos.
+Se pueden indicar `--out`, `--hero`, `--viewport` y `--fps`. Solo admite servidores locales.
+`--intro` conserva la conversación inicial; sin esa opción la muestra empieza en la acción.
+Durante la grabación las conversaciones avanzan según su número de palabras, a unas 190 palabras
+por minuto más una pausa breve, con un mínimo de tres segundos por intervención.
+Si el límite del clip coincide con una intervención, se deja terminar su lectura antes del corte.
+La mezcla conserva música y efectos del juego, con una ganancia de 6 dB y un limitador de picos.
+
+Son demostraciones automáticas de las etapas 3, 7 y 8, identificadas en pantalla. Pueden terminar
+al llegar al límite de tiempo y no certifican una campaña continua ni una partida humana.
+El informe distingue ese corte de una finalización real. No contienen voz de narrador añadida.
+
+En la etapa 3 el informe incluye además una línea de tiempo de la distancia (`game.timeline` y `game.marks`)
+para ubicar los rescates y la bajada. Con ella, `qa/gameplay-mejorado-2026-11-29/seleccion-scooter.cjs` arma
+una selección de jugadas de unos 45 s a velocidad real (dos rescates, la Bajada de Buenos Aires con tráfico y
+la llegada a El Muñeco), rotulada como selección, sin acelerar imagen ni sonido. `SELECCION_FUENTE` elige otra
+grabación completa y `SELECCION_VERSION` el sufijo de los archivos nuevos (la `v3` muestra el primer ajuste de velocidad
+del 30 de noviembre la `v4`, el segundo, con racha y plano a 50-58 m/s, y la `v5`, el tercero, con plano a 62-72 m/s).
+
+`node tools/gameplay-capture-check.cjs` comprueba la sincronización mediante dos destellos
+y tonos simultáneos; permite un desfase máximo de 100 ms. El capturador solo toma el audio
+Web Audio de la página del juego: no usa micrófono, cámara, escritorio ni sonido de otras apps.
+
+El grabador anterior, `tools/video-gameplay.cjs`, se conserva para reproducir la revisión
+automática histórica: acelera partes de la simulación y no graba audio. No debe usarse para
+evaluar la velocidad real ni la sincronización audiovisual. El siguiente paso para un video
+de campaña completo es extender el controlador nuevo a las ocho etapas y mantener el progreso
+entre ellas mediante las transiciones normales.
 
 ## Créditos técnicos
 

@@ -1,5 +1,13 @@
 # Desarrollo por etapas
 
+## Duración y dificultad · 0.10.12
+
+- [x] Etapa 3 más larga (8400 m, unos 3 minutos), scooters más rápidos, más obstáculos en el plano y bajada más larga, con migración de los guardados.
+- [x] Etapa 1: la Ciudad suma 18 columnas y hay cinco pendientes más; enemigos y jefes con un 15 % más de resistencia y daño.
+- [x] Etapa 2: 2500 m, niebla más rápida y obstáculos más seguidos.
+- [x] Etapa 4: una oleada más por tramo, rivales que pegan más y Don Mario más rápido en el PONG.
+- [ ] Prueba humana de la nueva dificultad.
+
 ## Capítulo jugable 4: los recuerdos y el último Magdaleno · 0.10.0
 
 - [x] Botella falsa, huincha con los seis recuerdos escolares, regreso con reflexión y llegada del equipo.
@@ -66,7 +74,7 @@
 - [x] Coté como sexta amiga de apoyo: grito que hace retroceder la niebla y da seis segundos de respiro.
 - [x] Reencuentro de los seis frente a El Vecino, sin compra de licor y con cierre para la etapa 3.
 - [x] Tacto, pausa al girar/salir, guardado propio y apertura offline.
-- [x] Refugio bajo el acoplado del camión confirmado. Coté combina carácter y dulzura; su frase actual es «CORREEEE!!».
+- [x] Refugio bajo el acoplado del camión confirmado. Coté combina carácter y dulzura. Desde el 5 de diciembre anima y avisa en vez de gritar: su frase es «¡VAMOS, NO PAREN!» (antes «CORREEEE!!»).
 - [ ] Primera sesión humana de balance y prueba en teléfonos físicos.
 
 Los rótulos «Etapa 1/2/3» de las secciones históricas siguientes describen hitos de desarrollo del primer capítulo, no niveles de la campaña. La narrativa y el recorrido del segundo capítulo están en [ETAPA_2.md](ETAPA_2.md).

@@ -8,9 +8,11 @@ const rand=M.rng(4242);
 // ---------- Utilidades de interfaz ----------
 function setMode(next){mode=next;$('e4-hu-next').hidden=!(next==='huincha'&&hu.focus&&hu.ready);document.documentElement.dataset.e4=next;M.state=['huincha','street','pong'].includes(next)&&!dlg&&!paused?'play':'paused';M.clearInput();}
 function caption(text,secs=0){const c=$('e4-caption');c.hidden=!text;if(c.textContent!==text)c.textContent=text||'';c.dataset.until=secs?String(time+secs):'';}
-function say(lines,done,opts={}){dlg={lines:lines.map(([who,text])=>({who:who==='hero'?hero:who,text})),i:0,done,location:opts.location||'',last:opts.last||'SEGUIR →'};$('e4-dialog').hidden=false;M.state='paused';M.clearInput();paintDialog();$('e4-next').focus({preventScroll:true});}
-function paintDialog(){const l=dlg.lines[dlg.i],role=M.heroes[l.who]?.role||{cote:'AMIGA',mario:'DUEÑO DE LOS ARCADES',camanchaca:'LA VOZ DE LOS PENDIENTES'}[l.who]||'';$('e4-location').textContent=dlg.location;$('e4-count').textContent=(dlg.i+1)+' / '+dlg.lines.length;$('e4-speaker').textContent=E.names[l.who]||l.who;$('e4-role').textContent=role;$('e4-line').textContent=l.text;$('e4-next').textContent=dlg.i===dlg.lines.length-1?dlg.last:'SEGUIR →';D.portrait($('e4-portrait'),l.who);$('accessible-status').textContent=(E.names[l.who]||l.who)+': '+l.text;}
-function nextLine(){if(!dlg)return;dlg.i++;if(dlg.i<dlg.lines.length){paintDialog();M.audio.sfx('dialog');return;}const done=dlg.done;dlg=null;$('e4-dialog').hidden=true;setMode(mode);done?.();}
+// Cinemática (src/cinematica.js): los que hablan aparecen en escena; Don Mario y la Camanchaca salen con su retrato.
+let cine=null;function cineStart(){const C=M.Cinematica;if(!C)return;if(!cine)cine=C.hook({stage:$('e4-dialog').parentElement,dialog:$('e4-dialog'),next:$('e4-next'),get images(){return M.images;},get bounds(){return M.bounds;}});cine.start(dlg.lines.map(l=>l.who),{lead:hero,place:dlg.location});}
+function say(lines,done,opts={}){dlg={lines:lines.map(([who,text])=>({who:who==='hero'?hero:who,text})),i:0,done,location:opts.location||'',last:opts.last||'SEGUIR →'};$('e4-dialog').hidden=false;M.state='paused';M.clearInput();cineStart();paintDialog();$('e4-next').focus({preventScroll:true});}
+function paintDialog(){const l=dlg.lines[dlg.i],role=M.heroes[l.who]?.role||{cote:'AMIGA',mario:'DUEÑO DE LOS ARCADES',camanchaca:'LA VOZ DE LOS PENDIENTES'}[l.who]||'';$('e4-location').textContent=dlg.location;$('e4-count').textContent=(dlg.i+1)+' / '+dlg.lines.length;$('e4-speaker').textContent=E.names[l.who]||l.who;$('e4-role').textContent=role;$('e4-line').textContent=l.text;$('e4-next').textContent=dlg.i===dlg.lines.length-1?dlg.last:'SEGUIR →';D.portrait($('e4-portrait'),l.who);if(cine?.active)cine.say(l.who,l.text,{name:E.names[l.who]||l.who,portrait:$('e4-portrait')});$('accessible-status').textContent=(E.names[l.who]||l.who)+': '+l.text;}
+function nextLine(){if(!dlg)return;dlg.i++;if(dlg.i<dlg.lines.length){paintDialog();M.audio.sfx('dialog');return;}const done=dlg.done;dlg=null;cine?.stop();$('e4-dialog').hidden=true;setMode(mode);done?.();}
 $('e4-next').onclick=nextLine;
 document.addEventListener('keydown',e=>{if(!dlg||!['Enter','Space'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)nextLine();},true);
 M.pause=()=>{if(M.state!=='play')return;paused=true;M.state='paused';$('e4-pause').hidden=false;M.clearInput();};
@@ -27,7 +29,7 @@ function checkRotate(){rotated=touchMQ.matches&&portraitMQ.matches;$('e4-rotate'
 touchMQ.addEventListener('change',checkRotate);portraitMQ.addEventListener('change',checkRotate);
 // ---------- Guardado: al pasar cada recuerdo, al entrar a cada parte y en cada tramo ----------
 const SAVE_KEY='magdaleno_etapa4_v1',PARTS=['huincha','regreso','calle','pong','final'];let memorySave=null;
-function validSave(r){return !!r&&r.version===1&&E.heroes.includes(r.hero)&&PARTS.includes(r.part)&&Number.isInteger(r.tramo)&&r.tramo>=0&&r.tramo<E.street.tramos.length&&Array.isArray(r.seen)&&r.seen.length<=E.friends.length&&r.seen.every(id=>E.friends.includes(id))&&new Set(r.seen).size===r.seen.length;}
+function validSave(r){return !!r&&r.version===1&&E.heroes.includes(r.hero)&&PARTS.includes(r.part)&&Number.isInteger(r.tramo)&&r.tramo>=0&&r.tramo<E.street.tramos.length&&Array.isArray(r.seen)&&r.seen.length<=E.memoryOrder.length&&r.seen.every(id=>E.memoryOrder.includes(id))&&new Set(r.seen).size===r.seen.length;}
 function readSave(){for(const store of [()=>localStorage,()=>sessionStorage]){let r=null;try{r=JSON.parse(store().getItem(SAVE_KEY)||'null');}catch{}if(validSave(r))return r;}return validSave(memorySave)?memorySave:null;}
 function save(part,extra={}){const r={version:1,hero,part,tramo:0,seen:[],...extra};memorySave=r;const value=JSON.stringify(r);try{localStorage.setItem(SAVE_KEY,value);}catch{}try{sessionStorage.setItem(SAVE_KEY,value);}catch{}refreshContinue();}
 const partLabel=r=>({huincha:'LOS RECUERDOS',regreso:'EL REGRESO',calle:'TRAMO '+(r.tramo+1)+' DE 3',pong:'EL PONG',final:'EL FINAL'})[r.part];
@@ -68,24 +70,32 @@ function startHuincha(seen=[]){const order=E.memoryOrder.filter(id=>id!==hero).c
 function activeFrame(){return hu.frames.find(f=>Math.abs(hu.x-f.x)<300);}
 // En el primer pase el protagonista se detiene frente a cada recuerdo: la escena corre completa y se sigue con SEGUIR.
 // Su propio recuerdo dura un poco más. Después se puede volver a mirarlos caminando.
-const LOOK={tobi:7,marcelo:6.5,pallo:5.5,ruzio:6.5,pulga:7,cote:5};
+const LOOK={tobi:7,marcelo:6.5,pallo:5.5,ruzio:6.5,pulga:7,cote:5,pita:8.5};
+// Los recuerdos corren en cámara lenta (SLOW) y el que se mira se agranda (ZOOM) para que los golpes y caídas se alcancen a ver.
+const SLOW=.55,ZOOM=1.22;
 function finishFocus(){const f=hu.focus;f.seen=1;hu.focus=null;hu.ready=false;hu.go=false;$('e4-hu-next').hidden=true;M.clearInput();save('huincha',{seen:hu.frames.filter(x=>x.seen).map(x=>x.id)});}
 function updateHuincha(dt){
- if(hu.focus){const f=hu.focus;f.t+=dt;hu.walk=false;hu.x=M.lerp(hu.x,f.x,Math.min(1,dt*6));caption(E.comments[f.id][hero]);
+ hu.zoom=M.lerp(hu.zoom||0,hu.focus?1:0,Math.min(1,dt*3));
+ if(hu.focus){const f=hu.focus;f.t+=dt*SLOW;hu.walk=false;hu.x=M.lerp(hu.x,f.x,Math.min(1,dt*6));caption(E.comments[f.id][hero]);
   if(!hu.ready&&f.t>=LOOK[f.id]*(f.id===hero?1.5:1)){hu.ready=true;$('e4-hu-next').hidden=false;$('accessible-status').textContent='Recuerdo completo. Pulsa SEGUIR para continuar.';}
-  if(hu.ready&&(hu.go||M.tap('interact')||M.tap('jump')))finishFocus();hu.go=false;view.x=M.clamp(hu.x-330,0,hu.end+260-W);return;}
+  if(hu.ready&&(hu.go||M.tap('interact')||M.tap('jump')))finishFocus();hu.go=false;view.x=M.clamp(hu.x-330-150*(hu.zoom||0),0,hu.end+260-W);return;}
  const dir=(M.down('right')?1:0)-(M.down('left')?1:0);hu.walk=!!dir&&!hu.leaving;if(dir&&!hu.leaving){hu.dir=dir;hu.x=M.clamp(hu.x+dir*230*dt,80,hu.end);}
- const f=activeFrame();if(f&&!f.seen&&!hu.leaving&&Math.abs(hu.x-f.x)<40){hu.focus=f;f.t=0;hu.ready=false;hu.go=false;M.clearInput();caption(E.comments[f.id][hero]);return;}if(f)f.t+=dt;
+ const f=activeFrame();if(f&&!f.seen&&!hu.leaving&&Math.abs(hu.x-f.x)<40){hu.focus=f;f.t=0;hu.ready=false;hu.go=false;M.clearInput();caption(E.comments[f.id][hero]);return;}if(f)f.t+=dt*SLOW;
  if(hu.leaving){if(time-hu.leaving>3.2)part3();}
  else if(hu.x>=hu.end-4){hu.leaving=time;caption(E.leave[hero]);}
  else if(f)caption(E.comments[f.id][hero]);else if(time<hu.greet)caption(E.enter[hero]);else caption(hu.frames.every(fr=>fr.seen>0)?'→ Sigue caminando':'→ Camina para ver los recuerdos');
- view.x=M.clamp(hu.x-330,0,hu.end+260-W);}
+ view.x=M.clamp(hu.x-330-150*(hu.zoom||0),0,hu.end+260-W);}
 function drawHuincha(){const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1b2733');bg.addColorStop(1,'#43545e');g.fillStyle=bg;g.fillRect(0,0,W,H);
  R(g,0,36,W,314,'#0d0d10');for(let i=0;i<40;i++){const x=i*26-(view.x%26);R(g,x,44,13,10,'#3a3934');R(g,x,333,13,10,'#3a3934');}
- const f0=hu.focus||activeFrame();for(const f of hu.frames){const sx=f.x-view.x-220;if(sx>W+40||sx<-480)continue;const act=f===f0;D.frame(g,sx,72,440,250,act);D.scene(g,f.id,f.t,sx,72,440,250,act);T(g,E.memoryTitle[f.id],f.x-view.x,26,15,act?'#f0ca8a':'#8b9aa3');}
+ const f0=hu.focus||activeFrame(),k=hu.zoom||0,z=1+(ZOOM-1)*k;
+ for(const f of [...hu.frames.filter(f=>f!==f0),...(f0?[f0]:[])]){const sx=f.x-view.x-220;if(sx>W+300||sx<-700)continue;const act=f===f0;
+  // El recuerdo activo se agranda desde su centro y se dibuja encima de los vecinos.
+  if(act&&z>1.001){const cx=f.x-view.x,cy=197;g.save();g.translate(cx,cy+9.5*k);g.scale(z,z);g.translate(-cx,-cy);}
+  D.frame(g,sx,72,440,250,act);D.scene(g,f.id,f.t,sx,72,440,250,act);if(act&&z>1.001)g.restore();
+  T(g,E.memoryTitle[f.id],f.x-view.x,act?26-15*k:26,15,act?'#f0ca8a':'#8b9aa3');}
  R(g,0,400,W,140,'#2f3e48');g.save();g.globalAlpha=.35;for(let i=0;i<8;i++){g.fillStyle='#aeb8b6';g.beginPath();g.ellipse((i*190-view.x*.6+time*20)%(W+240)-120,470+(i%3)*18,150,22,0,0,Math.PI*2);g.fill();}g.restore();
  M.character(hero,hu.x-view.x,470,130,{walk:hu.walk,dir:hu.dir,time});
- const seen=hu.frames.filter(f=>f.seen>.5).length;T(g,'RECUERDOS '+seen+' / '+hu.frames.length,20,388,13,'#d8cfb7','left');}
+ const seen=hu.frames.filter(f=>f.seen>.5).length;T(g,'RECUERDOS '+seen+' / '+hu.frames.length,W-20,22,13,'#d8cfb7','right');}
 // ---------- Parte 4: camino a los arcades ----------
 // Combate con el arma y la definitiva propias de cada amigo, las mismas de la etapa 1 (src/melee.js y src/powers.js).
 // La geometría del arma se calcula a la escala de la etapa 1 (94 px) y se amplía desde los pies a la altura de esta calle.
@@ -113,9 +123,9 @@ function applyUltimate(){const p=st.p,u=ULT[hero],contact=hero==='ruzio'?p.x+p.f
  let heal=0;if(u.heal){const before=p.hp;p.hp=Math.min(100,p.hp+Math.min(30,10+dealt*8));heal=Math.round(p.hp-before);if(heal>0){M.audio.power('pallo','heal');st.fx.push({x:p.x,y:G-180,t:1.3,kind:'text',text:'+'+heal+' VIDA'});}}
  const fx=M.powerEffect(hero,{x:p.x,y:p.y,face:p.face},contact,heal);if(fx.r)fx.r*=K;if(fx.range)fx.range*=K;if(fx.end!=null)fx.end=p.x+p.face*u.range;st.effects.push(fx);
  M.audio.power(hero,'impact');st.shake={tobi:9,ruzio:7,pulga:6}[hero]||4;}
-// Ayudas del equipo: cada amigo aporta a su turno con su propio rasgo; Coté espanta con su grito.
+// Ayudas del equipo: cada amigo aporta a su turno con su propio rasgo; Coté avisa y los aleja.
 function teamHelp(near){const p=st.p,list=others(),id=list[st.helpIdx++%list.length],first=near.slice().sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];st.helpT=3.2;let text='¡'+E.names[id].toUpperCase()+'! '+(HELP[id]||''),at=first.x;
- if(id==='cote'){near.forEach(e=>{e.x+=Math.sign(e.x-p.x||1)*90;e.hurt=.2;e.wind=0;e.windT=0;});text='CORREEEE!!';at=p.x;}
+ if(id==='cote'){near.forEach(e=>{e.x+=Math.sign(e.x-p.x||1)*90;e.hurt=.2;e.wind=0;e.windT=0;});text='COTÉ: '+(near.length>1?near.length+' ENCIMA':'UNO ENCIMA')+'. ¡TE LOS ALEJO!';at=p.x;}
  else if(id==='marcelo'){hitEnemy(first,1,p.x);if(!first.flee)first.stun=1.2;}
  else if(id==='ruzio'){near.filter(e=>Math.abs(e.x-p.x)<220).forEach(e=>hitEnemy(e,1,p.x));st.effects.push({kind:'quake',x:p.x,ox:p.x,y:G,range:220,col:M.heroes.ruzio.color,life:.5,max:.5});at=p.x;}
  else if(id==='pulga'){hitEnemy(first,2,p.x);st.effects.push({kind:'slam',x:first.x,y:G,r:90,col:M.heroes.pulga.color,life:.45,max:.45});}
@@ -140,14 +150,14 @@ function updateStreet(dt){const p=st.p,S=E.street;if(st.dead){if(time-st.dead>1.
  if(!st.lock){const w=st.waves.find(w=>!w.spawned&&p.x>=w.at);if(w)spawn(w);}
  for(const e of st.enemies){e.t+=dt;e.hurt=Math.max(0,e.hurt-dt);e.sayT=Math.max(0,e.sayT-dt);const dx=p.x-e.x,ad=Math.abs(dx);
   if(e.flee){e.x+=e.face*340*dt;continue;}if(e.stun>0){e.stun-=dt;e.walk=false;continue;}e.face=Math.sign(dx)||e.face;e.cd-=dt;e.walk=false;
-  if(e.kind==='pastero'){if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.strike=.25;if(ad<92&&Math.abs(p.y-e.y)<80)hurtPlayer(12,e.x);}}else if(e.strike>0)e.strike-=dt;else if(ad>66){e.x+=Math.sign(dx)*95*dt;e.walk=true;}else if(e.cd<=0){e.wind=.5;e.cd=1.4;}}
+  if(e.kind==='pastero'){if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.strike=.25;if(ad<92&&Math.abs(p.y-e.y)<80)hurtPlayer(S.foe.pasteroDamage,e.x);}}else if(e.strike>0)e.strike-=dt;else if(ad>66){e.x+=Math.sign(dx)*S.foe.pasteroSpeed*dt;e.walk=true;}else if(e.cd<=0){e.wind=.5;e.cd=S.foe.pasteroCooldown;}}
   else{if(e.windT<=0){if(ad<230){e.x-=Math.sign(dx)*70*dt;e.walk=true;}else if(ad>330){e.x+=Math.sign(dx)*80*dt;e.walk=true;}}if(st.lock)e.x=M.clamp(e.x,st.lock.left+30,st.lock.right-30);e.throwT=Math.max(0,e.throwT-dt);
    // Anticipación: la vieja sapa se prepara medio segundo antes de soltar el chisme.
    if(e.windT>0){e.windT-=dt;if(e.windT<=0){e.throwT=.3;st.shots.push({x:e.x+e.face*20,y:G-82,vx:e.face*240,life:4,word:['BLA BLA','¡¿Y ESO?!','CHISME'][Math.floor(rand()*3)]});}}
-   else if(e.cd<=0&&ad<520){e.cd=2.4;e.windT=.5;}}}
+   else if(e.cd<=0&&ad<520){e.cd=S.foe.sapaCooldown;e.windT=.5;}}}
  // Separación simple entre enemigos.
  const live=st.enemies.filter(e=>!e.flee);for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j],d=b.x-a.x;if(Math.abs(d)<34){const push=(34-Math.abs(d))/2*(Math.sign(d)||1);a.x-=push;b.x+=push;}}
- for(const s of st.shots){s.x+=s.vx*dt;s.life-=dt;if(Math.abs(s.x-p.x)<26&&s.y>p.y-112&&s.y<p.y-4){s.life=0;hurtPlayer(8,s.x-s.vx);}}st.shots=st.shots.filter(s=>s.life>0);
+ for(const s of st.shots){s.x+=s.vx*dt;s.life-=dt;if(Math.abs(s.x-p.x)<26&&s.y>p.y-112&&s.y<p.y-4){s.life=0;hurtPlayer(S.foe.chismeDamage,s.x-s.vx);}}st.shots=st.shots.filter(s=>s.life>0);
  st.enemies=st.enemies.filter(e=>!e.flee||Math.abs(e.x-p.x)<900);
  if(st.lock&&!st.enemies.some(e=>e.wave===st.lock.wave&&!e.flee)){st.lock.wave.done=true;st.lock=null;caption('¡SIGAN! → ARCADES DE DON MARIO',2);}
  st.helpT-=dt;const near=live.filter(e=>!e.flee&&Math.abs(e.x-p.x)<340);if(st.helpT<=0&&near.length)teamHelp(near);
@@ -177,7 +187,7 @@ function startPongIntro(){save('pong');setMode('pong');pongReset();pg.wait=99;sa
 function pongReset(){pongLayout();pg.me=0;pg.him=0;pg.py=F.y+F.h/2;pg.my=F.y+F.h/2;pg.ball=null;pg.wait=1.2;pg.err=0;pg.serve=1;pg.over=false;}
 function serve(){pg.ball={x:F.x+F.w/2,y:F.y+F.h/2,vx:pg.serve*330*pg.sx,vy:(rand()-.5)*280*pg.sy};pg.serve*=-1;}
 function updatePong(dt){if(pg.over)return;const k=pg.k,half=36*pg.sy,br=7*k,up=M.keys.ArrowUp||M.keys.KeyW,down=M.keys.ArrowDown||M.keys.KeyS;pg.py=M.clamp(pg.py+((down?1:0)-(up?1:0))*430*pg.sy*dt,F.y+half,F.y+F.h-half);
- const b=pg.ball,target=b&&b.vx>0?b.y+pg.err:F.y+F.h/2,ms=285*pg.sy*dt;pg.my+=M.clamp(target-pg.my,-ms,ms);pg.my=M.clamp(pg.my,F.y+half,F.y+F.h-half);
+ const b=pg.ball,target=b&&b.vx>0?b.y+pg.err:F.y+F.h/2,ms=E.pong.marioSpeed*pg.sy*dt;pg.my+=M.clamp(target-pg.my,-ms,ms);pg.my=M.clamp(pg.my,F.y+half,F.y+F.h-half);
  if(!b){pg.wait-=dt;if(pg.wait<=0)serve();return;}
  b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y<F.y+br){b.y=F.y+br;b.vy=Math.abs(b.vy);}if(b.y>F.y+F.h-br){b.y=F.y+F.h-br;b.vy=-Math.abs(b.vy);}
  const hit=(px,py,dir)=>{if(Math.sign(b.vx)!==-dir)return;if(Math.abs(b.x-px)<14*k&&Math.abs(b.y-py)<half+6*k){b.vx=dir*Math.min(640*pg.sx,Math.abs(b.vx)*1.07);b.vy=(b.y-py)/(40*pg.sy)*330*pg.sy;b.x=px+dir*14*k;M.audio.tone(dir>0?520:390,dir>0?520:390,.05);if(dir>0)pg.err=(rand()-.5)*(60+Math.abs(b.vx)/pg.sx*.16)*pg.sy;}};
@@ -222,7 +232,7 @@ const CREDIT_SPEED=52;
 // Los textos nacen justo sobre el grupo (y = H-100) y se detienen con la última línea al centro.
 function creditsTime(){const l=creditLines(),last=l[l.length-1].y;return(H/2-80+last)/CREDIT_SPEED;}
 function startCredits(){cs.sub='credits';cs.t=0;cs.skip=false;$('e4-skip').hidden=false;}
-function endCredits(){cs.sub='end';$('e4-skip').hidden=true;$('e4-end-note').textContent='Campaña completada: 4 de 4 etapas · Protagonista: '+E.names[hero];$('e4-end').hidden=false;$('e4-again').focus({preventScroll:true});}
+function endCredits(){cs.sub='end';$('e4-skip').hidden=true;const more=M.campaign.last>=5;$('e4-end-note').textContent=(more?'Primera aventura completada':'Campaña completada')+': 4 de 4 etapas · Protagonista: '+E.names[hero];$('e4-formula').hidden=!more;$('e4-again').className=more?'secondary':'primary';if(more)$('e4-formula').href=M.campaign.href(5,hero);$('e4-end').hidden=false;$(more?'e4-formula':'e4-again').focus({preventScroll:true});}
 function drawCredits(){const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1020');bg.addColorStop(1,'#241634');g.fillStyle=bg;g.fillRect(0,0,W,H);const sr=M.rng(91);for(let i=0;i<70;i++)R(g,sr()*W,sr()*H,2,2,'#9fb2c8');
  const lines=creditLines(),last=lines[lines.length-1].y,scroll=Math.min(cs.t*CREDIT_SPEED,H/2-80+last),style={title:[30,'#f0ca8a'],head:[13,'#8fa5b5'],name:[22,'#e8f4ff'],line:[16,'#d8cfb7']};
  for(const l of lines){const y=H-100+l.y-scroll;if(y<-40||y>H-100)continue;const [size,col]=style[l.kind];g.save();g.globalAlpha=M.clamp((y-40)/60,0,1)*M.clamp((H-100-y)/40,0,1);T(g,l.text,W/2,y,size,col);g.restore();}

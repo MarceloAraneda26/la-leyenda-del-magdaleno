@@ -37,3 +37,8 @@ html[data-mobile=true] .shell:has(#title-screen:not([hidden])) .controls a{displ
  html[data-mobile=true] .start-row{margin-top:4px}
 }
 @media(max-height:420px){.campaign-gate{padding:10px}.campaign-gate>div{padding:16px}.campaign-gate h1{font-size:25px;margin:8px 0}.campaign-gate p{font-size:13px;margin:8px 0 14px}.campaign-nav{margin:6px 0}.campaign-nav a{font-size:9px}}
+/* Ocho etapas: en pantallas anchas o apaisadas van en una sola fila para no empujar el botón de inicio. */
+@media (min-width:560px){.campaign-nav{grid-template-columns:repeat(8,minmax(0,1fr))}.campaign-nav a{padding:4px 3px}}
+
+/* Etapa secreta: ocupa toda la fila, en dorado, solo cuando está desbloqueada (local). */
+.campaign-nav a.campaign-secret{grid-column:1/-1;border-color:#d9b25e;background:#3a2c12;color:#ffe2a0;letter-spacing:1px}

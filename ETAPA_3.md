@@ -15,7 +15,7 @@ Estas decisiones están acordadas con el usuario y aplicadas en la versión 0.9.
 - **Final:** el grupo sí recibe el Magdaleno a cambio de los scooters, pero el recibo dice **«Ahora me deben un favor»**. El cierre deja una sospecha.
 - **Compañeros:** cada uno da una pequeña ayuda automática según su personalidad. No se agregan botones para activarla.
 
-La duración objetivo confirmada es de **2–3 minutos**. Una pasada limpia simulada tarda unos **148 segundos** sin pausas de lectura. El último rótulo es **«Continuará…»**, sin mostrar la siguiente aventura.
+La duración objetivo inicial era de **2–3 minutos**. Desde 0.10.12, por comentarios de jugadores que la encontraron corta y lenta, una pasada limpia simulada tarda unos **180 segundos** (3 minutos) sin pausas de lectura. El último rótulo es **«Continuará…»**, sin mostrar la siguiente aventura.
 
 ## Historia
 
@@ -32,10 +32,21 @@ La llegada abre un trueque explícito. Al pulsar **ENTREGAR LOS TRES SCOOTERS**,
 ## Recorrido y controles
 
 - Vista lateral con avance automático de izquierda a derecha. El fondo se desplaza a la izquierda; el grupo conduce hacia la derecha.
-- Longitud: 5200 metros de juego; unos 148 segundos simulados si se esquiva sin frenar. La dificultad apunta a intermedia; falta validarla con jugadores.
-- Rescates a los 620 y 1960 m. El scooter se detiene antes del candado: el jugador no puede perder al compañero por pasar de largo.
-- Cruces de control a los 0, 900, 1800, 2700, 3500 y 4300 m. Se guarda el progreso y se recupera la resistencia.
-- Bajada desde los 3500 m, con aceleración gradual y autos que obligan a esquivar.
+- Longitud: 8400 metros de juego (5200 hasta 0.10.11); unos 94 segundos simulados si se esquiva sin frenar, con la racha al máximo, y unos 105 sin racha (172 antes de los ajustes del 30 de noviembre). Un bot con 0,35 s de reacción recibe de 1 a 3 golpes por carrera y uno con 0,5 s, de 3 a 5, sin caídas en 12 carreras. La dificultad apunta a intermedia-alta; falta validarla con jugadores.
+- Velocidad: de 62 a 72 m/s en el plano y de 96 a 115 m/s en la bajada (el 30 de noviembre pasó por 35 a 41 y 50 a 58 en el plano; hasta 0.10.11, 25 a 30 y 46 a 62). A la velocidad máxima el scooter avanza 2,15 m por paso, menos que la zona de choque de 4 m de hoyos y conos.
+- Racha: cada fila de obstáculos que queda atrás sin golpe suma 1 y sube la velocidad un 1,2 %, hasta un 12 % con 10 filas. Un golpe que quita resistencia la corta; si Ruzio lo aguanta, sigue. Sobre el conductor se ve «RACHA n» desde 3 filas, con una barra que se llena hasta 10; a las 5 y 10 filas hay aviso y sonido, y después suena cada 10.
+- Freno: deja la velocidad en el 40 % (antes 52 %), para que siga sirviendo con la velocidad nueva. La calle se dibuja a 2,4 píxeles por metro (antes 1,6), así que el avance en pantalla es cerca del doble de rápido. Las zonas de choque se ajustaron para conservar su tamaño en pantalla.
+- Rescates a los 850 y 3150 m. El scooter se detiene antes del candado: el jugador no puede perder al compañero por pasar de largo.
+- Cruces de control a los 0, 1200, 2400, 3600, 4900 y 6800 m. Se guarda el progreso y se recupera la resistencia. Los guardados anteriores se llevan al cruce equivalente.
+- En el plano hay una fila de obstáculos cada 85 m (antes 112), una cada 1,1 a 1,3 segundos; en la bajada, una cada 140 m, también cada 1,2 a 1,3 segundos. El lienzo siempre mide 960 px de ancho y el conductor va al 24 % (antes 34 %): se ven unos 304 m hacia adelante, cerca de 3,8 segundos en el plano y 2,4 en la bajada a velocidad máxima.
+- Sensación de velocidad (30 de noviembre):
+  - las casas se desplazan a 1,3 píxeles por metro (antes 0,45), cerca del camino;
+  - una vereda en primer plano, con solera pintada y bolardos, avanza más rápido que el camino;
+  - estelas que aparecen con la velocidad: casi nada en el plano y claras en la bajada (se omiten con movimiento reducido);
+  - ruedas con rayos que giran según la distancia recorrida;
+  - el conductor se inclina adelante al acelerar y a alta velocidad, y atrás al frenar, sin soltar el manubrio;
+  - el sonido de rodar sube de tono y de ritmo con la velocidad.
+- Bajada desde los 4900 m (unos 28 a 31 segundos), con aceleración gradual y autos que obligan a esquivar.
 
 | Acción | Teclado | Celular |
 |---|---|---|
@@ -64,7 +75,7 @@ Solo ayudan los amigos ya liberados. Cada uno tiene recuperación propia y hay u
 | Pulga | Mejora la altura y duración de un salto iniciado por el jugador cerca de un hoyo. No permite saltar autos. | 24 s |
 | Tobi | Recupera el equilibrio tras un golpe y elimina la ralentización; el golpe sí resta resistencia. | 26 s |
 | Pallo | Recupera un punto cuando queda uno de resistencia. | 34 s |
-| Coté | Grita «CORREEEE!!» y hace apartarse un auto cercano del carril elegido. | 32 s |
+| Coté | ABRE CAMINO: avisa «Auto adelante. Lo desvío, ustedes sigan.» y hace apartarse un auto cercano del carril elegido (antes gritaba «CORREEEE!!»). | 32 s |
 
 La recuperación se conserva al continuar una partida y se detiene durante pausa y paradas de rescate. Se incluyen sonidos breves de las ayudas, rodadura, frenado y un remate más inquietante al recibir el comprobante.
 
@@ -82,7 +93,7 @@ El piloto mantiene ambas manos junto a los puños del manillar mediante una pose
 
 Validación: `node tools/scooter-check.cjs` para campañas completas con los cinco protagonistas, duración, sorteo y persistencia, rescates, frenado, colisiones y trueque; `node tools/scooter-assists-check.cjs` para las seis ayudas, sus límites, recuperación, migración y cierre; `node tools/scooter-mobile-check.cjs` para tacto simultáneo, giro/pausa, acceso offline, enlace desde la etapa 2, manos en el manillar y recibo legible. Admiten `MAGDALENO_BASE_URL`.
 
-Las pruebas automáticas completaron las cinco campañas en unos 148 segundos y verificaron seis tamaños de pantalla emulados, sin errores de página. En simulación adicional, esquivar completó 12 de 12 recorridos; omitir la reacción en el 20 % de las filas también completó 12 de 12; no esquivar completó solo 1 de 12. Esto mide la lógica y su margen de error, no sustituye una prueba humana.
+Las pruebas automáticas completaron las cinco campañas en unos 148 segundos (180 desde 0.10.12) y verificaron seis tamaños de pantalla emulados, sin errores de página. En simulación adicional, esquivar completó 12 de 12 recorridos; omitir la reacción en el 20 % de las filas también completó 12 de 12; no esquivar completó solo 1 de 12. Esto mide la lógica y su margen de error, no sustituye una prueba humana.
 
 Desde la versión 0.9.1, tres de cada cuatro filas de la bajada bloquean dos carriles. En simulación, sin tocar nada se termina la bajada sin caer en 9 de 60 intentos (antes 27 de 60) y las últimas cuadras en 37 de 60 (antes 51 de 60). Un jugador que omite el 20 % de las filas completa el recorrido sin caer en 40 de 40 y uno que omite el 40 % en 30 de 40, igual que antes dentro del margen. También sigue siendo una simulación.
 

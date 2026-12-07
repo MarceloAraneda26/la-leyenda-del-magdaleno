@@ -23,7 +23,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'auditoria_villanos')
    const fist=[];
    for(const action of [0,.31,.22,.10]){const e=M.makeEnemy('folder','fist',0);e.face=1;e.action=action;const hand=M.enemyHand(e),box=M.enemyStrikeBox(e);fist.push({action,active:!!box,centerError:box?Math.hypot(box.x+box.w/2-hand.x,box.y+box.h/2-hand.y):0});}
    const punches=[];
-   for(const dir of [-1,1])for(const [distance,action,expectedHP] of [[65,.26,90],[120,.26,100],[65,.10,100]]){
+   for(const dir of [-1,1])for(const [distance,action,expectedHP] of [[65,.26,100-M.enemyStats.folder.damage],[120,.26,100],[65,.10,100]]){
     const s=arena('marcelo'),p=s.player,e=M.makeEnemy('folder','punch',0);e.x=e.home=700;e.face=dir;e.action=action;e.cd=2;p.x=e.x+dir*distance;p.inv=0;s.enemies=[e];a.step();punches.push({dir,distance,action,hp:p.hp,expectedHP});
    }
    // Los guardias de rutas altas permanecen sobre su plataforma al patrullar.
