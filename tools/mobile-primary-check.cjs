@@ -7,7 +7,9 @@ const base=process.env.MAGDALENO_BASE_URL||'http://127.0.0.1:4173/';
   for(const [width,height]of [[320,568],[360,640],[393,852],[844,390],[740,360],[640,320],[1024,768]]){
    const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'no-preference'}),page=await context.newPage();
    page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'?qa=1');await page.waitForFunction(()=>window.Magdaleno?.state==='title');
-   const button=await page.locator('#start-button').boundingBox();assert(button.y>=0&&button.y+button.height<=height+1,'Comenzar fuera de pantalla '+width+'x'+height);
+   // En el servidor local el menú suma las etapas 5 a 8 (prototipo/) y puede pasar del alto en teléfonos chicos: ahí basta con que Comenzar se alcance desplazando el título; en el sitio publicado debe verse sin desplazar.
+   const localStages=await page.evaluate(()=>(Magdaleno.campaign?.last||4)>4);if(localStages)await page.locator('#start-button').scrollIntoViewIfNeeded();
+   const button=await page.locator('#start-button').boundingBox();assert(button.y>=0&&button.y+button.height<=height+1,'Comenzar fuera de pantalla '+width+'x'+height+(localStages?' (con desplazamiento)':''));
    for(const hero of ['ruzio','pulga','tobi','pallo','marcelo']){await page.locator('[data-hero='+hero+']').tap();assert.equal(await page.evaluate(()=>Magdaleno.selected),hero);}
    await page.locator('#start-button').tap();
    if(height>width){await page.waitForFunction(()=>!document.getElementById('rotate-screen').hidden);await page.screenshot({path:path.join(__dirname,'../qa/mobile_rotate_'+width+'.png')});await page.setViewportSize({width:height,height:width});await page.waitForFunction(()=>document.getElementById('rotate-screen').hidden);}
