@@ -99,11 +99,12 @@
      {scene:(g,w,h,t)=>E.mesa(g,w,h,t,{items:5,mix:1,masked:true,still:reduceMotion}),place:'LA BALSA · LA ENTRADA'}),{scene:(g,w,h,t)=>E.mesa(g,w,h,t,{items:5,mix:1,still:reduceMotion}),place:'LA BALSA · LA PRUEBA'})),
    {scene:(g,w,h,t,i)=>E.mesa(g,w,h,t,{items:Math.max(0,i),still:reduceMotion}),place:'LA BALSA · LA MEZCLA'}));}
  // Etapa secreta: registro aparte, para no tocar la validación de magdaleno_campaign_v1 (acepta hasta 8).
- // La etapa 9 y el menú de revisión existen solo en el servidor local; en el sitio publicado el desbloqueo queda guardado, pero sin pista ni enlace.
+ // El menú de revisión existe solo en el servidor local. La etapa 9 también, salvo que src/data.js la marque como publicada
+ // (M.etapa9Publica); mientras no lo esté, el desbloqueo queda guardado en el sitio publicado, pero sin pista.
  const LOCAL=['127.0.0.1','localhost','[::1]'].includes(location.hostname)||location.hostname.endsWith('.localhost');
  function unlockSecret(){if(M.aventura?.free)return false;const K='magdaleno_secreto_v1';let prev=null;try{prev=JSON.parse(localStorage.getItem(K)||'null');}catch{}
   try{localStorage.setItem(K,JSON.stringify({version:1,unlocked:true,seen:prev?.version===1&&prev.seen===true}));}catch{return false;}return true;}
- function finalCard(){save(true);M.aventura?.complete(8,hero);const secret=unlockSecret();$('pista').hidden=!(secret&&LOCAL);$('locales').hidden=!LOCAL;A.sfx('victoria');const t=sim.time+extra.retoTime,acc=sim.stats.disparos?Math.round(sim.stats.aciertos/sim.stats.disparos*100):0;
+ function finalCard(){save(true);M.aventura?.complete(8,hero);const secret=unlockSecret();$('pista').hidden=!(secret&&(LOCAL||M.etapa9Publica===true));$('locales').hidden=!LOCAL;A.sfx('victoria');const t=sim.time+extra.retoTime,acc=sim.stats.disparos?Math.round(sim.stats.aciertos/sim.stats.disparos*100):0;
   const rows=[['Protagonista',M.heroes[hero].name],['Tiempo',Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')],['Rivales mareados',sim.stats.mareados],['Puntería',acc+' %'],['Ayudas y Coté',sim.stats.ayudas+sim.stats.cote],['Retos superados',extra.retos+' de 5'],['Reintentos de retos',extra.retoFails]];
   $('stats').replaceChildren(...rows.flatMap(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;return[dt,dd];}));setMode('final');$('final').querySelector('a').focus({preventScroll:true});}
 

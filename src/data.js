@@ -4,6 +4,9 @@
 const M=window.Magdaleno={};
 M.W=960;M.H=540;M.T=45;M.STEP=1/60;M.VERSION=1;M.SAVE_KEY='magdaleno_capitulo1_v1';
 M.order=['marcelo','ruzio','pulga','tobi','pallo'];
+// Etapa 9 secreta (prototipo/etapa9.html, videoclip «ALAPTUYÚ»): false = solo en el servidor local. Se pasa a true para
+// publicarla cuando esté la canción del grupo; tools/build-web.cjs no arma el paquete si sigue la pista de prueba.
+M.etapa9Publica=false;
 M.heroes={
  marcelo:{name:'Chelo',role:'TECNOLOGÍA',ultimate:'Pulso de Emergencia',color:'#7ab8f0',description:'Líder, ingenioso y temerario. Un pulso tecnológico daña y paraliza.',phrase:'mira el weon',token:'Ficha del Acuerdo',note:'Lo urgente quedó coordinado. Ahora también hay un espacio para nosotros.',intro:'Dejé lo urgente coordinado. Ahora falta reunir a estos cuatro.',before:'Intenté ordenar el presupuesto y la agenda. La agenda empezó a cobrarme intereses.',after:'Ya está coordinado lo urgente. Me toca cumplir también esta junta.',help:'Si el problema tiene un botón, déjenmelo a mí.'},
  ruzio:{name:'Ruzio',role:'MARTILLO',ultimate:'Martillo del Cerro',color:'#dfab6c',description:'Resistencia, herramientas y montaña. Su martillo envía una onda por el suelo.',phrase:'Chale',token:'Ficha de la Pausa',note:'El turno terminó. La noche todavía es nuestra.',intro:'Salí de la pega y la rutina se vino detrás. Chale.',before:'Terminé el turno. Pero parece que el turno no terminó conmigo.',after:'Se puede quedar esperando sentado. Yo voy a la montaña.',help:'Si no abre, le falta martillo.'},

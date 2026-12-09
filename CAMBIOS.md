@@ -1,5 +1,12 @@
 # Cambios de versión
 
+## Sin publicar: etapa 9 lista para publicarse cuando esté la canción · 9 de diciembre de 2026
+
+- Interruptor `M.etapa9Publica` en `src/data.js` (hoy `false`): con `true`, el menú y el final de la etapa 8 llevan a la etapa 9 y el armado suma sus archivos. Sin la canción del grupo, el armado se detiene.
+- `tools/etapa9-cancion.cjs` pone la grabación en el videoclip, recalcula el lipsync y sugiere el pulso; `tools/aventura-sw.cjs` regenera las listas de `sw.js`.
+- `tools/aventura-produccion-check.cjs` revisa además un paquete simulado con la etapa 9 publicada; `tools/etapa9-assets-check.cjs` vuelve a pasar.
+- Pasos en `prototipo/ETAPA_9.md`, «Publicar la etapa 9» (archivo local: la etapa 9 y su diseño no se suben al repositorio hasta publicarla).
+
 ## 0.11.0: La fórmula imposible (etapas 5 a 8) en el sitio publicado · 8 de diciembre de 2026
 
 - La campaña tiene ocho etapas en cualquier dirección, no solo en el servidor local. Al terminar la etapa 4 aparece el botón para seguir a La Balsa.

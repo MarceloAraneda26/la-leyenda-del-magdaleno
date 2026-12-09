@@ -14,7 +14,10 @@ for(const c of manifest.characters){
  }
  for(const anim of ['caminar_derecha','correr_derecha','baile'])assert(new Set(c.animations[anim].frames.map(i=>sha(path.join(pack,c.frames[i].file)))).size>=3,c.id+' '+anim+': no hay variación suficiente');
  assert.notEqual(sha(path.join(pack,c.frames[18].file)),sha(path.join(pack,c.frames[19].file)),'Las gafas no tienen variante: '+c.id);
- if(c.id!=='negroni')assert(fs.readFileSync(path.join(root,'assets',c.id+'.png')).equals(fs.readFileSync(path.join(pack,c.reference))),'Se cambió la referencia de '+c.id);
+ // Coté: sus modelos se generaron con el sprite de pelo corto, que el juego cambió por el de pelo suelto el 30 de noviembre.
+ // Se conserva esa referencia (la de assets/cote.png hasta 0.10.11); los modelos de la etapa 9 ya están aprobados así.
+ if(c.id==='cote')assert.equal(sha(path.join(pack,c.reference)),'6518972ca2a411fa952fdbd9ffc4d4a3f407472bbe6c5a12b36f0aa62e8e8bcf','Se cambió la referencia de cote');
+ else if(c.id!=='negroni')assert(fs.readFileSync(path.join(root,'assets',c.id+'.png')).equals(fs.readFileSync(path.join(pack,c.reference))),'Se cambió la referencia de '+c.id);
  looks.push({id:c.id,look:c.look});
 }
 assert.equal(total,455);

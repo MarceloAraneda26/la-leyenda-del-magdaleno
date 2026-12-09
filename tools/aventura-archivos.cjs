@@ -31,5 +31,25 @@ function aventuraFiles(){
  if(list.some(f=>/etapa9/.test(f)))throw new Error('La etapa 9 no se publica todavía.');
  return list.map(f=>'prototipo/'+f);
 }
-module.exports=aventuraFiles;
-if(require.main===module){const l=aventuraFiles();console.log(l.join('\n'));console.error(l.length+' archivos, '+(l.reduce((s,f)=>s+fs.statSync(path.join(root,f)).size,0)/1048576).toFixed(1)+' MB');}
+// Etapa 9 (videoclip secreto): página, scripts, estilo, la canción del guion y los modelos que usa el montaje
+// (la misma regla que allSprites() en prototipo/etapa9.js). Solo entra al paquete si M.etapa9Publica es true.
+function guion9(){const box={window:{}};vm.runInNewContext(fs.readFileSync(path.join(proto,'etapa9-guion.js'),'utf8'),box);return box.window.Etapa9Guion;}
+function etapa9Files(){
+ const G=guion9(),files=new Set(['etapa9.html']);
+ for(const[,ref]of fs.readFileSync(path.join(proto,'etapa9.html'),'utf8').matchAll(/(?:src|href)="([^"#?]+)/g))if(!/^(https?:|\.\.\/)/.test(ref)&&/\.(js|css)$/.test(ref))files.add(ref);
+ files.add(G.audio);
+ const key=(id,look,pose)=>`etapa9-assets-v1/sprites/${id}/${look}/${pose}.png`;
+ for(const s of G.tomas)for(const[id,look,pose,,,,,extra]of s.cast||[])for(const alt of[pose,extra&&extra.anda,extra&&extra.luego].filter(Boolean).join('|').split('|')){
+  if(/^baile/.test(alt))for(let i=0;i<4;i++)files.add(key(id,look,'baile_'+i));
+  else if(/^caminar(_izquierda)?$/.test(alt))for(let i=0;i<4;i++)files.add(key(id,look,alt+'_'+i));
+  else if(alt==='adios')for(let i=0;i<3;i++)files.add(key(id,look,'adios_'+i));
+  else files.add(key(id,look,alt));}
+ const list=[...files].sort();for(const f of list)if(!fs.existsSync(path.join(proto,f)))throw new Error('Falta prototipo/'+f);
+ return list.map(f=>'prototipo/'+f);
+}
+// Interruptor de publicación de la etapa 9: M.etapa9Publica en src/data.js.
+const etapa9Publica=()=>/^M\.etapa9Publica=true;/m.test(fs.readFileSync(path.join(root,'src/data.js'),'utf8'));
+// La canción real ya está: el guion no apunta a la pista de prueba.
+const etapa9ConCancion=()=>{const G=guion9();return G.pistaDePrueba!==true&&!/pista-prueba/.test(G.audio);};
+module.exports=aventuraFiles;Object.assign(module.exports,{etapa9Files,etapa9Publica,etapa9ConCancion,guion9});
+if(require.main===module){const l=process.argv[2]==='9'?etapa9Files():aventuraFiles();console.log(l.join('\n'));console.error(l.length+' archivos, '+(l.reduce((s,f)=>s+fs.statSync(path.join(root,f)).size,0)/1048576).toFixed(1)+' MB');}

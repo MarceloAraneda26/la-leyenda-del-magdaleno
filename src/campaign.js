@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 // Etapas 5 a 8 (La fórmula imposible) viven en prototipo/; el paquete publicado lleva solo sus archivos de juego (tools/aventura-archivos.cjs).
-// La etapa 9 secreta sigue solo en el servidor local.
+// La etapa 9 secreta se ve solo en el servidor local, salvo que src/data.js la marque como publicada (M.etapa9Publica).
 const localHost=['127.0.0.1','localhost','[::1]'].includes(location.hostname)||location.hostname.endsWith('.localhost');
 const M=window.Magdaleno,key='magdaleno_campaign_v1',paths=['','index.html','etapa2.html','etapa3.html','etapa4.html','prototipo/etapa5.html','prototipo/etapa6.html','prototipo/etapa7.html','prototipo/etapa8.html'],last=8;
 const rootURL=new URL('..',document.currentScript?.src||location.href),prefix=(()=>{const rest=location.pathname.startsWith(rootURL.pathname)?location.pathname.slice(rootURL.pathname.length):'';return'../'.repeat(Math.max(0,rest.split('/').length-1));})();
@@ -75,8 +75,8 @@ C.refresh=()=>{
  });
  document.querySelectorAll('[data-campaign-status]').forEach(label=>{label.textContent=record.completed===last?'CAMPAÑA COMPLETADA · PUEDES REPETIR LAS '+(last===8?'OCHO':'CUATRO')+' ETAPAS':'CAMPAÑA · '+record.completed+'/'+last+' ETAPAS COMPLETADAS';});
  document.querySelectorAll('.campaign-nav a[data-stage]').forEach(link=>{const n=Number(link.dataset.stage);link.href=C.href(n);link.textContent='ETAPA '+n+(n>record.completed+1?' · BLOQUEADA':n<=record.completed?' · ✓':' · JUGAR');if(n===stage)link.setAttribute('aria-current','page');});
- // Etapa secreta (prototipo/etapa9.html): solo en local y solo si el final de la etapa 8 escribió magdaleno_secreto_v1.
- const secret=localHost&&(s=>s?.version===1&&s.unlocked===true)(read('magdaleno_secreto_v1'));
+ // Etapa secreta (prototipo/etapa9.html): en local o publicada (M.etapa9Publica), y solo si el final de la etapa 8 escribió magdaleno_secreto_v1.
+ const secret=(localHost||M.etapa9Publica===true)&&(s=>s?.version===1&&s.unlocked===true)(read('magdaleno_secreto_v1'));
  document.querySelectorAll('.campaign-nav').forEach(nav=>{let link=nav.querySelector('a[data-secret]');if(secret&&!link){link=document.createElement('a');link.dataset.secret='';link.className='campaign-secret';link.href=prefix+'prototipo/etapa9.html';link.textContent='★ ETAPA SECRETA';nav.append(link);}else if(!secret&&link)link.remove();});
  if(stage>record.completed+1){if(!gate||permanent)C.showGate(stage,true);}else if(gate&&permanent)closeGate();
 };
