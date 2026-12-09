@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#082a32">
+  <title>Etapa 5 · La Balsa</title>
+  <link rel="icon" href="../assets/icon-192.png">
+  <link rel="stylesheet" href="etapa5.css">
+  <script defer src="../src/data.js"></script>
+  <script defer src="../assets/bounds.js"></script>
+  <script defer src="campana.js"></script>
+  <script defer src="etapa5-sim.js"></script>
+  <script defer src="movimiento-v2/manifest.js"></script>
+  <script defer src="movimiento-v2/swim.js"></script>
+  <script defer src="etapa5-draw.js"></script>
+  <script defer src="../src/cinematica.js"></script><script defer src="etapa5.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="header"><div><a class="chapter" href="../index.html">LA FÓRMULA IMPOSIBLE · ETAPA 5</a><h1>LA BALSA</h1></div><button id="pause" type="button" disabled aria-label="Pausar partida">Ⅱ <span>PAUSA</span></button></header>
+  <div class="hud" id="hud" hidden><div><span id="hero-name"></span><span id="health" aria-label="Resistencia"></span></div><p id="objective">Recupera el Agua Clara</p><progress id="progress" max="100" value="0" aria-label="Recorrido"></progress></div>
+  <section class="stage" aria-label="Aventura submarina en La Balsa">
+    <canvas id="water" width="960" height="540" tabindex="0" aria-label="Escenario de juego. Usa las flechas o los controles táctiles para nadar."></canvas>
+    <div class="overlay" id="title"><div class="card title-card"><span class="eyebrow">LA FÓRMULA IMPOSIBLE</span><h2>LA PLAYITA<br><em>PROFUNDA</em></h2><p>La última botella se terminó.<br>La primera pista está bajo el río.</p><div id="heroes" class="heroes" role="group" aria-label="Elegir protagonista"></div><button id="start" class="primary" disabled>CARGANDO…</button><button id="continue" class="secondary" hidden>CONTINUAR EXPLORACIÓN</button><p class="hint">Nada en cuatro direcciones.<br>IMPULSO para cruzar corrientes · COTÉ para abrir paso.</p><p class="error" id="load-error" role="alert" hidden></p></div></div>
+    <div class="overlay" id="paused" hidden><div class="card"><span class="eyebrow">UN RESPIRO</span><h2>PAUSA</h2><button id="resume" class="primary">SEGUIR NADANDO</button><button id="restart" class="secondary">REINICIAR TRAMO</button><button id="menu" class="text-button">Elegir otro protagonista</button></div></div>
+    <section class="overlay" id="dialog" role="dialog" aria-modal="true" aria-labelledby="speaker" hidden><div class="card dialog-card"><span class="eyebrow" id="location">LA BALSA</span><h2 id="speaker"></h2><p id="line"></p><button id="next" class="primary">SEGUIR →</button></div></section>
+    <div class="overlay" id="end" hidden><div class="card"><span class="eyebrow">INGREDIENTE RECUPERADO</span><h2>AGUA CLARA<br><em>DE LA BALSA</em></h2><p>La receta empieza a tomar forma.<br>El próximo encargo está en Parral.</p><a id="to-parral" class="primary" href="etapa6.html" style="text-decoration:none;border-radius:9px;font-weight:750;text-align:center">SEGUIR A PARRAL · ETAPA 6 →</a><button id="again" class="secondary">VOLVER A LA PLAYITA</button></div></div>
+    <p id="toast" class="toast" role="status" hidden></p>
+  </section>
+  <nav id="controls" class="controls" aria-label="Controles de nado" hidden>
+    <div class="dpad"><button data-direction="up" class="up" aria-label="Nadar arriba">▲</button><button data-direction="left" class="left" aria-label="Nadar a la izquierda">◀</button><button data-direction="down" class="down" aria-label="Nadar abajo">▼</button><button data-direction="right" class="right" aria-label="Nadar a la derecha">▶</button></div>
+    <div class="actions"><button id="boost" class="action boost">➤<small>IMPULSO</small></button><button id="cote" class="action cote">！<small>COTÉ</small></button></div>
+  </nav>
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+</body>
+</html>

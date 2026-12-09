@@ -1,0 +1,45 @@
+/* Etapa 8: palanca y disparo para dos pulgares, y controles de los retos de fiesta. */
+.stage{background:#120b18}
+meter.formula::-webkit-meter-optimum-value{background:#7ee0c8}
+.chip.key{color:#cfe4ff;border-color:#5fa8ff80;background:#1d3550}.chip.key.roja{color:#ffd6d0;border-color:#ff6a5a80;background:#4a1d1d}
+.shooter{justify-content:space-between}
+.stick{position:relative;width:132px;height:132px;border-radius:50%;background:#1d3a3f;border:2px solid #749b9770;touch-action:none;flex-shrink:0}
+.stick::before{content:'';position:absolute;inset:34%;border-radius:50%;border:1px dashed #a5d0b750}
+.knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#c3f1b9;box-shadow:0 3px 10px #0008;pointer-events:none;transition:transform .05s linear}
+.shooter .actions{align-items:flex-end}
+.fire{width:96px!important;min-height:96px!important;border-radius:50%;background:#7ee0c8;color:#0e3837;font-size:30px}
+.ability{background:#e3c27a;color:#3a2a0e}
+.ability:disabled,.cote:disabled{opacity:.55}
+.reto{justify-content:center}
+.reto-pad{display:none;width:100%;justify-content:center;gap:10px}
+.reto-pad.on{display:flex}
+.reto-pad .big{width:min(320px,90%);min-height:84px;font-size:24px;background:#7ee0c8;color:#0e3837}
+.reto-pad.dirs{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,60px);gap:6px;width:auto}
+.reto-pad.dirs.on{display:grid}
+.reto-pad.dirs button{min-height:58px;font-size:24px;background:#20484e}
+.reto-pad.dirs [data-dir=up]{grid-column:2;grid-row:1}.reto-pad.dirs [data-dir=left]{grid-column:1;grid-row:2}.reto-pad.dirs [data-dir=down]{grid-column:2;grid-row:2}.reto-pad.dirs [data-dir=right]{grid-column:3;grid-row:2}
+.slider{position:relative;width:min(520px,92%);height:64px;border-radius:12px;background:#1d3a3f;border:2px solid #749b9770;touch-action:none}
+#slider-knob{position:absolute;top:6px;bottom:6px;width:20px;margin-left:-10px;left:50%;border-radius:6px;background:#fff;pointer-events:none}
+.friends{flex-wrap:wrap}
+.friends button{width:60px;min-height:72px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#173f45;font-size:10px}
+.friends button img{width:44px;height:44px;object-fit:cover;object-position:top;image-rendering:pixelated}
+.friends canvas{width:44px;height:44px;image-rendering:pixelated}
+.reto-prompt{position:absolute;left:50%;top:12px;transform:translateX(-50%);margin:0;padding:8px 16px;background:#0b1e22e8;border:1px solid #ffe28a80;border-radius:10px;font-weight:800;color:#ffe28a;text-align:center;max-width:92%;pointer-events:none}
+.flash-ok{animation:ok .3s}.flash-bad{animation:bad .3s}
+@keyframes ok{from{box-shadow:inset 0 0 0 6px #5fe39a}to{box-shadow:none}}@keyframes bad{from{box-shadow:inset 0 0 0 6px #ff6a5a}to{box-shadow:none}}
+/* Teléfono vertical: barras en una línea y solo las fichas pendientes, para dejar más vista libre. */
+@media (max-width:520px){.hud{grid-template-columns:1fr;gap:4px}.hud>div{flex-wrap:nowrap;gap:6px}meter{width:58px}.meter-label{font-size:9px;letter-spacing:.5px}.hud #objective{text-align:left;font-size:11px;margin:0}.items .chip:not(.pending):not(.key){display:none}.chapter{font-size:8px;letter-spacing:.6px}}
+@media (max-width:520px){.controls.shooter{padding-left:12px;padding-right:12px;gap:8px}.stick{width:112px;height:112px}.shooter .action{width:54px;min-height:66px;font-size:24px}.shooter .actions{gap:5px}.fire{width:78px!important;min-height:78px!important}.friends button{width:52px}.friends button img,.friends canvas{width:38px;height:38px}}
+@media (max-width:380px){.stick{width:100px;height:100px}.knob{width:46px;height:46px;margin:-23px 0 0 -23px}.shooter .action{width:50px;min-height:64px;font-size:22px}.shooter .actions{gap:5px}.fire{width:70px!important;min-height:70px!important}}
+@media (orientation:landscape) and (max-height:550px){
+ .stick{width:112px;height:112px;pointer-events:auto}.fire{width:80px!important;min-height:80px!important}
+ .controls.reto{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#082a3299);padding:4px 12px calc(4px + var(--safe-bottom))}
+ .reto-pad .big{min-height:60px}.reto-pad.dirs{grid-template-rows:repeat(2,48px)}.reto-pad.dirs button{min-height:46px}.slider{height:52px}
+}
+@media (prefers-reduced-motion:reduce){.flash-ok,.flash-bad{animation:none}.knob{transition:none}}
+
+/* Pista de la etapa secreta en la tarjeta final: aparece solo al terminar la campaña. */
+.pista{margin-top:14px;padding:12px;border:1px dashed #f5d48799;border-radius:9px;color:#f5d487;background:#2a2412;font-weight:800;letter-spacing:1px;animation:pista 2.4s ease-in-out infinite}
+@keyframes pista{50%{box-shadow:0 0 18px #f5d48755}}
+@media (prefers-reduced-motion:reduce){.pista{animation:none}}
+.pista[hidden]{display:none!important}

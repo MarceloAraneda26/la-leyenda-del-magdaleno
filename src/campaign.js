@@ -1,10 +1,10 @@
 /* Progreso de campaña separado de los puntos de control de cada etapa. */
 (() => {
 'use strict';
-// Etapas 5 a 8 (La fórmula imposible) viven en prototipo/, que no entra en el paquete publicado (tools/build-web.cjs).
-// Por eso solo se suman en el servidor local; en cualquier otro host la campaña sigue con sus cuatro etapas.
+// Etapas 5 a 8 (La fórmula imposible) viven en prototipo/; el paquete publicado lleva solo sus archivos de juego (tools/aventura-archivos.cjs).
+// La etapa 9 secreta sigue solo en el servidor local.
 const localHost=['127.0.0.1','localhost','[::1]'].includes(location.hostname)||location.hostname.endsWith('.localhost');
-const M=window.Magdaleno,key='magdaleno_campaign_v1',paths=['','index.html','etapa2.html','etapa3.html','etapa4.html',...(localHost?['prototipo/etapa5.html','prototipo/etapa6.html','prototipo/etapa7.html','prototipo/etapa8.html']:[])],last=localHost?8:4;
+const M=window.Magdaleno,key='magdaleno_campaign_v1',paths=['','index.html','etapa2.html','etapa3.html','etapa4.html','prototipo/etapa5.html','prototipo/etapa6.html','prototipo/etapa7.html','prototipo/etapa8.html'],last=8;
 const rootURL=new URL('..',document.currentScript?.src||location.href),prefix=(()=>{const rest=location.pathname.startsWith(rootURL.pathname)?location.pathname.slice(rootURL.pathname.length):'';return'../'.repeat(Math.max(0,rest.split('/').length-1));})();
 // Revisión local: ?libre=1 abre cualquier etapa sin registrar progreso.
 const free=new URLSearchParams(location.search).has('libre');

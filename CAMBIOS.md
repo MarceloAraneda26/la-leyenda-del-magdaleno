@@ -1,5 +1,14 @@
 # Cambios de versión
 
+## 0.11.0: La fórmula imposible (etapas 5 a 8) en el sitio publicado · 8 de diciembre de 2026
+
+- La campaña tiene ocho etapas en cualquier dirección, no solo en el servidor local. Al terminar la etapa 4 aparece el botón para seguir a La Balsa.
+- El paquete publicado lleva solo los archivos con que se juegan las etapas 5 a 8: 137 archivos y 9,6 MB, con páginas, scripts, estilos, láminas de movimiento y combate, y los cuadros de los rivales de la etapa 8. La lista sale de `tools/aventura-archivos.cjs`. La etapa 9, el menú de revisión de `prototipo/` y el material de trabajo (láminas de revisión, zips y versiones realistas) no se publican.
+- Sin conexión: el service worker guarda en segundo plano las etapas 5 a 8 después de instalar, para no demorar la primera carga, y también las guarda al jugarlas.
+- Textos: las páginas 5 a 8 ya no dicen «Prueba local» ni «PRUEBAS LOCALES», el encabezado y los botones de menú vuelven al menú principal, y los avisos de error piden recargar la página en vez de abrir el servidor local.
+- Etapa 9 secreta: sigue solo en el servidor local. En el sitio publicado, terminar la etapa 8 deja guardado el desbloqueo, pero no muestra la pista ni el botón de etapas locales.
+- Prueba nueva `tools/aventura-produccion-check.cjs`: arma el paquete, lo sirve como dominio externo y revisa el menú de ocho etapas sin la secreta, cada etapa en escritorio y celular sin archivos faltantes, la lista sin conexión y el final de la etapa 8.
+
 ## 0.10.12: etapas más largas, Coté de apoyo, cinemáticas y recuerdos escolares nuevos · 7 de diciembre de 2026
 
 - Etapa 3: el recorrido pasa de 5200 a 8400 m y dura unos 3 minutos limpios (antes 2 minutos y 28). Los scooters van de 32 a 39 m/s en el plano y de 58 a 78 m/s en la bajada (antes 25 a 30 y 46 a 62). La calle se dibuja a 2,4 píxeles por metro (antes 1,6), así que el avance se ve cerca del doble de rápido. Las zonas de choque conservan su tamaño en pantalla.

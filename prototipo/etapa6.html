@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#082a32">
+  <title>Etapa 6 · Reparto en Parral</title>
+  <link rel="icon" href="../assets/icon-192.png">
+  <link rel="stylesheet" href="etapa5.css">
+  <link rel="stylesheet" href="etapa6.css">
+  <script defer src="../src/data.js"></script>
+  <script defer src="../assets/bounds.js"></script>
+  <script defer src="campana.js"></script>
+  <script defer src="etapa6-sim.js"></script>
+  <script defer src="etapa6-data.js"></script>
+  <script defer src="escenas.js"></script>
+  <script defer src="etapa6-draw.js"></script>
+  <script defer src="aventura-audio.js"></script>
+  <script defer src="../src/cinematica.js"></script><script defer src="etapa6.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="header"><div><a class="chapter" href="../index.html">LA FÓRMULA IMPOSIBLE · ETAPA 6</a><h1>REPARTO EN PARRAL</h1></div><div class="header-buttons"><button id="sound" type="button" aria-pressed="false" aria-label="Activar sonido">♪ <span>SONIDO</span></button><button id="pause" type="button" disabled aria-label="Pausar partida">Ⅱ <span>PAUSA</span></button></div></header>
+  <div class="hud" id="hud" hidden><div><span id="hero-name"></span><label class="meter-label" for="integrity">FURGÓN</label><meter id="integrity" min="0" max="100" low="35" high="60" optimum="100" value="100"></meter><span id="integrity-text">100</span></div><p id="objective">Sigue al Repartidor</p><p id="items" class="items"><span class="chip">AGUA CLARA ✓</span><span class="chip" id="chip-base">BASE DE UVA · PENDIENTE</span></p></div>
+  <section class="stage" aria-label="Conducción por Parral">
+    <canvas id="city" width="960" height="540" tabindex="0" aria-label="Mapa de la ciudad visto desde arriba. Usa las flechas o los controles táctiles para conducir."></canvas>
+    <p id="radio" class="radio" aria-live="polite" hidden><img alt=""><span><b></b> <span class="radio-line"></span></span></p>
+    <div class="overlay" id="title"><div class="card title-card"><span class="eyebrow">LA FÓRMULA IMPOSIBLE</span><h2>LA ÚLTIMA<br><em>ENTREGA</em></h2><p>Ya tienen el Agua Clara.<br>La base de uva va en un furgón que no se detiene.</p><div id="heroes" class="heroes" role="group" aria-label="Elegir quién conduce"></div><button id="start" class="primary" disabled>CARGANDO…</button><button id="continue" class="secondary" hidden>CONTINUAR REPARTO</button><label class="option"><input type="checkbox" id="auto-throttle"> Acelerar solo (frena con FRENO)</label><p class="hint">Conduce con las flechas o con los botones.<br>Espacio frena · C llama a Coté · Esc pausa.</p><p class="error" id="load-error" role="alert" hidden></p></div></div>
+    <div class="overlay cartel" id="cartel" hidden><div class="card"><span class="eyebrow">ETAPA 6</span><h2>LA ÚLTIMA<br><em>ENTREGA</em></h2><p>Reparto urgente en Parral</p></div></div>
+    <div class="overlay" id="paused" hidden><div class="card"><span class="eyebrow">UN RESPIRO</span><h2>PAUSA</h2><button id="resume" class="primary">SEGUIR MANEJANDO</button><button id="restart" class="secondary">VOLVER AL ÚLTIMO PUNTO</button><button id="menu" class="text-button">Elegir otro conductor</button></div></div>
+    <section class="overlay" id="dialog" role="dialog" aria-modal="true" aria-labelledby="speaker" hidden><div class="card dialog-card"><span class="eyebrow" id="location">PARRAL</span><div class="speaker-row"><img id="portrait" alt="" hidden><h2 id="speaker"></h2></div><p id="line"></p><button id="next" class="primary">SEGUIR →</button><button id="skip" class="text-button">Saltar conversación</button></div></section>
+    <div class="overlay" id="lost" hidden><div class="card"><span class="eyebrow">EL FURGÓN NO DA MÁS</span><h2>HAY QUE<br><em>ORDENARSE</em></h2><p id="lost-line"></p><button id="retry" class="primary">SEGUIR DESDE EL ÚLTIMO PUNTO</button><button id="lost-menu" class="text-button">Elegir otro conductor</button></div></div>
+    <div class="overlay" id="result" hidden><div class="card"><span class="eyebrow">ENTREGA COMPLETADA</span><h2>BASE DE UVA<br><em>A SALVO</em></h2><dl class="stats" id="stats"></dl><button id="result-next" class="primary">SEGUIR →</button></div></div>
+    <div class="overlay" id="final" hidden><div class="card"><span class="eyebrow">PRÓXIMO OBJETIVO</span><h2>GANA EL<br><em>CORAZÓN DE ROBLE</em></h2><p>El barril que falta es el premio de la junta de la plaza.</p><a id="to-plaza" class="primary link-button" href="etapa7.html">IR A LA PLAZA →</a><a class="secondary link-button" href="../index.html">DESCANSAR Y VOLVER AL MENÚ</a><button id="again" class="text-button">Repetir la etapa</button></div></div>
+    <p id="toast" class="toast" role="status" hidden></p>
+  </section>
+  <nav id="controls" class="controls drive" aria-label="Controles de conducción" hidden>
+    <div class="steer"><button data-steer="left" aria-label="Girar a la izquierda">◀</button><button data-steer="right" aria-label="Girar a la derecha">▶</button></div>
+    <div class="actions"><button id="cote" class="action cote" aria-label="Llamar a Coté">！<small>COTÉ</small><i class="cooldown" aria-hidden="true"></i></button><button id="brake" class="action brake" aria-label="Frenar o retroceder">■<small>FRENO</small></button><button id="gas" class="action gas" aria-label="Acelerar">▲<small>ACELERA</small></button></div>
+  </nav>
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+</body>
+</html>

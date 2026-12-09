@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#120b18">
+  <title>Etapa 8 · Fórmula del caos</title>
+  <link rel="icon" href="../assets/icon-192.png">
+  <link rel="stylesheet" href="etapa5.css">
+  <link rel="stylesheet" href="etapa6.css">
+  <link rel="stylesheet" href="etapa8.css">
+  <script defer src="../src/data.js"></script>
+  <script defer src="../assets/bounds.js"></script>
+  <script defer src="campana.js"></script>
+  <script defer src="movimiento-v2/manifest.js"></script>
+  <script defer src="etapa8-sim.js"></script>
+  <script defer src="etapa8-retos.js"></script>
+  <script defer src="etapa8-data.js"></script>
+  <script defer src="escenas.js"></script>
+  <script defer src="escenas-final.js"></script>
+  <script defer src="etapa8-draw.js"></script>
+  <script defer src="aventura-audio.js"></script>
+  <script defer src="../src/cinematica.js"></script><script defer src="etapa8.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="header"><div><a class="chapter" href="../index.html">LA FÓRMULA IMPOSIBLE · ETAPA 8</a><h1>FÓRMULA DEL CAOS</h1></div><div class="header-buttons"><button id="sound" type="button" aria-pressed="false" aria-label="Activar sonido">♪ <span>SONIDO</span></button><button id="pause" type="button" disabled aria-label="Pausar partida">Ⅱ <span>PAUSA</span></button></div></header>
+  <div class="hud" id="hud" hidden><div><span id="hero-name"></span><label class="meter-label" for="animo">ÁNIMO</label><meter id="animo" min="0" max="100" low="35" high="60" optimum="100" value="100"></meter><label class="meter-label" for="formula">FÓRMULA</label><meter id="formula" class="formula" min="0" max="100" value="100"></meter></div><p id="objective"></p><p id="items" class="items"><span class="chip">AGUA CLARA ✓</span><span class="chip">BASE DE UVA ✓</span><span class="chip">CORAZÓN DE ROBLE ✓</span><span class="chip pending" id="chip-tiempo">TIEMPO EMBOTELLADO</span><span class="chip pending" id="chip-esencia">ÚLTIMA CASILLA</span><span class="chip key" id="chip-azul" hidden>LLAVE AZUL</span><span class="chip key roja" id="chip-roja" hidden>LLAVE ROJA</span></p></div>
+  <section class="stage" aria-label="Bodega de la fórmula">
+    <canvas id="game" width="960" height="540" tabindex="0" aria-label="Vista en primera persona. Usa el teclado o los controles táctiles."></canvas>
+    <p id="radio" class="radio" aria-live="polite" hidden><img alt=""><span><b></b> <span class="radio-line"></span></span></p>
+    <p id="reto-prompt" class="reto-prompt" aria-live="polite" hidden></p>
+    <div class="overlay" id="title"><div class="card title-card"><span class="eyebrow">LA FÓRMULA IMPOSIBLE</span><h2>FÓRMULA<br><em>DEL CAOS</em></h2><p>La primera mezcla salió mal.<br>Ahora marea a cualquiera que se cruce.</p><div id="heroes" class="heroes" role="group" aria-label="Elegir protagonista"></div><button id="start" class="primary" disabled>CARGANDO…</button><button id="continue" class="secondary" hidden>CONTINUAR</button><p class="hint">W/S o ↑↓ avanzar · ←→ girar · A/D de lado<br>Espacio dispara · Q ayuda · C Coté · Esc pausa</p><p class="error" id="load-error" role="alert" hidden></p></div></div>
+    <div class="overlay cartel" id="cartel" hidden><div class="card"><span class="eyebrow" id="cartel-eyebrow">ETAPA 8</span><h2 id="cartel-title">LA BODEGA</h2><p id="cartel-sub"></p></div></div>
+    <div class="overlay" id="paused" hidden><div class="card"><span class="eyebrow">UN RESPIRO</span><h2>PAUSA</h2><p class="hint" id="pause-help"></p><button id="resume" class="primary">SEGUIR</button><button id="restart" class="secondary">VOLVER AL ÚLTIMO PUNTO</button><button id="menu" class="text-button">Elegir otro protagonista</button></div></div>
+    <section class="overlay" id="dialog" role="dialog" aria-modal="true" aria-labelledby="speaker" hidden><div class="card dialog-card"><span class="eyebrow" id="location">LA BODEGA</span><div class="speaker-row"><img id="portrait" alt="" hidden><h2 id="speaker"></h2></div><p id="line"></p><button id="next" class="primary">SEGUIR →</button><button id="skip" class="text-button">Saltar conversación</button></div></section>
+    <div class="overlay" id="lost" hidden><div class="card"><span class="eyebrow">SIN ÁNIMO</span><h2>HAY QUE<br><em>ORDENARSE</em></h2><p id="lost-line">Coté: Estamos todos. Nos ordenamos y seguimos.</p><button id="retry" class="primary">SEGUIR DESDE EL ÚLTIMO PUNTO</button><button id="lost-menu" class="text-button">Elegir otro protagonista</button></div></div>
+    <div class="overlay" id="reto-fallo" hidden><div class="card"><span class="eyebrow" id="fallo-reto">RETO</span><h2>OTRA<br><em>VEZ</em></h2><p id="fallo-line"></p><button id="reto-retry" class="primary">REINTENTAR EL RETO</button><button id="reto-menu" class="text-button">Pausar y volver al menú</button></div></div>
+    <div class="overlay" id="final" hidden><div class="card"><span class="eyebrow">FIN DE LA FÓRMULA IMPOSIBLE</span><h2>LA JUNTA<br><em>ESTÁ COMPLETA</em></h2><dl class="stats" id="stats"></dl><a class="primary link-button" href="../index.html">VOLVER AL MENÚ DE LA CAMPAÑA</a><a id="locales" class="secondary link-button" href="index.html" hidden>VER LAS ETAPAS LOCALES</a><a id="pista" class="pista link-button" href="etapa9.html" hidden>HAY UNA PISTA MÁS… →</a><button id="again-epilogo" class="text-button">Ver otra vez el epílogo</button><button id="again" class="text-button">Repetir la etapa 8</button></div></div>
+    <p id="toast" class="toast" role="status" hidden></p>
+  </section>
+  <nav id="controls" class="controls shooter" aria-label="Controles de la bodega" hidden>
+    <div class="stick" id="stick" aria-label="Palanca: arriba avanza, abajo retrocede, a los lados gira" role="application"><span class="knob" id="knob"></span></div>
+    <div class="actions"><button id="cote" class="action cote" aria-label="Llamar a Coté">！<small>COTÉ</small><i class="cooldown" aria-hidden="true"></i></button><button id="ability" class="action ability" aria-label="Ayuda del protagonista">★<small>AYUDA</small><i class="cooldown" aria-hidden="true"></i></button><button id="fire" class="action fire" aria-label="Disparar la fórmula">◎<small>DISPARA</small></button></div>
+  </nav>
+  <nav id="reto-controls" class="controls reto" aria-label="Controles del reto" hidden>
+    <div class="reto-pad" data-kind="tap"><button id="tap" class="action big">TOCA<small>AL RITMO</small></button></div>
+    <div class="reto-pad dirs" data-kind="dirs"><button data-dir="up" aria-label="Arriba">▲</button><button data-dir="left" aria-label="Izquierda">◀</button><button data-dir="down" aria-label="Abajo">▼</button><button data-dir="right" aria-label="Derecha">▶</button></div>
+    <div class="reto-pad" data-kind="axis"><div id="slider" class="slider" aria-label="Arrastra para mover el indicador" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><span id="slider-knob"></span></div></div>
+    <div class="reto-pad friends" data-kind="pick"></div>
+  </nav>
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+</body>
+</html>

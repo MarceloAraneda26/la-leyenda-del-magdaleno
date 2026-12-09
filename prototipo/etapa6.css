@@ -1,0 +1,62 @@
+/* Etapa 6: complementa etapa5.css con el HUD de conducción, la radio y los controles de manejo. */
+.header-buttons{display:flex;gap:8px}
+.header button[aria-pressed=true]{background:#2f5a52;border-color:var(--mint)}
+.stage{background:#3b3a37}
+.hud{grid-template-columns:1fr auto}
+.hud>div{flex-wrap:wrap;gap:8px 10px}
+.meter-label{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#b9cfc4}
+meter{width:120px;height:12px}
+#integrity-text{font-variant-numeric:tabular-nums;min-width:2.5em}
+.items{grid-column:1/-1;margin:0;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:10px;letter-spacing:.8px;font-weight:800;padding:2px 8px;border-radius:999px;background:#173f47;color:#c3f1b9;border:1px solid #c3f1b950}
+.chip.pending{color:#e9dfbc;border-color:#e9dfbc50;background:#2b3a35}
+.radio{position:absolute;left:10px;right:150px;top:10px;margin:0;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#0b1e22e8;border:1px solid #a5d0b770;border-radius:10px;font-size:14px;line-height:1.35;pointer-events:none;max-width:560px}
+.radio img{width:34px;height:34px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:6px;background:#1d3a3f;flex-shrink:0}
+.radio img[src=""],.radio img:not([src]){display:none}
+.radio b{color:var(--gold);font-size:12px;letter-spacing:.5px}
+.cartel{background:#041d2bb0;pointer-events:none}
+.cartel h2{font-size:clamp(30px,7vw,52px)}
+.speaker-row{display:flex;align-items:center;gap:12px}
+#portrait{width:56px;height:56px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:8px;background:#173f47;flex-shrink:0}
+.option{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;margin-top:12px;min-height:44px;cursor:pointer}
+.option input{width:20px;height:20px;accent-color:var(--mint)}
+.link-button{display:flex!important;align-items:center;justify-content:center;min-height:48px;text-decoration:none;border-radius:9px;font-weight:750;box-sizing:border-box}
+.secondary.link-button{color:#eaf1df;border:1px solid #749b9770}
+.stats{display:grid;grid-template-columns:1fr auto;gap:6px 18px;text-align:left;margin:16px auto;max-width:300px;font-size:15px}
+.stats dt{color:#b9cfc4}.stats dd{margin:0;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.controls.drive{padding-top:8px}
+.steer{display:flex;gap:10px}
+.steer button{width:74px;min-height:72px;font-size:28px;touch-action:none;background:#20484e}
+.drive .action{position:relative;overflow:hidden}
+.gas{background:#a2d8b8;color:#0e3837}
+.brake{background:#e3c27a;color:#3a2a0e}
+.cote:disabled{opacity:.55}
+.cooldown{position:absolute;left:0;right:0;bottom:0;height:0;background:#00000055;pointer-events:none;transition:height .2s linear}
+.held{background:#dddbad!important;color:#15343a!important;transform:translateY(1px)}
+@media (max-width:380px){.steer button{width:62px}.steer{gap:6px}.drive .action{width:56px}.radio{right:104px;font-size:13px}meter{width:84px}}
+@media (max-width:520px){.radio{right:110px}}
+@media (orientation:landscape) and (max-height:550px){
+ .hud{grid-template-columns:auto 1fr;align-items:center}.hud #objective{text-align:right}.items{display:none}
+ .steer button{width:66px;min-height:62px}
+ .radio{top:8px;font-size:13px;padding:6px 10px}
+ .radio img{width:28px;height:28px}
+ .speaker-row #portrait{width:40px;height:40px}
+ .stats{margin:8px auto;font-size:13px;gap:2px 14px}
+ .title-card .option{grid-column:2;margin-top:4px;min-height:36px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){.cooldown{transition:none}}
+/* Conversaciones sobre una escena pintada: la tarjeta sube para dejar ver al grupo. */
+#dialog.over-scene{align-items:flex-start;background:transparent}
+#dialog.over-scene .card{background:#082a32e0;margin-top:2vh}
+#dialog.over-scene .dialog-card p{min-height:0}
+/* Celular vertical: controles y encabezado caben en 360 px sin desplazamiento lateral. */
+@media (max-width:520px){
+ .controls.drive{padding-left:10px;padding-right:10px;gap:8px}
+ .steer{gap:6px}.steer button{width:60px}
+ .drive .actions{gap:6px}.drive .action{width:58px}
+ .header{min-height:52px;padding:6px 12px}.chapter{font-size:9px;letter-spacing:1.2px}h1{font-size:16px;letter-spacing:2px}
+ .header button{padding:0 12px;min-width:48px}.header button span{display:none}
+ .hud{padding:6px 12px;min-height:0}meter{width:90px}
+}
+#dialog.over-scene.scene-bottom{align-items:flex-end}
+#dialog.over-scene.scene-bottom .card{margin:0 0 2vh}
