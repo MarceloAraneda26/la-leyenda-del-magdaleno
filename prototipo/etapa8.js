@@ -20,7 +20,7 @@
   return portraits[id]=c.toDataURL();}
 
  function clearInput(){keyHolds.clear();held.clear();pulse={};stick={x:0,y:0,id:null};$('knob').style.transform='';document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'));}
- const OVER=['title','paused','dialog','lost','final','cartel','reto-fallo'];
+ const OVER=['title','paused','dialog','lost','final','cartel','reto-fallo','howto'];
  function setMode(next){mode=next;clearInput();for(const id of OVER)$(id).hidden=next!==id;
   $('hud').hidden=['title','loading'].includes(next)||part!=='A';$('controls').hidden=next!=='play';$('reto-controls').hidden=next!=='reto';$('reto-prompt').hidden=next!=='reto';$('pause').disabled=!['play','reto'].includes(next);
   if(next!=='play')$('radio').hidden=true;if(['dialog','final','title','scene'].includes(next)){$('toast').hidden=true;toastLeft=0;}A.duck(next==='dialog');requestAnimationFrame(()=>drawer?.resize());}
@@ -75,17 +75,43 @@
   const intro=()=>retoIntro(index,round);
   if(index===0&&!resume)dialogue([...D.jefe,['enmascarado',D.provoca[hero]]],intro,{scene:salaScene,place:'SALA DEL FONDO'});else intro();}
  const salaScene=(g,w,h,t)=>E.salaJefe(g,w,h,t,{hero,still:reduceMotion});
- function retoIntro(i,round=0){const id=R.ORDER[i];retoIndex=i;save();dialogue(D.retos[id].intro,()=>{cartel('RETO '+(i+1)+' DE 5',R.INFO[id].name,R.INFO[id].how,()=>beginReto(i,round));},{scene:salaScene,place:'CAMPEONATO · RETO '+(i+1)});}
+ function retoIntro(i,round=0){const id=R.ORDER[i];retoIndex=i;save();dialogue(D.retos[id].intro,()=>howto(i,round),{scene:salaScene,place:'CAMPEONATO · RETO '+(i+1)});}
+ // Tarjeta «Cómo se juega»: meta, control según el aparato, la trampa del reto y una demostración en bucle.
+ // Espera a que el jugador diga que está listo; la demostración usa otra semilla, así no adelanta el orden real.
+ const ctlText=id=>coarse?R.INFO[id].steps.touch:R.INFO[id].steps.keys;
+ let demo=null;
+ function howto(i,round=0,again=false){const id=R.ORDER[i],st=R.INFO[id].steps;retoIndex=i;
+  $('howto-eyebrow').textContent=(again?'RECUERDA · ':'')+'RETO '+(i+1)+' DE 5 · CÓMO SE JUEGA';$('howto-title').textContent=R.INFO[id].name;$('howto-meta').textContent=st.meta;
+  $('howto-ctl').textContent=coarse?st.touch:st.keys+' En pantalla táctil: '+st.touch.charAt(0).toLowerCase()+st.touch.slice(1);$('howto-ojo').textContent=st.ojo;
+  $('reto-listo').textContent=again?'¡LISTO! REINTENTAR':'¡LISTO! EMPEZAR';$('howto-hint').textContent=(reduceMotion?'':'La imagen es una demostración. ')+(coarse?'Toca el botón cuando estés listo.':'Enter o Espacio para empezar.');
+  demo={i,round,t:0,wait:0,reto:null,input:null};setMode('howto');sizeDemo();$('reto-listo').focus({preventScroll:true});}
+ function newDemo(){const id=R.ORDER[demo.i],c=R.create(id,{seed:5000+demo.i*31+Math.floor(demo.t)});c.phase='play';c.t=0;demo.reto=c;demo.left={alseco:9,decabeza:9,africano:10,brindis:9,ultima:8}[id];}
+ function sizeDemo(){const cv=$('demo'),r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(r.width>0){cv.width=Math.round(r.width*dpr);cv.height=Math.round((r.height||r.width*9/16)*dpr);}}
+ function demoStep(dt){if(!demo)return;demo.wait+=dt;if(!demo.reto)newDemo();
+  // Pasos fijos de 1/60 s, como el reto real (el jugador de ejemplo toca en el cuadro exacto).
+  if(!reduceMotion){demo.acc=(demo.acc||0)+dt;let n=0;while(demo.acc>=1/60&&n++<7){demo.acc-=1/60;if(demo.left<=0||demo.reto.state!=='play')newDemo();const c=demo.reto,inp=R.auto(c),kind=inp.tap?'tap':inp.dir?'dir':Number.isFinite(inp.pos)?'pos':inp.pick?'pick':null;
+   if(kind)demo.input={kind,val:inp.dir||inp.pick||inp.pos,age:0};else if(demo.input)demo.input.age+=1/60;R.step(c,inp,1/60);demo.t+=1/60;demo.left-=1/60;}}
+  const c=demo.reto,cv=$('demo'),g=cv.getContext('2d'),dpr=cv.width/Math.max(1,cv.getBoundingClientRect().width||cv.width);g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=false;
+  R.drawDemo(g,c,cv.width/dpr,cv.height/dpr,hero,{time:demo.t,input:demo.input});
+  if(bot&&demo.wait>2.5)startFromHowto();}
+ function startFromHowto(){if(mode!=='howto'||!demo)return;const {i,round}=demo;demo=null;beginReto(i,round);}
  // En la última ronda del brindis, los amigos cambian de lugar en los botones.
  function orderPad(){const o=reto?.id==='brindis'&&reto.order,key=o?o.join():'';if(key===padKey)return;padKey=key;document.querySelectorAll('.reto-pad.friends button').forEach(b=>{b.style.order=o?String(o.indexOf(b.dataset.pick)):'';});}
- function beginReto(i,round=0){const id=R.ORDER[i];reto=R.create(id,{seed:1000+i*77+extra.retoFails*13,round});retoIndex=i;
+ function beginReto(i,round=0){const id=R.ORDER[i];demo=null;reto=R.create(id,{seed:1000+i*77+extra.retoFails*13,round});retoIndex=i;lastMsg='';
+  $('reto-teclas').textContent='Teclado: '+R.INFO[id].steps.keys;$('reto-teclas').hidden=coarse;
   document.querySelectorAll('.reto-pad').forEach(p=>p.classList.toggle('on',p.dataset.kind===R.INFO[id].kind));setMode('reto');canvas.focus({preventScroll:true});}
  function retoInput(){const has=d=>[...keyHolds].some(c=>RKEYS[c]===d);const out={...pulse};pulse={};if(!Number.isFinite(out.pos)&&slider.active)out.pos=slider.pos;if(!out.axis&&!Number.isFinite(out.pos))out.axis=(has('right')?1:0)-(has('left')?1:0);return out;}
  function updateB(dt){const inp=bot?R.auto(reto):retoInput();R.step(reto,inp,dt);extra.retoTime+=dt;
   for(const ev of reto.events){if(ev==='acierto'){A.sfx('acierto');flash('ok');}if(ev==='error'){A.sfx('error');flash('bad');}if(ev==='pop')A.sfx('pop');if(ev==='go')A.sfx('checkpoint');if(ev==='turno')toast('¡Tu turno!',1.5);if(ev==='ronda')toast('Ronda '+(reto.round+1)+': '+reto.seq.length+' nombres',2);if(ev==='trampa')toast('¡Trampa! Esa era del enmascarado',1.3);if(ev==='rush')toast('¡Al seco, al seco!',1.5);if(ev==='racha'){A.sfx('pop');toast('¡Racha de '+reto.combo+'!',1.1);}if(ev==='vuelta')toast('¡La sala da una vuelta entera!',1.3);if(ev==='reves')toast('¡Al revés!',1.2);if(ev==='aviso-rafaga')toast('¡Viene una ráfaga!',1);if(ev==='hipo')toast('¡Hip!',.8);if(ev==='baraja')toast('¡Cambiaron de lugar!',1.8);if(ev==='mascara')toast('¡Quieto! No toques a nadie',1.3);if(ev==='doble')toast('Dos amigos: en orden',1.3);if(ev==='quieto'){A.sfx('acierto');flash('ok');}}
   orderPad();
   if(reto.state==='win'){extra.retos++;A.sfx('victoria');const i=retoIndex,id=reto.id;reto=null;dialogue(D.retos[id].win,()=>{if(i+1<R.ORDER.length)retoIntro(i+1);else victoria();},{scene:salaScene,place:'CAMPEONATO'});}
-  else if(reto.state==='fail'){extra.retoFails++;save();$('fallo-reto').textContent=R.INFO[reto.id].name;$('fallo-line').textContent=name('enmascarado')+': '+D.retos.fallo[0][1];A.sfx('error');setMode('reto-fallo');$('reto-retry').focus({preventScroll:true});}}
+  else if(reto.state==='fail'){extra.retoFails++;save();$('fallo-reto').textContent=R.INFO[reto.id].name;$('fallo-line').textContent=name('enmascarado')+': '+D.retos.fallo[0][1];const why=R.failReason(reto);$('fallo-why').textContent=why.why;$('fallo-tip').textContent='Consejo: '+why.tip;A.sfx('error');setMode('reto-fallo');$('reto-retry').focus({preventScroll:true});}}
+ // Aviso superior (instrucción y marcador), color de alerta, control que pulsa durante «¡PREPARADOS!» y barra táctil del africano.
+ let lastMsg='';
+ function retoHud(){const msg=R.prompt(reto);if(msg!==lastMsg){lastMsg=msg;$('reto-msg').textContent=msg;}$('reto-score').textContent=R.score(reto);$('reto-prompt').classList.toggle('alerta',R.alerta(reto));
+  const pad=document.querySelector('.reto-pad.on');if(pad)pad.classList.toggle('preparar',reto.phase==='intro');document.querySelector('.reto-pad.friends').classList.toggle('barajado',reto.id==='brindis'&&!!reto.order&&reto.sub==='input');
+  if(reto.id==='africano'){const z=$('slider-zone'),k=$('slider-knob');z.style.left=(reto.z-reto.zw/2)*100+'%';z.style.width=reto.zw*100+'%';z.classList.toggle('dentro',reto.inside);
+   if(!slider.active||reto.hipo>0)k.style.left=reto.x*100+'%';k.classList.toggle('fuera',!reto.inside&&reto.phase==='play');k.classList.toggle('hipo',reto.hipo>0);$('slider').setAttribute('aria-valuenow',Math.round(reto.x*100));}}
  function flash(k){const st=canvas.parentElement;st.classList.remove('flash-ok','flash-bad');void st.offsetWidth;st.classList.add(k==='ok'?'flash-ok':'flash-bad');}
 
  // ---- Epílogo ----
@@ -113,13 +139,13 @@
  // ---- Bucle ----
  function frame(ms){const dt=Math.min(.1,(ms-last)/1000||0);last=ms;
   if(mode==='play'||mode==='reto'){acc+=dt;let n=0;while(acc>=1/60&&n++<7){if(mode==='play')updateA(1/60);else if(mode==='reto')updateB(1/60);else break;acc-=1/60;}if(mode!=='play'&&mode!=='reto')acc=0;}else acc=0;
-  if(mode==='play'){radioStep(dt);reflect();}
+  if(mode==='play'){radioStep(dt);reflect();}if(mode==='howto')demoStep(dt);
   if(timed&&(mode==='cartel'||mode==='scene')){timed.t+=dt;if(timed.t>=timed.seconds){const f=timed.after;timed=null;f();}}
   if(toastLeft>0){toastLeft-=dt;if(toastLeft<=0)$('toast').hidden=true;}coteRing=Math.max(0,coteRing-dt*1.6);
   if(drawer){const v=drawer.view,g=canvas.getContext('2d');g.setTransform(v.dpr,0,0,v.dpr,0,0);g.imageSmoothingEnabled=false;sceneT+=dt;
    if(mode==='dialog'&&scene)scene(g,v.w,v.h,sceneT,dialog?.index??0);
    else if(mode==='scene'&&timed?.fn)timed.fn(g,v.w,v.h,sceneT,Math.min(1,timed.t/(timed.seconds*.8)));
-   else if(part==='B'&&(mode==='reto'||mode==='reto-fallo'||mode==='paused')&&reto){R.draw(g,reto,v.w,v.h,hero,{time:sceneT});$('reto-prompt').textContent=R.prompt(reto);}
+   else if(part==='B'&&(mode==='reto'||mode==='reto-fallo'||mode==='paused')&&reto){R.draw(g,reto,v.w,v.h,hero,{time:sceneT,ctl:ctlText(reto.id)});retoHud();}
    else if(part==='E'){E.mesa(g,v.w,v.h,sceneT,revealed?{items:5,mix:1,seven:true,still:true}:{items:0,still:true});}
    else if(part==='B'){E.salaJefe(g,v.w,v.h,sceneT,{hero,still:true});}
    else{drawer.draw(sim,dt,mode==='play'?'play':mode==='paused'?'paused':'other',{reduceMotion,coteRing});}}
@@ -129,11 +155,12 @@
  // ---- Controles ----
  for(const id of M.order){const b=document.createElement('button');b.className='hero';b.dataset.hero=id;b.type='button';b.setAttribute('aria-pressed',String(hero===id));const img=document.createElement('img');img.src='../assets/'+id+'.png';img.alt='';const l=document.createElement('span');l.textContent=M.heroes[id].name;b.append(img,l);b.onclick=()=>select(id);$('heroes').append(b);}
  $('start').onclick=()=>{A.init();begin();};$('continue').onclick=()=>{A.init();begin(true);};
- function pause(){if(mode==='play'||mode==='reto'){save();$('pause-help').textContent=part==='A'?'Al volver al último punto recuperas ánimo y fórmula.':'Reintentar repite solo el reto actual.';setMode('paused');$('resume').focus({preventScroll:true});}}
+ function pause(){if(mode==='play'||mode==='reto'){save();$('pause-help').textContent=part==='A'?'Al volver al último punto recuperas ánimo y fórmula.':(reto?R.INFO[reto.id].how+' ':'')+'Reintentar repite solo el reto actual.';setMode('paused');$('resume').focus({preventScroll:true});}}
  $('pause').onclick=pause;$('resume').onclick=()=>{if(part==='B'&&reto){setMode('reto');document.querySelectorAll('.reto-pad').forEach(p=>p.classList.toggle('on',p.dataset.kind===R.INFO[reto.id].kind));}else play();};
  $('restart').onclick=()=>{if(part==='B')beginReto(retoIndex,reto?.id==='brindis'?reto.round:0);else retryA();};$('retry').onclick=retryA;
  const toMenu=()=>{save();saved=readSave();$('continue').hidden=!saved||saved.completed;setMode('title');$('start').focus({preventScroll:true});};
  $('menu').onclick=toMenu;$('lost-menu').onclick=toMenu;$('reto-menu').onclick=toMenu;$('reto-retry').onclick=()=>beginReto(retoIndex,reto?.id==='brindis'?reto.round:0);
+ $('reto-ayuda').onclick=()=>howto(retoIndex,reto?.id==='brindis'?reto.round:0,true);$('reto-listo').onclick=startFromHowto;
  $('next').onclick=advance;$('skip').onclick=skip;$('again').onclick=()=>{saved=null;try{localStorage.removeItem(KEY);}catch{}$('continue').hidden=true;part='A';setMode('title');};$('again-epilogo').onclick=()=>epilogo();
  $('sound').onclick=()=>A.toggle();A.onChange(on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');$('sound').querySelector('span').textContent=on?'SONIDO':'SILENCIO';});
  canvas.addEventListener('pointerdown',()=>{if(mode==='scene'&&timed&&timed.t>.8)endScene();});
@@ -161,13 +188,14 @@
   if(e.code==='KeyM'&&!e.repeat){A.toggle();return;}if(e.target.closest('button,a,input'))return;
   if(mode==='dialog'&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(!e.repeat)advance();return;}
   if(mode==='scene'&&(e.code==='Enter'||e.code==='Space')&&timed?.t>.8){e.preventDefault();endScene();return;}
+  if(mode==='howto'&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(!e.repeat)startFromHowto();return;}
   if(mode==='play'){if(KEYS[e.code]){e.preventDefault();keyHolds.add(e.code);}if(!e.repeat&&e.code==='KeyQ')pulse.ability=true;if(!e.repeat&&e.code==='KeyC')pulse.cote=true;}
   if(mode==='reto'){if(['Space','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)pulse.tap=true;}const dir={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.code];if(dir&&!e.repeat&&reto&&R.INFO[reto.id].kind==='dirs'){e.preventDefault();pulse.dir=dir;}
    if(RKEYS[e.code]){e.preventDefault();keyHolds.add(e.code);}const n=Number(e.key);if(n>=1&&n<=6&&!e.repeat)pulse.pick=R.FRIENDS[n-1];}});
  window.addEventListener('keyup',e=>keyHolds.delete(e.code));
  function autoPause(){clearInput();if(mode==='play'||mode==='reto')pause();}
  window.addEventListener('blur',autoPause);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause();});window.addEventListener('orientationchange',autoPause);
- window.addEventListener('pagehide',()=>{if(drawer&&!['title','loading'].includes(mode))save();});new ResizeObserver(()=>drawer?.resize()).observe(canvas.parentElement);
+ window.addEventListener('pagehide',()=>{if(drawer&&!['title','loading'].includes(mode))save();});new ResizeObserver(()=>{drawer?.resize();if(mode==='howto')sizeDemo();}).observe(canvas.parentElement);
 
  async function load(){try{const img=(src,store,key)=>new Promise((ok,bad)=>{const i=new Image();i.onload=()=>{store[key]=i;ok();};i.onerror=()=>bad(new Error('No se pudo cargar '+src+'; recarga la página.'));i.src=src;});
   const jobs=[...M.order,'cote'].map(id=>img('../assets/'+id+'.png',images,id));
@@ -177,7 +205,7 @@
  }catch(e){$('load-error').textContent=e.message;$('load-error').hidden=false;$('start').textContent='NO SE PUDO CARGAR';}}
  if(qa)window.etapa8QA={
   snapshot:()=>({mode,part,hero,retoIndex,reto:reto?{id:reto.id,state:reto.state,phase:reto.phase}:null,dialog:dialog?{index:dialog.index,total:dialog.lines.length,speaker:$('speaker').textContent}:null,hp:sim.hp,ammo:sim.ammo,checkpoint:sim.checkpoint,keys:{...sim.keys},finished:sim.finished,stats:{...sim.stats},extra:{...extra},saved:readSave(),aventura:M.aventura?.load(),timed:!!timed}),
-  select,start:begin,advance,skip,endScene,finalCard,sim:()=>sim,
+  select,start:begin,advance,skip,endScene,finalCard,sim:()=>sim,listo:()=>startFromHowto(),
   // Video y demostraciones: los bots juegan bodega y retos dentro del bucle normal de cuadros.
   demo(on=true){bot=!!on;},
   runA(seconds,useBot=true){bot=useBot;for(let i=0;i<seconds*60&&mode==='play';i++)updateA(1/60);bot=false;reflect();return this.snapshot();},

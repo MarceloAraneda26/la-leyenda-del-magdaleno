@@ -23,8 +23,10 @@ console.log('Reglas de la bodega: OK');
 
 // 3. Retos: cada uno se gana jugando bien, se pierde jugando mal y se puede repetir.
 for(const id of R.ORDER){for(const how of ['auto','wrong','none']){const c=R.create(id,{seed:7});let n=0;while(c.state==='play'&&n<60*90){R.step(c,how==='auto'?R.auto(c):how==='wrong'?R.wrong(c):{},1/60);n++;}
-  assert.equal(c.state,how==='auto'?'win':'fail',`${id}/${how}: terminó en ${c.state}.`);}
- assert(R.INFO[id].name&&R.INFO[id].how,id+': falta nombre o explicación.');}
+  assert.equal(c.state,how==='auto'?'win':'fail',`${id}/${how}: terminó en ${c.state}.`);
+  if(c.state==='fail'){const f=R.failReason(c);assert(f.why&&f.tip,id+': el fallo no explica el motivo ni da un consejo.');}}
+ assert(R.INFO[id].name&&R.INFO[id].how,id+': falta nombre o explicación.');
+ const st=R.INFO[id].steps;assert(st&&st.meta&&st.touch&&st.keys&&st.ojo,id+': falta la tarjeta «Cómo se juega» (meta, control táctil, teclado y trampa).');}
 console.log('Retos (ganar, fallar y no jugar): OK');
 
 // 4. Textos: el nombre del enmascarado no aparece antes de la revelación; el elixir es ficticio.
@@ -65,10 +67,14 @@ console.log('Textos: OK');
   // Campeonato: cada reto, con un fallo y reintento en el segundo.
   for(let r=0;r<5;r++){
    for(let i=0;i<20&&await mode(page)==='dialog';i++){seen+=await dialogText(page);await page.click('#next');}
+   // Antes de cada reto: tarjeta «Cómo se juega» con demostración; espera a que el jugador esté listo.
+   await waitMode(page,'howto');const hw=await page.evaluate(()=>({meta:document.getElementById('howto-meta').textContent,ojo:document.getElementById('howto-ojo').textContent,ctl:document.getElementById('howto-ctl').textContent,demo:document.getElementById('demo').getBoundingClientRect().width}));
+   assert(hw.meta&&hw.ojo&&hw.ctl&&hw.demo>100,'La tarjeta «Cómo se juega» está incompleta en '+R.ORDER[r]);await page.waitForTimeout(r===2?1800:300);assert.equal(await mode(page),'howto','La tarjeta «Cómo se juega» no espera al jugador.');
+   if(r===2)await shot(page,'08_como_se_juega_africano.png');await page.click('#reto-listo');
    await waitMode(page,'reto');s=await snap(page);assert.equal(s.reto.id,R.ORDER[r],'Orden de retos incorrecto.');
    const kind=R.INFO[R.ORDER[r]].kind;assert(await page.isVisible(`.reto-pad[data-kind=${kind}]`),'No se ve el control del reto '+R.ORDER[r]);
    await page.waitForTimeout(1500);await shot(page,`08_reto_${r+1}_${R.ORDER[r]}.png`);
-   if(r===1){await page.evaluate(()=>etapa8QA.runB(40,'wrong'));await waitMode(page,'reto-fallo');await shot(page,'09_reto_fallido.png');await page.click('#reto-retry');await waitMode(page,'reto');s=await snap(page);assert.equal(s.reto.id,R.ORDER[1],'Reintentar no repite el mismo reto.');}
+   if(r===1){await page.evaluate(()=>etapa8QA.runB(40,'wrong'));await waitMode(page,'reto-fallo');assert(/errores|Acertaste/.test(await page.textContent('#fallo-why')),'El fallo no dice por qué se perdió.');await shot(page,'09_reto_fallido.png');await page.click('#reto-retry');await waitMode(page,'reto');s=await snap(page);assert.equal(s.reto.id,R.ORDER[1],'Reintentar no repite el mismo reto.');}
    await page.evaluate(()=>etapa8QA.runB(90,'auto'));await waitMode(page,'dialog');}
   assert(!/negroni/i.test(seen),'Se nombra al enmascarado antes del epílogo.');
   // Epílogo: el nombre aparece solo después del rostro.
@@ -96,7 +102,7 @@ console.log('Textos: OK');
    await pg.waitForTimeout(300);await shot(pg,`m_${w}x${h}_bodega.png`);
    // Un reto en móvil.
    await pg.evaluate(()=>{for(let i=0;i<80&&etapa8QA.snapshot().mode==='play';i++)etapa8QA.runA(2);});
-   for(let i=0;i<20&&await mode(pg)!=='reto';i++){const md=await mode(pg);if(md==='dialog')await pg.click('#skip');else await pg.waitForTimeout(400);}
+   for(let i=0;i<20&&await mode(pg)!=='reto';i++){const md=await mode(pg);if(md==='dialog')await pg.click('#skip');else if(md==='howto'){const b=await pg.locator('#reto-listo').boundingBox();assert(b&&b.y+b.height<=h+1&&b.height>=44,`${w}x${h}: el botón para empezar el reto queda fuera o es chico.`);await shot(pg,`m_${w}x${h}_como_se_juega.png`);await pg.click('#reto-listo');}else await pg.waitForTimeout(400);}
    await waitMode(pg,'reto').catch(async e=>{throw new Error(w+'x'+h+' modo '+JSON.stringify(await snap(pg)));});await pg.waitForTimeout(1500);const rr=await pg.evaluate(()=>{const b=document.getElementById('tap').getBoundingClientRect();return{ok:b.bottom<=innerHeight+1&&b.width>0,sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth};});
    assert(rr.ok&&rr.sw<=rr.cw,`${w}x${h}: el control del reto queda fuera o hay desborde.`);await shot(pg,`m_${w}x${h}_reto.png`);
    mobile.push({tamaño:w+'x'+h,...m});await c.close();}

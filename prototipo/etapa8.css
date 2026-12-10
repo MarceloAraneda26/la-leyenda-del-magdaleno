@@ -38,6 +38,50 @@ meter.formula::-webkit-meter-optimum-value{background:#7ee0c8}
 }
 @media (prefers-reduced-motion:reduce){.flash-ok,.flash-bad{animation:none}.knob{transition:none}}
 
+/* Retos más claros (9 de diciembre): aviso con marcador, color de alerta, tarjeta «Cómo se juega» y barra del africano con la zona. */
+.reto-prompt small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#e8f6ff;opacity:.9}
+.reto-prompt.alerta{background:#ff9ad5;color:#2a1636;border-color:#fff;animation:alerta .5s ease-out}
+.reto-prompt.alerta small{color:#2a1636}
+@keyframes alerta{from{transform:translateX(-50%) scale(1.12)}to{transform:translateX(-50%) scale(1)}}
+.howto-card{width:min(100%,560px);text-align:left}
+.howto-card .eyebrow,.howto-card h2{display:block;text-align:center}
+.howto-card h2{margin:6px 0 10px}
+#demo{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;border:1px solid #ffe28a66;background:#120b18;margin:0 0 12px}
+.howto-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.howto-steps li{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.4}
+.howto-steps b{font-size:10px;letter-spacing:1px;padding:4px 6px;border-radius:6px;background:#173f47;color:var(--mint);text-align:center}
+.howto-steps .ojo b{background:#ff9ad5;color:#2a1636}
+.howto-card .hint{text-align:center}
+.fallo-why{font-weight:800;color:#ffe28a}
+.card .fallo-tip{font-size:14px;margin-top:0}
+.slider{overflow:hidden}
+#slider-zone{position:absolute;top:0;bottom:0;left:40%;width:20%;background:#3fae7488;border-left:2px solid #5fe39a;border-right:2px solid #5fe39a;pointer-events:none}
+#slider-zone.dentro{background:#5fe39acc}
+.slider-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:2px;font-weight:800;color:#ffffff55;pointer-events:none}
+#slider-knob.fuera{background:#ff8f80}#slider-knob.hipo{background:#ff9ad5}
+.controls.reto{flex-wrap:wrap;row-gap:4px}
+.reto-teclas{flex-basis:100%;margin:0;text-align:center;font-size:12px;color:#b0c7bd}
+.reto-pad.on.preparar{animation:preparar .7s ease-in-out infinite alternate}
+@keyframes preparar{to{filter:drop-shadow(0 0 10px #ffe28a)}}
+.friends.barajado button{border-color:#ff9ad5;box-shadow:0 0 0 2px #ff9ad566}
+@media (orientation:landscape) and (max-height:550px){
+ .reto-teclas{display:none}
+ .reto-prompt{padding:5px 12px;font-size:13px}.reto-prompt small{font-size:11px}
+ .howto-card h2{margin:2px 0 6px}.howto-steps li{font-size:12px;grid-template-columns:66px 1fr;gap:6px}.howto-steps b{font-size:9px;letter-spacing:.5px;padding:4px 2px}
+ .howto-card .primary{margin-top:8px;padding:8px;min-height:44px}.howto-card .hint{margin-top:4px}
+}
+/* Pantallas anchas y celular horizontal: la demostración a la izquierda y las instrucciones a la derecha. */
+@media (min-width:700px),(orientation:landscape) and (max-height:550px){
+ .howto-card{width:min(96%,900px);display:grid;grid-template-columns:1.15fr 1fr;column-gap:20px;align-items:start}
+ .howto-card .eyebrow,.howto-card h2{grid-column:1/-1}
+ #demo{grid-column:1;grid-row:3/6;margin:0}.howto-steps{grid-column:2;grid-row:3}
+ .howto-card .primary{grid-column:2;grid-row:4}.howto-card .hint{grid-column:2;grid-row:5}
+}
+/* Celular vertical: la demostración más alta, para que se lea. */
+@media (max-width:699px) and (orientation:portrait){#demo{aspect-ratio:4/3}}
+@media (max-width:380px){.howto-steps li{grid-template-columns:64px 1fr;font-size:13px}.howto-steps b{font-size:9px;letter-spacing:.5px;padding:4px 2px}}
+@media (prefers-reduced-motion:reduce){.reto-prompt.alerta,.reto-pad.on.preparar{animation:none}}
+
 /* Pista de la etapa secreta en la tarjeta final: aparece solo al terminar la campaña. */
 .pista{margin-top:14px;padding:12px;border:1px dashed #f5d48799;border-radius:9px;color:#f5d487;background:#2a2412;font-weight:800;letter-spacing:1px;animation:pista 2.4s ease-in-out infinite}
 @keyframes pista{50%{box-shadow:0 0 18px #f5d48755}}

@@ -1,5 +1,19 @@
 # Cambios de versión
 
+## Sin publicar: retos de la etapa 8 más fáciles de entender · 9 de diciembre de 2026
+
+Algunos jugadores comentaron que los retos del enmascarado, como «El africano», cuestan entenderlos. La dificultad y la duración de cada reto son las mismas: metas, tiempos, trampas y semillas no cambian. Una prueba comparó con la versión publicada, con varias semillas, los tres modos de juego (bien, mal y sin jugar), y el resultado y el tiempo coinciden cuadro a cuadro.
+
+- **Antes de cada reto, tarjeta «Cómo se juega».** Reemplaza el cartel que se mostraba 2 segundos y avanzaba solo. Dice la meta con cifras (por ejemplo, «acertar 18 de 24»), el control según el aparato (botón o teclas) y la trampa del reto. Incluye una demostración animada en la que se ve qué toca el jugador de ejemplo, con otra semilla para no adelantar el orden real. Espera a que el jugador toque «¡LISTO! EMPEZAR» (o Enter o Espacio). En computador va en dos columnas y en celular vertical, en una.
+- **Aviso superior con marcador.** Además de la instrucción del momento, muestra cuánto falta y cuántos errores quedan: «Aciertos 5 de 18 · errores 1 (máx. 3)», «Vaso 51 % · quedan 21 s», etc. Se pone rosado cuando aparece una trampa o una variante: burbuja roja, AL REVÉS, vuelta de la sala, ráfaga, hipo, botones barajados, máscara o turno doble.
+- **Respuesta inmediata en pantalla.** «¡PERFECTO!», «¡BIEN!», «FUERA DE TIEMPO», «SE PASÓ», «¡ERA TRAMPA!» o «¡ERA LA MÁSCARA!». Si fue un error, muestra lo correcto: la flecha que correspondía en «De cabeza» y el amigo que tocaba en «La última ronda».
+- **El africano:** la barra táctil de abajo ahora muestra la zona verde y la posición del indicador, que antes quedaba fija al centro. El indicador dice «TÚ» y cambia a rojo fuera de la zona. Hay un vaso grande con el porcentaje y una flecha que sube o baja. La ráfaga dice hacia qué lado va a empujar la zona. La barra bajó un poco para que el aviso superior no la tape.
+- **Otros retos:** en «Al seco», el círculo dice «TOCA AQUÍ» y las burbujas rojas muestran «¡NO!» al acercarse. En «El brindis», cada cara lleva su lugar (1.º, 2.º…), las distracciones dicen «NO CUENTA», la casilla que sigue parpadea y los botones se marcan en rosado cuando cambian de lugar. En «La última ronda», los turnos dobles marcan 1.º y 2.º.
+- **Controles:** en computador, bajo los botones del reto se lee qué teclas usar. Durante «¡PREPARADOS!» el control del reto brilla y se lee «Tu control: …».
+- **Al fallar:** la tarjeta dice por qué se perdió («Llegaste a 4 errores y el máximo es 3», «El vaso llegó a 40 % en 24 s», «En el lugar 3 iba Tobi y tocaste a Pallo») y da un consejo concreto. Tiene el botón «VER CÓMO SE JUEGA» para repasar la tarjeta antes de reintentar. La pausa también recuerda cómo se juega el reto en curso.
+- `tools/etapa8-check.cjs` revisa que cada reto tenga su tarjeta completa, que la tarjeta espere al jugador, que cada fallo tenga motivo y consejo, y que en celular el botón para empezar se vea y mida al menos 44 px.
+- Capturas del antes y el después en `qa/etapa8/retos-claros/` (`antes_*` y `despues_*`).
+
 ## Sin publicar: videoclip de la etapa 9 en Drive · 9 de diciembre de 2026
 
 - El final de la etapa 8 tiene el botón «▶ VER EL VIDEOCLIP», que abre en otra pestaña el video final en Google Drive. Solo lo pueden ver las personas con quienes se comparte el archivo, como lectores y sin descarga. El botón aparece al terminar la campaña o si ya estaba desbloqueada, también en el sitio publicado.
