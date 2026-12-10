@@ -1,5 +1,11 @@
 # Cambios de versión
 
+## Sin publicar: videoclip de la etapa 9 en Drive · 9 de diciembre de 2026
+
+- El final de la etapa 8 tiene el botón «▶ VER EL VIDEOCLIP», que abre en otra pestaña el video final en Google Drive. Solo lo pueden ver las personas con quienes se comparte el archivo, como lectores y sin descarga. El botón aparece al terminar la campaña o si ya estaba desbloqueada, también en el sitio publicado.
+- El video no se sube al repositorio, que es público, ni se inserta dentro de la página: con acceso restringido, Safari y Chrome bloquean la sesión de Google dentro de un marco.
+- `tools/aventura-produccion-check.cjs` revisa que el botón esté visible, apunte a Drive y abra en otra pestaña.
+
 ## Sin publicar: etapa 9 lista para publicarse cuando esté la canción · 9 de diciembre de 2026
 
 - Interruptor `M.etapa9Publica` en `src/data.js` (hoy `false`): con `true`, el menú y el final de la etapa 8 llevan a la etapa 9 y el armado suma sus archivos. Sin la canción del grupo, el armado se detiene.

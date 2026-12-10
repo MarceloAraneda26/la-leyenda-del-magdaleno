@@ -43,3 +43,8 @@ meter.formula::-webkit-meter-optimum-value{background:#7ee0c8}
 @keyframes pista{50%{box-shadow:0 0 18px #f5d48755}}
 @media (prefers-reduced-motion:reduce){.pista{animation:none}}
 .pista[hidden]{display:none!important}
+
+/* Videoclip de la etapa 9 en Drive: se abre en otra pestaña. */
+.videoclip{margin-top:12px;padding:12px;border:1px solid #f5d487;color:#2a2412;background:#f5d487;font-weight:800;letter-spacing:1px}
+.videoclip[hidden],.videoclip-nota[hidden]{display:none!important}
+.videoclip-nota{margin-top:6px}

@@ -4,7 +4,7 @@
  * - sw.js tenga exactamente las listas de tools/aventura-archivos.cjs (AVENTURA y ETAPA9);
  * - el menú muestre las ocho etapas, y la secreta solo si la etapa 9 está publicada y desbloqueada;
  * - cada etapa 5 a 8 cargue sin errores ni archivos faltantes, en escritorio y en celular;
- * - el final de la etapa 8 muestre la pista a la etapa 9 solo si está publicada, y nunca el menú local.
+ * - el final de la etapa 8 muestre la pista a la etapa 9 solo si está publicada, nunca el menú local, y siempre el videoclip en Drive.
  * Mientras la etapa 9 no esté publicada, una segunda pasada arma un paquete simulado con ella
  * (MAGDALENO_ETAPA9=simular) y revisa el desbloqueo, la pista, el bloqueo y la carga del videoclip.
  * Uso: node tools/aventura-produccion-check.cjs. No publica nada: el servidor escucha solo en 127.0.0.1. */
@@ -58,11 +58,11 @@ async function revisar(dist,con9,completo){
     const info=await page.evaluate(()=>({title:document.title,chapter:document.querySelector('.chapter')?.textContent||'',chapterHref:document.querySelector('.chapter')?.getAttribute('href'),overflowX:document.documentElement.scrollWidth>innerWidth+1,local:/local|prueba/i.test(document.title+' '+(document.querySelector('.chapter')?.textContent||''))}));
     assert(!info.local,'Texto de prueba local en la etapa '+n+': '+info.title+' / '+info.chapter);assert.equal(info.chapterHref,'../index.html');assert(!info.overflowX,'Desborde horizontal en la etapa '+n+' '+label);
     errors.push(...bad.map(b=>'etapa '+n+' '+label+': '+b));checks.etapas[n+' '+label]=info.title;await ctx.close();}}
-  // Final de la etapa 8: pista a la etapa 9 solo si está publicada; nunca el menú local.
+  // Final de la etapa 8: pista a la etapa 9 solo si está publicada; nunca el menú local; siempre el videoclip en Drive (pestaña aparte).
   {const{ctx,page,bad}=await open(BASE+'prototipo/etapa8.html?qa=1');await page.waitForFunction(()=>!!window.etapa8QA);
    await page.evaluate(()=>{etapa8QA.select('marcelo');etapa8QA.finalCard();});
-   const f=await page.evaluate(()=>({pista:document.getElementById('pista').hidden,locales:document.getElementById('locales').hidden,final:!document.getElementById('final').hidden,secreto:JSON.parse(localStorage.getItem('magdaleno_secreto_v1')||'null')?.unlocked===true}));
-   assert(f.final,'No se mostró el final');assert(f.secreto,'El final de la etapa 8 no guardó el desbloqueo');assert.equal(f.pista,!con9,con9?'Falta la pista de la etapa 9':'Se ve la pista de la etapa 9');assert(f.locales,'Se ve el botón de etapas locales');
+   const f=await page.evaluate(()=>({pista:document.getElementById('pista').hidden,locales:document.getElementById('locales').hidden,final:!document.getElementById('final').hidden,secreto:JSON.parse(localStorage.getItem('magdaleno_secreto_v1')||'null')?.unlocked===true,video:(v=>({oculto:v.hidden,href:v.href,target:v.target,rel:v.rel}))(document.getElementById('videoclip'))}));
+   assert(f.final,'No se mostró el final');assert(f.secreto,'El final de la etapa 8 no guardó el desbloqueo');assert.equal(f.pista,!con9,con9?'Falta la pista de la etapa 9':'Se ve la pista de la etapa 9');assert(f.locales,'Se ve el botón de etapas locales');assert(!f.video.oculto,'Falta el botón del videoclip');assert(/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(f.video.href),'Enlace del videoclip inesperado: '+f.video.href);assert.equal(f.video.target,'_blank');assert(/noopener/.test(f.video.rel),'El videoclip debe abrir con noopener');
    errors.push(...bad.map(b=>'final 8: '+b));checks.final8=f;await ctx.close();}
   if(con9){
    // Sin desbloqueo: aviso de bloqueo y nada más.

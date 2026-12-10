@@ -104,7 +104,9 @@
  const LOCAL=['127.0.0.1','localhost','[::1]'].includes(location.hostname)||location.hostname.endsWith('.localhost');
  function unlockSecret(){if(M.aventura?.free)return false;const K='magdaleno_secreto_v1';let prev=null;try{prev=JSON.parse(localStorage.getItem(K)||'null');}catch{}
   try{localStorage.setItem(K,JSON.stringify({version:1,unlocked:true,seen:prev?.version===1&&prev.seen===true}));}catch{return false;}return true;}
- function finalCard(){save(true);M.aventura?.complete(8,hero);const secret=unlockSecret();$('pista').hidden=!(secret&&(LOCAL||M.etapa9Publica===true));$('locales').hidden=!LOCAL;A.sfx('victoria');const t=sim.time+extra.retoTime,acc=sim.stats.disparos?Math.round(sim.stats.aciertos/sim.stats.disparos*100):0;
+ // Videoclip de la etapa 9: enlace a Drive (solo lectura, compartido con el grupo), visible para quien ya terminó la campaña.
+ function secretoGuardado(){try{return JSON.parse(localStorage.getItem('magdaleno_secreto_v1')||'null')?.unlocked===true;}catch{return false;}}
+ function finalCard(){save(true);M.aventura?.complete(8,hero);const secret=unlockSecret();$('pista').hidden=!(secret&&(LOCAL||M.etapa9Publica===true));$('locales').hidden=!LOCAL;$('videoclip').hidden=$('videoclip-nota').hidden=!(secret||secretoGuardado());A.sfx('victoria');const t=sim.time+extra.retoTime,acc=sim.stats.disparos?Math.round(sim.stats.aciertos/sim.stats.disparos*100):0;
   const rows=[['Protagonista',M.heroes[hero].name],['Tiempo',Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')],['Rivales mareados',sim.stats.mareados],['Puntería',acc+' %'],['Ayudas y Coté',sim.stats.ayudas+sim.stats.cote],['Retos superados',extra.retos+' de 5'],['Reintentos de retos',extra.retoFails]];
   $('stats').replaceChildren(...rows.flatMap(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;return[dt,dd];}));setMode('final');$('final').querySelector('a').focus({preventScroll:true});}
 
