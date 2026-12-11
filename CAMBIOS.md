@@ -1,5 +1,10 @@
 # Cambios de versión
 
+## Sin publicar: botón local oculto en el final de la etapa 8 · 10 de diciembre de 2026
+
+- En el sitio publicado, el final de la etapa 8 mostraba «VER LAS ETAPAS LOCALES», que lleva a una página que no existe fuera del servidor local. El código lo ocultaba, pero la regla `.link-button{display:flex!important}` de `etapa6.css` le ganaba al atributo `hidden`. Ahora `.link-button[hidden]` se oculta siempre.
+- `tools/aventura-produccion-check.cjs` revisa si los botones del final se ven de verdad (estilo calculado) y no solo el atributo.
+
 ## Sin publicar: retos de la etapa 8 más fáciles de entender · 9 de diciembre de 2026
 
 Algunos jugadores comentaron que los retos del enmascarado, como «El africano», cuestan entenderlos. La dificultad y la duración de cada reto son las mismas: metas, tiempos, trampas y semillas no cambian. Una prueba comparó con la versión publicada, con varias semillas, los tres modos de juego (bien, mal y sin jugar), y el resultado y el tiempo coinciden cuadro a cuadro.

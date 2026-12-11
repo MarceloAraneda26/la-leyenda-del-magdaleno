@@ -22,6 +22,8 @@ meter{width:120px;height:12px}
 .option input{width:20px;height:20px;accent-color:var(--mint)}
 .link-button{display:flex!important;align-items:center;justify-content:center;min-height:48px;text-decoration:none;border-radius:9px;font-weight:750;box-sizing:border-box}
 .secondary.link-button{color:#eaf1df;border:1px solid #749b9770}
+/* El display:flex!important de arriba le ganaba al atributo hidden (etapa 8 mostraba «VER LAS ETAPAS LOCALES» en el sitio publicado). */
+.link-button[hidden]{display:none!important}
 .stats{display:grid;grid-template-columns:1fr auto;gap:6px 18px;text-align:left;margin:16px auto;max-width:300px;font-size:15px}
 .stats dt{color:#b9cfc4}.stats dd{margin:0;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .controls.drive{padding-top:8px}

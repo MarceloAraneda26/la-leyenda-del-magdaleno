@@ -61,7 +61,8 @@ async function revisar(dist,con9,completo){
   // Final de la etapa 8: pista a la etapa 9 solo si está publicada; nunca el menú local; siempre el videoclip en Drive (pestaña aparte).
   {const{ctx,page,bad}=await open(BASE+'prototipo/etapa8.html?qa=1');await page.waitForFunction(()=>!!window.etapa8QA);
    await page.evaluate(()=>{etapa8QA.select('marcelo');etapa8QA.finalCard();});
-   const f=await page.evaluate(()=>({pista:document.getElementById('pista').hidden,locales:document.getElementById('locales').hidden,final:!document.getElementById('final').hidden,secreto:JSON.parse(localStorage.getItem('magdaleno_secreto_v1')||'null')?.unlocked===true,video:(v=>({oculto:v.hidden,href:v.href,target:v.target,rel:v.rel}))(document.getElementById('videoclip'))}));
+   /* Se mira si el botón se ve de verdad (estilo calculado), no solo el atributo hidden. */
+   const f=await page.evaluate(()=>{const oculto=id=>getComputedStyle(document.getElementById(id)).display==='none';return{pista:oculto('pista'),locales:oculto('locales'),final:!document.getElementById('final').hidden,secreto:JSON.parse(localStorage.getItem('magdaleno_secreto_v1')||'null')?.unlocked===true,video:(v=>({oculto:oculto('videoclip'),href:v.href,target:v.target,rel:v.rel}))(document.getElementById('videoclip'))};});
    assert(f.final,'No se mostró el final');assert(f.secreto,'El final de la etapa 8 no guardó el desbloqueo');assert.equal(f.pista,!con9,con9?'Falta la pista de la etapa 9':'Se ve la pista de la etapa 9');assert(f.locales,'Se ve el botón de etapas locales');assert(!f.video.oculto,'Falta el botón del videoclip');assert(/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(f.video.href),'Enlace del videoclip inesperado: '+f.video.href);assert.equal(f.video.target,'_blank');assert(/noopener/.test(f.video.rel),'El videoclip debe abrir con noopener');
    errors.push(...bad.map(b=>'final 8: '+b));checks.final8=f;await ctx.close();}
   if(con9){
