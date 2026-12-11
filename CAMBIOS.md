@@ -1,5 +1,9 @@
 # Cambios de versión
 
+## Sin publicar: nombres de la mesa del epílogo sin montarse · 11 de diciembre de 2026
+
+- En la mesa del epílogo de la etapa 8, en pantallas anchas, los nombres de los componentes se montaban unos sobre otros («BASE DE UVACORAZÓN DE ROBLE…»). Ahora se mide cada nombre: si no cabe en su espacio pasa a dos líneas y, si tampoco cabe, se usan los nombres cortos escalonados. Los cinco van siempre con el mismo tamaño de letra. En celular se ven igual que antes.
+
 ## Sin publicar: botón local oculto en el final de la etapa 8 · 10 de diciembre de 2026
 
 - En el sitio publicado, el final de la etapa 8 mostraba «VER LAS ETAPAS LOCALES», que lleva a una página que no existe fuera del servidor local. El código lo ocultaba, pero la regla `.link-button{display:flex!important}` de `etapa6.css` le ganaba al atributo `hidden`. Ahora `.link-button[hidden]` se oculta siempre.

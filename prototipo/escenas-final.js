@@ -27,10 +27,18 @@
   const ids=[opt.hero||'marcelo',...M.order.filter(id=>id!==opt.hero),'cote'];ids.forEach((id,i)=>E.person(g,id,w*.08+i*w*.075,h*.98,h*.36*(id==='cote'?.96:1),false,opt.still?0:Math.abs(Math.sin(t*2+i))*1.5));}
  // Mesa del epílogo en La Balsa de noche: los cinco componentes y la mezcla que toma color.
  const ITEMS=[['agua','#7ec8e8'],['uva','#7a3c8c'],['roble','#7a4a24'],['tiempo','#ffd65a'],['esencia','#7ee0c8']];
+ // Nombres de los componentes bajo los frascos, todos del mismo tamaño y sin pisarse: se miden y, si el nombre
+ // completo no cabe en su espacio, pasa a dos líneas; si tampoco, se usan los nombres cortos escalonados (como en celular).
+ const LABELS=['AGUA CLARA','BASE DE UVA','CORAZÓN DE ROBLE','TIEMPO EMBOTELLADO','ESENCIA'],SHORT=['AGUA','UVA','ROBLE','TIEMPO','ESENCIA'];
+ const split=t=>{const c=t.lastIndexOf(' ',Math.ceil(t.length/2)+2);return c>0?[t.slice(0,c),t.slice(c+1)]:[t];};
+ function labelLayout(g,w,h){const slot=w*.12*.92,base=Math.max(9,h*.022),short={lines:SHORT.map(t=>[t]),px:Math.max(9,Math.min(12,w*.028)),stagger:true};
+  if(w*.12<110)return short;
+  const fit=(sets,min)=>{for(let px=base;px>=min;px-=.5){g.font=`600 ${px}px system-ui`;if(sets.every(ls=>ls.every(l=>g.measureText(l).width<=slot)))return{lines:sets,px,stagger:false};}return null;};
+  return fit(LABELS.map(t=>[t]),Math.max(9,base*.85))||fit(LABELS.map(split),9)||short;}
  function mesa(g,w,h,t,opt={}){E.balsa(g,w,h,t,'night',{cabin:true});const tx=w*.5,ty=h*.7;g.fillStyle='#00000040';g.fillRect(0,ty-h*.02,w,h*.32);
   const ids=[...M.order,'cote',...(opt.seven?['negroni']:[])];const n=ids.length,gap=Math.min(w*.84/n,h*.24),ph=Math.min(h*.3,gap*2.6);ids.forEach((id,i)=>{const x=w/2+(i-(n-1)/2)*gap;if(id==='negroni')negroni(g,x,h*.72,ph,{bob:opt.still?0:Math.abs(Math.sin(t*2+i))*1.5});else E.person(g,id,x,h*.72,ph*(id==='cote'?.96:1),i>n/2,opt.still?0:Math.abs(Math.sin(t*2+i))*1.5);});
-  table(g,tx,ty,w*.6,h*.3);const placed=opt.items??0,u=ph/.3;ITEMS.forEach(([id,c],i)=>{if(i>=placed)return;const x=tx-w*.24+i*w*.12,y=ty-h*.02;g.fillStyle=c;if(id==='roble')barrel(g,x,y-u*.03,u*.08);else{g.fillRect(x-u*.015,y-u*.07,u*.03,u*.07);g.fillStyle='#ffffff80';g.fillRect(x-u*.008,y-u*.09,u*.016,u*.02);}
-   const narrow=w*.12<110;g.fillStyle='#fff';g.font=`600 ${narrow?Math.max(9,Math.min(12,w*.028)):Math.max(9,h*.022)}px system-ui`;g.textAlign='center';g.fillText((narrow?['AGUA','UVA','ROBLE','TIEMPO','ESENCIA']:['AGUA CLARA','BASE DE UVA','CORAZÓN DE ROBLE','TIEMPO EMBOTELLADO','ESENCIA'])[i],x,ty+h*.045+(narrow&&i%2?h*.022:0));});
+  table(g,tx,ty,w*.6,h*.3);const placed=opt.items??0,u=ph/.3;const L=labelLayout(g,w,h);ITEMS.forEach(([id,c],i)=>{if(i>=placed)return;const x=tx-w*.24+i*w*.12,y=ty-h*.02;g.fillStyle=c;if(id==='roble')barrel(g,x,y-u*.03,u*.08);else{g.fillRect(x-u*.015,y-u*.07,u*.03,u*.07);g.fillStyle='#ffffff80';g.fillRect(x-u*.008,y-u*.09,u*.016,u*.02);}
+   g.fillStyle='#fff';g.textAlign='center';g.font=`600 ${L.px}px system-ui`;L.lines[i].forEach((l,k)=>g.fillText(l,x,ty+h*.045+k*L.px*1.15+(L.stagger&&i%2?h*.022:0)));});
   // La jarra va en el suelo, delante de la mesa y a la derecha: queda bajo los pies del grupo y no tapa a nadie.
   if(opt.mix>0){const amber=E.mix('3fc1b0','c9822f',Math.min(1,opt.mix)),s=Math.min(h*.18,w*.3),dx=Math.min(tx+w*.36,w-s*.75),dy=h*.97;device(g,dx,dy,s,amber,t,.4+.4*Math.min(1,opt.mix));if(opt.mix>=1){g.fillStyle=`rgba(255,200,110,${.15+.1*Math.sin(t*3)})`;g.beginPath();g.arc(dx,dy-s*.5,s*.7,0,7);g.fill();}}
   if(opt.masked){window.Etapa8Retos?.enmascarado(g,w*.12,h*.66,h*.3,t,false);}
