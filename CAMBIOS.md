@@ -1,5 +1,23 @@
 # Cambios de versión
 
+## Sin publicar: retos de la etapa 8 jugables con el dedo · 12 de diciembre de 2026
+
+Jugadores contaron que los retos de beber, como «El africano», no se podían completar en el celular. Se revisó cada reto con toques reales en 393 × 852 (vertical) y 844 × 390 (horizontal). Aparecieron dos causas:
+
+- **En horizontal, el africano no recibía el dedo.** `etapa5.css` deja la barra de controles sin `pointer-events` y solo reactiva los botones. La barra deslizable es un `div`, así que en horizontal ningún toque llegaba al reto y siempre se perdía. Ahora la barra recibe el dedo.
+- **Con el dedo, el indicador del africano llegaba tarde.** Seguía al dedo con unos 110 ms de retraso, que se sumaban a la reacción de la persona. Frente a una zona que al final se mueve rápido, eso lo hacía casi imposible. En un modelo de jugador con 0,18 s de reacción (60 partidas), el dedo ganaba 4 y el teclado 59. Ahora el indicador sigue al dedo en unos 33 ms y el dedo gana 57, a la par del teclado o algo por debajo; con 0,25 s, el dedo gana 1 y el teclado 8. La meta (llenar el vaso en 24 s), la zona que se achica, las ráfagas y el hipo no cambian.
+
+Entrada simplificada, con un solo gesto por reto y zonas grandes:
+
+- **Al seco:** se toca en cualquier parte de la pantalla del reto, además del botón TOCA. La ventana de tiempo sigue siendo la misma.
+- **De cabeza:** se toca la pantalla del lado donde quedó lo que se nombra (arriba, abajo, izquierda o derecha de la sala). En celular horizontal se oculta la cruceta, porque quedaba encima de la sala y un toque «abajo» podía caer en ▲.
+- **El africano:** se deja el dedo en cualquier parte de la pantalla y se desliza de lado a lado; la posición del dedo coincide con la barra dibujada. La barra de abajo sigue funcionando y siempre muestra dónde está el indicador.
+- **El brindis y La última ronda:** siguen con los botones de los amigos (60 × 72 px en vertical), porque tocar la cara en pantalla daría la respuesta.
+- La tarjeta «Cómo se juega» y el «Tu control» de la cuenta regresiva describen el gesto táctil de cada reto.
+- En celular horizontal, durante un reto, ya no aparece el aviso flotante, que tapaba la parte de abajo de la sala; el aviso superior dice lo mismo. «De cabeza» ahora dice «lo opuesto al SUELO» (antes, «a el SUELO»).
+
+Prueba nueva `tools/etapa8-tactil-check.cjs`: juega los cinco retos solo con toques reales del navegador (CDP), en vertical y horizontal, con los controles de abajo y con la zona grande de la pantalla. Antes de cada toque revisa que el control se vea, mida al menos 44 px y que el dedo caiga sobre él. Antes del cambio fallaba el africano en horizontal; ahora pasan las 15 combinaciones. Capturas en `qa/etapa8/tactil/`.
+
 ## Sin publicar: nombres de la mesa del epílogo sin montarse · 11 de diciembre de 2026
 
 - En la mesa del epílogo de la etapa 8, en pantallas anchas, los nombres de los componentes se montaban unos sobre otros («BASE DE UVACORAZÓN DE ROBLE…»). Ahora se mide cada nombre: si no cabe en su espacio pasa a dos líneas y, si tampoco cabe, se usan los nombres cortos escalonados. Los cinco van siempre con el mismo tamaño de letra. En celular se ven igual que antes.

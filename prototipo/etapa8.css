@@ -35,6 +35,14 @@ meter.formula::-webkit-meter-optimum-value{background:#7ee0c8}
  .stick{width:112px;height:112px;pointer-events:auto}.fire{width:80px!important;min-height:80px!important}
  .controls.reto{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#082a3299);padding:4px 12px calc(4px + var(--safe-bottom))}
  .reto-pad .big{min-height:60px}.reto-pad.dirs{grid-template-rows:repeat(2,48px)}.reto-pad.dirs button{min-height:46px}.slider{height:52px}
+ /* etapa5.css deja la barra de controles sin pointer-events y solo reactiva los botones: la barra del africano es un div y no recibía el dedo. */
+ .controls.reto .slider{pointer-events:auto}
+ /* Durante un reto, el aviso flotante quedaba encima de la sala; el aviso superior ya dice lo mismo. */
+ .stage:has(#reto-prompt:not([hidden])) #toast{display:none!important}
+}
+/* Celular horizontal: en «De cabeza» la cruceta quedaba encima de la sala y un toque «abajo» podía caer en ▲. Ahí se juega tocando el lado de la pantalla. */
+@media (orientation:landscape) and (max-height:550px) and (pointer:coarse){
+ .reto-pad.dirs.on{display:none}
 }
 @media (prefers-reduced-motion:reduce){.flash-ok,.flash-bad{animation:none}.knob{transition:none}}
 

@@ -9,15 +9,15 @@
  // how: resumen de una línea (pausa y pruebas). steps: la tarjeta «Cómo se juega» que aparece antes del primer intento.
  const INFO={
   alseco:{name:'AL SECO',kind:'tap',how:'Toca al ritmo cuando cada burbuja entre al círculo amarillo. Las burbujas rojas con máscara son trampas: no las toques. Al final el ritmo se acelera.',
-   steps:{meta:'Toca justo cuando cada burbuja entre al círculo amarillo. Hay que acertar 18 de 24.',touch:'Botón TOCA, abajo.',keys:'Espacio o Enter.',ojo:'Las burbujas rojas con máscara son trampas. Tocarlas o tocar fuera de tiempo suma un error: más de 3 y se pierde.'}},
+   steps:{meta:'Toca justo cuando cada burbuja entre al círculo amarillo. Hay que acertar 18 de 24.',touch:'Toca en cualquier parte de la pantalla del reto, o el botón TOCA de abajo.',touchShort:'toca la pantalla',keys:'Espacio o Enter.',keysShort:'Espacio',ojo:'Las burbujas rojas con máscara son trampas. Tocarlas o tocar fuera de tiempo suma un error: más de 3 y se pierde.'}},
   decabeza:{name:'DE CABEZA',kind:'dirs',how:'La sala gira. Marca hacia qué lado de tu pantalla quedó lo que se nombra: techo, suelo, puerta o ventana. Si dice AL REVÉS, marca el lado opuesto.',
-   steps:{meta:'La sala gira. Busca la palabra que se nombra y marca hacia qué lado de tu pantalla quedó. Hay que acertar 9 de 12.',touch:'Las cuatro flechas de abajo.',keys:'Flechas del teclado.',ojo:'Si el aviso se pone rosado y dice AL REVÉS, marca el lado opuesto. Desde la pregunta 8 la sala da una vuelta entera antes de quedar quieta.'}},
+   steps:{meta:'La sala gira. Busca la palabra que se nombra y marca hacia qué lado de tu pantalla quedó. Hay que acertar 9 de 12.',touch:'Toca la pantalla del lado donde quedó: arriba, abajo, a la izquierda o a la derecha de la sala.',touchShort:'toca ese lado de la pantalla',keys:'Flechas del teclado.',keysShort:'flechas',ojo:'Si el aviso se pone rosado y dice AL REVÉS, marca el lado opuesto. Desde la pregunta 8 la sala da una vuelta entera antes de quedar quieta.'}},
   africano:{name:'EL AFRICANO',kind:'axis',how:'Mantén tu indicador blanco dentro de la zona verde. Adentro el vaso se llena y afuera se vacía: llénalo antes de 24 s. Ojo con las ráfagas y el hipo.',
-   steps:{meta:'Mantén tu indicador blanco dentro de la zona verde. Adentro el vaso se llena y afuera se vacía. Llénalo antes de 24 s.',touch:'Arrastra el dedo por la barra de abajo: la barra muestra tu indicador y la zona.',keys:'Flechas ← → (o A y D).',ojo:'Las flechas celestes avisan hacia dónde la ráfaga va a empujar la zona. El hipo (rosado) te mueve de golpe: corrige al tiro. La zona se achica con el tiempo.'}},
+   steps:{meta:'Mantén tu indicador blanco dentro de la zona verde. Adentro el vaso se llena y afuera se vacía. Llénalo antes de 24 s.',touch:'Deja el dedo en cualquier parte de la pantalla y deslízalo de lado a lado: el indicador sigue al dedo. También sirve la barra de abajo.',touchShort:'desliza el dedo de lado a lado',keys:'Flechas ← → (o A y D).',keysShort:'← →',ojo:'Las flechas celestes avisan hacia dónde la ráfaga va a empujar la zona. El hipo (rosado) te mueve de golpe: corrige al tiro. La zona se achica con el tiempo.'}},
   brindis:{name:'EL BRINDIS IMPOSIBLE',kind:'pick',how:'Memoriza el orden del brindis y repítelo tocando a los amigos. Son tres rondas; en la última los amigos cambian de lugar. Las caras grises son distracciones.',
-   steps:{meta:'Mira el orden en que aparecen los amigos y repítelo. Son tres rondas: 4, 5 y 6 nombres.',touch:'Los botones con las caras de los amigos.',keys:'Teclas 1 a 6 (el número está en cada botón).',ojo:'Las caras grises de «¡MIRA ACÁ!» no cuentan. El enmascarado habla encima y en la ronda 3 los botones cambian de lugar.'}},
+   steps:{meta:'Mira el orden en que aparecen los amigos y repítelo. Son tres rondas: 4, 5 y 6 nombres.',touch:'Los botones con las caras de los amigos.',touchShort:'los botones de los amigos',keys:'Teclas 1 a 6 (el número está en cada botón).',keysShort:'teclas 1 a 6',ojo:'Las caras grises de «¡MIRA ACÁ!» no cuentan. El enmascarado habla encima y en la ronda 3 los botones cambian de lugar.'}},
   ultima:{name:'LA ÚLTIMA RONDA',kind:'pick',how:'Relevo: toca al amigo que aparece antes de que se acabe su barra. Si salen dos, tócalos en orden. Si aparece la máscara, no toques a nadie.',
-   steps:{meta:'Toca al amigo que aparece antes de que se acabe su barra amarilla. Hay que lograr 11 de 14 turnos.',touch:'Los botones con las caras de los amigos.',keys:'Teclas 1 a 6 (el número está en cada botón).',ojo:'Si salen dos, toca primero al 1.º y después al 2.º. Si aparece la máscara, no toques a nadie hasta que se vaya.'}}};
+   steps:{meta:'Toca al amigo que aparece antes de que se acabe su barra amarilla. Hay que lograr 11 de 14 turnos.',touch:'Los botones con las caras de los amigos.',touchShort:'los botones de los amigos',keys:'Teclas 1 a 6 (el número está en cada botón).',keysShort:'teclas 1 a 6',ojo:'Si salen dos, toca primero al 1.º y después al 2.º. Si aparece la máscara, no toques a nadie hasta que se vaya.'}}};
  const ARROW={up:'▲',down:'▼',left:'◀',right:'▶'};
  const rng=seed=>{let s=(seed>>>0)||1;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296);};
  const DIRS={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
@@ -66,7 +66,9 @@
    for(const g of c.gusts){if(!g.warned&&c.t>=g.at-.8){g.warned=true;c.warn={dir:g.dir,until:g.at};ev('aviso-rafaga');}if(!g.done&&c.t>=g.at){g.done=true;c.zoff+=g.dir*.3;c.warn=null;ev('rafaga');}}
    for(const h of c.hiccups)if(!h.done&&c.t>=h.at){h.done=true;c.x+=h.dir*.2;c.hipo=.6;ev('hipo');}c.hipo=Math.max(0,c.hipo-dt);
    c.zoff*=Math.exp(-dt*.45);const base=.5+.25*Math.sin(c.t*.85*k+c.phaseShift)+.09*Math.sin(c.t*2.1*k);c.z=Math.max(.13,Math.min(.87,base+c.zoff));
-   if(Number.isFinite(input.pos))c.x+=(input.pos-c.x)*Math.min(1,dt*9);else c.x+=(input.axis||0)*.95*dt;c.x=Math.max(0,Math.min(1,c.x));
+   // Con el dedo (pos), el indicador sigue al dedo en unos 33 ms. Antes tardaba unos 110 ms, que se sumaban a la reacción de la persona:
+   // con 0,18 s de reacción, el dedo ganaba 4 de 60 partidas y el teclado 59. Ahora el dedo gana 57 de 60, a la par del teclado o algo por debajo.
+   if(Number.isFinite(input.pos))c.x+=(input.pos-c.x)*Math.min(1,dt*30);else c.x+=(input.axis||0)*.95*dt;c.x=Math.max(0,Math.min(1,c.x));
    const inside=Math.abs(c.x-c.z)<c.zw/2;if(inside!==c.inside){c.inside=inside;if(inside)ev('dentro');}
    c.progress=Math.max(0,Math.min(100,c.progress+(inside?13:-6)*dt));
    if(c.progress>=100){c.state='win';ev('pop');ev('win');}else if(c.t>=c.limit){c.state='fail';ev('fail');}}
@@ -101,7 +103,7 @@
  // Instrucción del momento (línea grande del aviso superior).
  function prompt(c){if(c.phase==='intro')return'¡PREPARADOS!';
   if(c.id==='alseco')return trapNear(c)?'¡Roja con máscara: no la toques!':c.t>=c.rush-.3?'¡AL SECO! Ahora van más seguido':'Toca cuando la burbuja entre al círculo';
-  if(c.id==='decabeza'){const p=c.prompts[c.i];return p?(p.reves?'AL REVÉS: marca lo opuesto a '+PLACE[p.target]:'¿Hacia dónde quedó '+PLACE[p.target]+'?'):'';}
+  if(c.id==='decabeza'){const p=c.prompts[c.i];return p?(p.reves?'AL REVÉS: marca lo opuesto '+PLACE[p.target].replace(/^el /,'al ').replace(/^la /,'a la '):'¿Hacia dónde quedó '+PLACE[p.target]+'?'):'';}
   if(c.id==='africano')return c.warn?'¡Ráfaga! La zona se irá '+(c.warn.dir>0?'a la derecha →':'← a la izquierda'):c.hipo>0?'¡Hipo! Vuelve a la zona verde':c.inside?'¡Ahí! El vaso se llena':'Fuera de la zona: el vaso se vacía';
   if(c.id==='brindis')return c.sub==='show'?'Memoriza el orden del brindis':'Repite el orden tocando a los amigos'+(c.order?' · ¡cambiaron de lugar!':'');
   if(c.id==='ultima'){const p=c.prompts[c.i];return p?(p.kind==='trampa'?'¡Quieto! No toques a nadie':p.kind==='doble'?(c.sub?'Ahora toca a '+nm(p.who2):'Dos amigos: primero '+nm(p.who)+', después '+nm(p.who2)):'Toca a '+nm(p.who)):'';}return'';}

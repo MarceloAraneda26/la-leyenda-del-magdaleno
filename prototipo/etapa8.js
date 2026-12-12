@@ -78,7 +78,7 @@
  function retoIntro(i,round=0){const id=R.ORDER[i];retoIndex=i;save();dialogue(D.retos[id].intro,()=>howto(i,round),{scene:salaScene,place:'CAMPEONATO · RETO '+(i+1)});}
  // Tarjeta «Cómo se juega»: meta, control según el aparato, la trampa del reto y una demostración en bucle.
  // Espera a que el jugador diga que está listo; la demostración usa otra semilla, así no adelanta el orden real.
- const ctlText=id=>coarse?R.INFO[id].steps.touch:R.INFO[id].steps.keys;
+ const ctlText=id=>coarse?R.INFO[id].steps.touchShort:R.INFO[id].steps.keysShort;
  let demo=null;
  function howto(i,round=0,again=false){const id=R.ORDER[i],st=R.INFO[id].steps;retoIndex=i;
   $('howto-eyebrow').textContent=(again?'RECUERDA · ':'')+'RETO '+(i+1)+' DE 5 · CÓMO SE JUEGA';$('howto-title').textContent=R.INFO[id].name;$('howto-meta').textContent=st.meta;
@@ -111,7 +111,7 @@
  function retoHud(){const msg=R.prompt(reto);if(msg!==lastMsg){lastMsg=msg;$('reto-msg').textContent=msg;}$('reto-score').textContent=R.score(reto);$('reto-prompt').classList.toggle('alerta',R.alerta(reto));
   const pad=document.querySelector('.reto-pad.on');if(pad)pad.classList.toggle('preparar',reto.phase==='intro');document.querySelector('.reto-pad.friends').classList.toggle('barajado',reto.id==='brindis'&&!!reto.order&&reto.sub==='input');
   if(reto.id==='africano'){const z=$('slider-zone'),k=$('slider-knob');z.style.left=(reto.z-reto.zw/2)*100+'%';z.style.width=reto.zw*100+'%';z.classList.toggle('dentro',reto.inside);
-   if(!slider.active||reto.hipo>0)k.style.left=reto.x*100+'%';k.classList.toggle('fuera',!reto.inside&&reto.phase==='play');k.classList.toggle('hipo',reto.hipo>0);$('slider').setAttribute('aria-valuenow',Math.round(reto.x*100));}}
+   k.style.left=reto.x*100+'%';k.classList.toggle('fuera',!reto.inside&&reto.phase==='play');k.classList.toggle('hipo',reto.hipo>0);$('slider').setAttribute('aria-valuenow',Math.round(reto.x*100));}}
  function flash(k){const st=canvas.parentElement;st.classList.remove('flash-ok','flash-bad');void st.offsetWidth;st.classList.add(k==='ok'?'flash-ok':'flash-bad');}
 
  // ---- Epílogo ----
@@ -163,7 +163,19 @@
  $('reto-ayuda').onclick=()=>howto(retoIndex,reto?.id==='brindis'?reto.round:0,true);$('reto-listo').onclick=startFromHowto;
  $('next').onclick=advance;$('skip').onclick=skip;$('again').onclick=()=>{saved=null;try{localStorage.removeItem(KEY);}catch{}$('continue').hidden=true;part='A';setMode('title');};$('again-epilogo').onclick=()=>epilogo();
  $('sound').onclick=()=>A.toggle();A.onChange(on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');$('sound').querySelector('span').textContent=on?'SONIDO':'SILENCIO';});
- canvas.addEventListener('pointerdown',()=>{if(mode==='scene'&&timed&&timed.t>.8)endScene();});
+ // Zonas táctiles grandes: en los retos, toda la pantalla recibe el mismo gesto que el control de abajo (un solo gesto por reto).
+ // Al seco: tocar en cualquier parte. De cabeza: tocar el lado de la sala (arriba, abajo, izquierda o derecha del centro).
+ // El africano: deslizar el dedo de lado a lado; la posición del dedo se alinea con la barra dibujada. Las reglas no cambian.
+ const stagePad={id:null};
+ function stageXY(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};}
+ function stageAxis(e){const p=stageXY(e);return Math.max(0,Math.min(1,(p.x-p.w*.08)/(p.w*.62)));}
+ canvas.addEventListener('pointerdown',e=>{if(mode==='scene'&&timed&&timed.t>.8){endScene();return;}
+  if(mode!=='reto'||!reto)return;const kind=R.INFO[reto.id].kind;
+  if(kind==='tap'){e.preventDefault();pulse.tap=true;}
+  else if(kind==='dirs'){const p=stageXY(e),dx=p.x-p.w*(p.w<520?.42:.45),dy=p.y-p.h*.5;if(Math.hypot(dx,dy)<Math.min(p.w,p.h)*.08)return;e.preventDefault();pulse.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');}
+  else if(kind==='axis'){e.preventDefault();stagePad.id=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch{}slider.active=true;slider.pos=stageAxis(e);}});
+ canvas.addEventListener('pointermove',e=>{if(e.pointerId===stagePad.id&&mode==='reto')slider.pos=stageAxis(e);});
+ for(const t of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(e.pointerId===stagePad.id){stagePad.id=null;slider.active=false;}});
  // Palanca: un dedo controla avance y giro; el otro queda libre para disparar.
  const st=$('stick');st.addEventListener('pointerdown',e=>{if(mode!=='play')return;e.preventDefault();stick.id=e.pointerId;try{st.setPointerCapture(e.pointerId);}catch{}moveStick(e);});
  st.addEventListener('pointermove',e=>{if(e.pointerId===stick.id)moveStick(e);});
@@ -205,7 +217,7 @@
  }catch(e){$('load-error').textContent=e.message;$('load-error').hidden=false;$('start').textContent='NO SE PUDO CARGAR';}}
  if(qa)window.etapa8QA={
   snapshot:()=>({mode,part,hero,retoIndex,reto:reto?{id:reto.id,state:reto.state,phase:reto.phase}:null,dialog:dialog?{index:dialog.index,total:dialog.lines.length,speaker:$('speaker').textContent}:null,hp:sim.hp,ammo:sim.ammo,checkpoint:sim.checkpoint,keys:{...sim.keys},finished:sim.finished,stats:{...sim.stats},extra:{...extra},saved:readSave(),aventura:M.aventura?.load(),timed:!!timed}),
-  select,start:begin,advance,skip,endScene,finalCard,sim:()=>sim,listo:()=>startFromHowto(),
+  select,start:begin,advance,skip,endScene,finalCard,sim:()=>sim,listo:()=>startFromHowto(),retoVivo:()=>reto,
   // Video y demostraciones: los bots juegan bodega y retos dentro del bucle normal de cuadros.
   demo(on=true){bot=!!on;},
   runA(seconds,useBot=true){bot=useBot;for(let i=0;i<seconds*60&&mode==='play';i++)updateA(1/60);bot=false;reflect();return this.snapshot();},
