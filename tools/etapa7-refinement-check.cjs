@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const S=require('../prototipo/etapa7-sim.js'),{chromium}=require('./browser.cjs');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'qa','correcciones-noviembre');fs.mkdirSync(out,{recursive:true});
-const base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4189',KEY='magdaleno_etapa7_prototipo_v1';
+const base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4173',KEY='magdaleno_etapa7_prototipo_v1';
 const totals={kos:18,time:95,playerHits:70,allyHits:42,remates:2,cote:1};
 const resumed=S.create('pulga',{schema:3,wave:4,supportIds:['marcelo','tobi'],totals});
 for(const key of ['kos','time','playerHits','allyHits'])assert.equal(resumed[key],totals[key]);

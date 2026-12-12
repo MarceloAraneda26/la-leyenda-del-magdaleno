@@ -2,7 +2,7 @@
  * Conserva los originales y el alpha; no retoca caras ni dibuja nuevas poses.
  * Usa corregidos/<id>.png (tools/fix-combat-assets.cjs) cuando existe; si no, originales/<id>.png. */
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('./browser.cjs');
-const root=path.resolve(__dirname,'..'),pack=path.join(root,'prototipo','combate-assets-v1'),base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4189';
+const root=path.resolve(__dirname,'..'),pack=path.join(root,'prototipo','combate-assets-v1'),base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4173';
 const names=['guardia','jab_preparacion','jab_impacto','jab_recuperacion','cruzado_preparacion','cruzado_impacto','cruzado_recuperacion','guardia_2','patada_carga','patada_rodilla','patada_extension','patada_impacto','patada_recoger','patada_apoyar','guardia_3','reaccion'];
 const ids=['marcelo','ruzio','pulga','tobi','pallo'];
 const seq={guardia:{frames:[0],durations:[600],label:'Guardia'},jab:{frames:[0,1,2,3,0],durations:[30,70,45,145,50],impact:120,label:'Puñetazo directo'},cruzado:{frames:[0,4,5,6,7],durations:[30,120,50,150,60],impact:170,label:'Puñetazo cruzado'},patada:{frames:[7,8,9,10,11,12,13,14],durations:[30,60,100,60,55,65,90,90],impact:250,label:'Patada frontal'},reaccion:{frames:[15,14],durations:[180,150],label:'Reacción'}};

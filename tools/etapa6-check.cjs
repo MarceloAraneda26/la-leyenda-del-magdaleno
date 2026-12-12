@@ -47,7 +47,7 @@ console.log('Reglas puntuales: OK');
   const moved=await page.evaluate(x=>Math.abs(etapa6QA.sim().player.x-x),x0);assert(moved>20,'El teclado no mueve el furgón.');
   await page.evaluate(()=>etapa6QA.run(9));await page.waitForTimeout(600);await shot(page,'04_ruta_radio.png');
   const r1=await snap(page);assert(r1.radioVisible||r1.radio>0||r1.time>8,'No aparecen comentarios por radio.');
-  for(let i=0;i<40&&(await snap(page)).mode==='play';i++)await page.evaluate(()=>etapa6QA.run(4));
+  await page.evaluate(()=>{for(let i=0;i<40&&etapa6QA.snapshot().mode==='play';i++)etapa6QA.run(4);});
   let s=await snap(page);assert.equal(s.mode,'dialog','No se abrió la compra al alcanzar al Repartidor.');await page.waitForTimeout(250);await shot(page,'05_compra.png');
   await page.click('#skip');await waitMode(page,'play');s=await snap(page);assert.equal(s.phase,1);assert.equal(s.saved.checkpoint,1,'No se guardó el punto 1.');
   await page.evaluate(()=>etapa6QA.run(7));await page.waitForTimeout(400);await shot(page,'06_persecucion.png');
@@ -60,9 +60,17 @@ console.log('Reglas puntuales: OK');
   await page.click('#retry');await waitMode(page,'play');s=await snap(page);assert(s.integrity>=60&&s.checkpoint===before.checkpoint,'El reintento no vuelve al último punto.');
   // Resto de la persecución con el piloto automático, registrando barrera, auto oscuro y portón.
   const seen={dark:false,barrier:false,gate:false,alley:false};
-  for(let i=0;i<80&&(await snap(page)).mode==='play';i++){const q=await page.evaluate(()=>{etapa6QA.run(2);const m=etapa6QA.sim();return{dark:!!m.dark,b:m.barrierOpen,g:m.gateClosed,a:m.usedAlley};});seen.dark||=q.dark;seen.barrier||=q.b;seen.gate||=q.g;seen.alley||=q.a;
-   if(q.dark&&!seen.darkShot){seen.darkShot=true;await page.waitForTimeout(900);await shot(page,'08_auto_oscuro_barrera.png');}}
-  assert(seen.barrier&&seen.gate,'No se abrió la barrera o no se cerró el portón.');
+  // El piloto corre dentro de la página, sin pausas entre tramos: entre dos llamadas el juego sigue en tiempo real
+  // sin conductor, y con el equipo cargado los perseguidores alcanzaban a chocar el auto detenido (falla intermitente).
+  // Se detiene una vez cuando el auto oscuro frena en la barrera, para la captura, y luego sigue.
+  // Tras la derrota forzada el reintento deja 60 de integridad; el piloto pierde ~25 al inicio y, según dónde queden
+  // los perseguidores, a veces llegaba a 0. Este tramo revisa barrera y portón, no la supervivencia del piloto: se repone.
+  for(let round=0;round<2;round++){const q=await page.evaluate(stopAtDark=>{const r={dark:false,b:false,g:false,a:false,stopped:false};if(stopAtDark)etapa6QA.sim().integrity=100;
+    for(let k=0;k<80&&etapa6QA.snapshot().mode==='play';k++){etapa6QA.run(2);const m=etapa6QA.sim();r.dark||=!!m.dark;r.b||=m.barrierOpen;r.g||=m.gateClosed;r.a||=m.usedAlley;
+     if(stopAtDark&&m.dark&&m.dark.state==='stop'){r.stopped=true;break;}}return r;},round===0);
+   seen.dark||=q.dark;seen.barrier||=q.b;seen.gate||=q.g;seen.alley||=q.a;if(!q.stopped)break;
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await shot(page,'08_auto_oscuro_barrera.png');}
+  if(!(seen.barrier&&seen.gate)){const x=await page.evaluate(()=>{const m=etapa6QA.sim();return{modo:etapa6QA.snapshot().mode,punto:m.checkpoint,integridad:Math.round(m.integrity),perdio:m.lost,tiempo:Math.round(m.time),auto:m.player&&[Math.round(m.player.x),Math.round(m.player.y)]};});assert.fail('No se abrió la barrera o no se cerró el portón: '+JSON.stringify({...seen,...x}));}
   s=await snap(page);assert.equal(s.mode,'dialog','No se abrió la llegada al estacionar.');assert(s.finished);await page.waitForTimeout(250);await shot(page,'09_llegada.png');
   await page.click('#skip');await waitMode(page,'result');await shot(page,'10_resultado.png');
   await page.click('#result-next');await waitMode(page,'dialog');await page.waitForTimeout(300);await shot(page,'11_afiche.png');

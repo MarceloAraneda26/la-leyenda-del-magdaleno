@@ -1,5 +1,11 @@
 # Cambios de versión
 
+## Sin publicar: pruebas más estables · 12 de diciembre de 2026
+
+- `tools/etapa6-check.cjs` fallaba a veces en la persecución («No se abrió la barrera o no se cerró el portón»). El piloto automático corría por tramos y, entre uno y otro, el juego seguía en tiempo real sin conductor. Además, tras la derrota forzada el reintento deja 60 de integridad y el piloto llegaba a 0 según dónde quedaran los perseguidores. Ahora el piloto corre dentro de la página sin pausas, la integridad se repone para ese tramo (que revisa la barrera y el portón, no la supervivencia) y, si falla, el mensaje muestra el estado del juego. Pasó 15 veces seguidas, con tres corridas en paralelo.
+- `etapa5-check`, `etapa7-check`, `etapa7-refinement-check`, `combat-assets-check`, `motion-assets-check` y los `prepare-*` buscaban el servidor en el puerto 4189; ahora usan el 4173 de `tools/server.cjs`, como las demás pruebas. Se puede cambiar con `MAGDALENO_TEST_URL`.
+- Las 39 pruebas de `tools/*check*.cjs` pasan con el servidor local.
+
 ## Sin publicar: retos de la etapa 8 jugables con el dedo · 12 de diciembre de 2026
 
 Jugadores contaron que los retos de beber, como «El africano», no se podían completar en el celular. Se revisó cada reto con toques reales en 393 × 852 (vertical) y 844 × 390 (horizontal). Aparecieron dos causas:

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const S=require('../prototipo/etapa7-sim.js'),{chromium}=require('./browser.cjs');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'qa','etapa7');fs.mkdirSync(out,{recursive:true});
-const base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4189';
+const base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4173';
 const rng=seed=>()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
 function ticks(s,input,n){for(let i=0;i<n;i++)S.step(s,input,1/60);return s;}
 function enemy(id,x,y,guard=68){return{id,type:'metalero',x,y,vx:0,vy:0,r:18,guard,maxGuard:68,face:-1,age:1,attackAge:-1,cooldown:99,stun:0,vulnerable:guard===0?3:0,hit:0,pushT:0,gate:0,combo:0};}

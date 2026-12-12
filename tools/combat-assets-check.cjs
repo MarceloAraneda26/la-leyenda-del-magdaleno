@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {pathToFileURL}=require('node:url'),{chromium}=require('./browser.cjs');
 const root=path.resolve(__dirname,'..'),pack=path.join(root,'prototipo','combate-assets-v1'),out=path.join(root,'qa','combate-assets');fs.mkdirSync(out,{recursive:true});
-const base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4189',manifest=JSON.parse(fs.readFileSync(path.join(pack,'manifest.json'),'utf8'));
+const base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4173',manifest=JSON.parse(fs.readFileSync(path.join(pack,'manifest.json'),'utf8'));
 assert.equal(Object.keys(manifest.characters).length,5);const files=[];
 for(const [id,c]of Object.entries(manifest.characters)){assert.equal(c.frames.length,32);for(const f of c.frames){const b=fs.readFileSync(path.join(pack,f.path));assert.equal(b.readUInt32BE(16),256);assert.equal(b.readUInt32BE(20),256);files.push({id,...f});}for(const seq of Object.values(manifest.animations)){assert.equal(seq.frames.length,seq.durations.length);assert(seq.frames.every(i=>i>=0&&i<16));assert(seq.durations.every(n=>n>0));}}
 assert.equal(files.length,160);

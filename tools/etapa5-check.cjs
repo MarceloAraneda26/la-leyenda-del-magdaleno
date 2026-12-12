@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const S=require('../prototipo/etapa5-sim.js');
 const {chromium}=require('./browser.cjs');
-const base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4189';
+const base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4173';
 const root=path.resolve(__dirname,'..'),out=path.join(root,'qa','etapa5');fs.mkdirSync(out,{recursive:true});
 function simulate(s,input,n=180){for(let i=0;i<n;i++)S.step(s,input,1/60);return s;}
 const wall=S.create();wall.x=480;wall.y=360;simulate(wall,{right:true});assert(wall.x<S.C.rocks[0].x+S.C.rocks[0].w/2&&!S.blocked(wall.x,wall.y),'El nadador atravesó una roca.');

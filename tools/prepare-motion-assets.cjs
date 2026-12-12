@@ -1,6 +1,6 @@
 /* Empaqueta la lámina de movimiento v2: cuadrícula, alpha, escala y anclas. No modifica el original. */
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('./browser.cjs');
-const root=path.resolve(__dirname,'..'),pack=path.join(root,'prototipo','movimiento-v2'),base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4189',rivals=process.argv.includes('--rivals'),powers=process.argv.includes('--powers');
+const root=path.resolve(__dirname,'..'),pack=path.join(root,'prototipo','movimiento-v2'),base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4173',rivals=process.argv.includes('--rivals'),powers=process.argv.includes('--powers');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{const page=await browser.newPage();await page.goto(base+'/prototipo/');
  const result=await page.evaluate(async({rivals,powers})=>{const img=new Image();img.src='movimiento-v2/'+(powers?'poderes-original.png':rivals?'rivales-original.png':'original.png');await img.decode();const rows=powers?4:6,cw=Math.ceil(img.width/4),ch=Math.ceil(img.height/rows),ids=powers?['marcelo_poder','ruzio_poder','pulga_poder','tobi_poder']:rivals?['metalero','pokemon','cuico','emo','otaku','flaite']:['marcelo','ruzio','pulga','tobi','pallo','pallo_curacion'],files=[],sets={};
   for(let row=0;row<rows;row++){const cells=[],boxes=[];
