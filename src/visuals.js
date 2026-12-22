@@ -11,6 +11,11 @@
     return v * v * (3 - 2 * v);
   };
 
+  // Al agacharse las rodillas se abren, el torso se acorta y la cabeza baja entre los hombros.
+  M.squatDrop = (height, k = 0) => {
+    const legs = .31 * height * (1 - Math.cos(1.3 * k));
+    return { legs, arms: legs + .084 * height * k, head: .1325 * height * k, torso: .25 * k };
+  };
   M.rigOut = {};
   M.character = function (id, x, y, height, pose = {}) {
     const image = M.images?.[id];
@@ -28,7 +33,9 @@
     // Pose de definitiva (src/powers.js). Registra manos y herramienta en coordenadas de pantalla.
     const rig = pose.rig || (pose.armed && M.meleePose ? M.meleePose(id,pose.attack>=0?pose.attack*M.melee.duration:-1) : null);
     const crouch = rig ? rig.crouch : 0;
-    const splay = .7 * crouch;
+    const squat = rig && !pose.air ? rig.squat || 0 : 0;
+    const low = M.squatDrop(height, squat);
+    const splay = .7 * crouch + 1.3 * squat;
     const base = g.getTransform();
     const out = rig ? (M.rigOut[id] = { front: null, back: null, tool: {}, head: null, shoulders: {}, elbows: {} }) : null;
     const toBase = (lx, ly) => { const p = base.inverse().multiply(g.getTransform()).transformPoint(new DOMPoint(lx, ly)); return { x: p.x, y: p.y }; };
@@ -103,14 +110,14 @@
         if (pose.rising === false) { hipAngle *= .55; kneeAngle *= .5; }
       }
       if (attack >= 0) hipAngle *= .35;
-      if (crouch && !pose.air) { hipAngle += sign * splay; kneeAngle -= sign * 2 * splay; }
+      if ((crouch || squat) && !pose.air) { hipAngle += sign * splay; kneeAngle -= sign * 2 * splay; }
       const upper = left ? [.18, .62, .51, .835] : [.49, .62, .82, .835];
       const upperMask = left ? [[.22,.62],[.51,.62],[.51,.835],[.18,.835]] : [[.49,.62],[.78,.62],[.82,.835],[.49,.835]];
       joint(hip, root, hipAngle, () => {
         piece(upper, hip, upperMask);
         joint(knee, hip, kneeAngle, () => {
           piece(left ? [0,.79,.51,.955] : [.49,.79,1,.955], knee);
-          joint(ankle, knee, pose.air ? .08 * sign : -(hipAngle + kneeAngle) * (crouch ? 1 : .8), () => {
+          joint(ankle, knee, pose.air ? .08 * sign : -(hipAngle + kneeAngle) * (crouch || squat ? 1 : .8), () => {
             piece(left ? [0,.925,.51,1] : [.49,.925,1,1], ankle);
           });
         });
@@ -159,13 +166,19 @@
       });
     }
     const backIsLeft = direction > 0;
+    const arms = low.arms - low.legs;
+    g.translate(0, arms);
     if (!pose.forwardArms) arm(backIsLeft, false);
+    g.translate(0, -arms);
     g.save();
     g.translate(0, -Math.sin(time * 2) * .25 * (1 - speed));
+    if (squat) { g.translate(0, -.35 * height); g.scale(1, 1 - low.torso); g.translate(0, .35 * height); }
     piece([.22,.29,.78,.65], root);
     g.restore();
+    g.translate(0, arms);
     if (pose.forwardArms) arm(backIsLeft, false);
     arm(!backIsLeft, true);
+    g.translate(0, low.head - arms);
     joint([.5,.28], root, pose.hurt ? .055 * direction : .012 * stride, () => {
       piece([0,0,1,.31], [.5,.28]);
       if (out) out.head = toBase(0, -.13 * height);

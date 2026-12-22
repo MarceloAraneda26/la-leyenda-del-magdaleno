@@ -14,7 +14,7 @@
   for(const [id,weapon]of Object.entries(M.weapons)){M.heroes[id].weapon=weapon.name;M.heroes[id].description=weapon.name+' para el ataque básico. '+M.heroes[id].description;}
   M.melee={duration,cooldown:.32,damage:10,activeStart:.07,activeEnd:.23};
   const ease=v=>{v=M.clamp(v,0,1);return v*v*(3-2*v);};
-  M.meleePose=function(id,elapsed=-1){
+  M.meleePose=function(id,elapsed=-1,squat=0){
     const weapon=M.weapons[id];if(!weapon)return null;
     const attacking=elapsed>=0&&elapsed<duration,t=M.clamp(elapsed,0,duration);
     const keys=[
@@ -26,23 +26,25 @@
       [.30,...rest.front,rest.psi,0]
     ];
     let front=rest.front,psi=rest.psi,lean=0;
+    // Agachado, el arma en reposo se lleva adelante para que no entre en el suelo.
+    if(squat){front=[M.lerp(front[0],.95,squat),M.lerp(front[1],.75,squat)];psi=M.lerp(psi,.25,squat);}
     if(attacking){let i=1;while(i<keys.length-1&&t>keys[i][0])i++;const a=keys[i-1],b=keys[i],u=ease((t-a[0])/(b[0]-a[0]));front=[M.lerp(a[1],b[1],u),M.lerp(a[2],b[2],u)];psi=M.lerp(a[3],b[3],u);lean=M.lerp(a[4],b[4],u);}
     const phase=!attacking?'reposo':t<.07?'preparación':t<.18?'acción':'recuperación';
-    return{id,variant:'melee',elapsed:attacking?t:-1,duration,phase,front,back:null,crouch:0,lean,jump:0,lift:0,scale:1,
+    return{id,variant:'melee',elapsed:attacking?t:-1,duration,phase,front,back:null,crouch:0,squat,lean,jump:0,lift:0,scale:1,
       tool:{kind:'melee',weapon:id,psi,show:1,motion:attacking?t:0},attacking};
   };
 
   // La física reproduce las mismas transformaciones de hombro, codo y mano
   // del renderizador. No depende de que se haya dibujado un cuadro antes.
   M.meleeGeometry=function(id,p,elapsed){
-    const rig=M.meleePose(id,elapsed),weapon=M.weapons[id],dir=p.face||1,height=94,b=M.bounds[id],width=b.w*height/b.h;
+    const rig=M.meleePose(id,elapsed,p.squat||0),weapon=M.weapons[id],dir=p.face||1,height=94,b=M.bounds[id],width=b.w*height/b.h;
     const speed=p.onGround?Math.min(1,Math.abs(p.vx||0)/220):0,time=p.animT||0;
     const left=dir<0,shoulder=[left?.24:.76,.315],elbow=[left?.14:.86,.50];
     const bounce=p.onGround?-Math.abs(Math.sin(time*12))*1.5*speed:0;
     const matrix=new DOMMatrix().translate(Math.round(p.x-M.cam)+M.cam,Math.round(p.y))
       .scale(1,1-M.clamp((p.landing||0)/.14,0,1)*.045)
       .rotate((p.hurt?-.075*dir:.028*dir*speed+rig.lean*dir)*180/Math.PI)
-      .translate(0,bounce)
+      .translate(0,bounce+(p.onGround?M.squatDrop(height,rig.squat).arms:0))
       .translate((shoulder[0]-.5)*width,(shoulder[1]-1)*height)
       .rotate(-dir*rig.front[0]*180/Math.PI)
       .translate((elbow[0]-shoulder[0])*width,(elbow[1]-shoulder[1])*height)

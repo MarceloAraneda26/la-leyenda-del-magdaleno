@@ -1,5 +1,15 @@
 # Cambios de versión
 
+## Lanzar el arma y agacharse en la etapa 1 · 22 de diciembre de 2026
+
+- **Lanzar (X o botón nuevo):** cada amigo lanza el arma que ya usa. Se parte con 3 tiros, se llevan hasta 5 y cada lata del camino devuelve uno. Cada tiro quita 20, el doble que un golpe, no da energía y alcanza cerca de media pantalla. No sirve para romper el nudo de los rescates.
+- **Tiros guardados:** la cuenta se guarda en el punto de control; al volver tras una caída hay al menos 3.
+- **Agacharse (↓ o botón AGACHA):** esquiva los papeles y avisos que vuelan a la altura de la mano. Se puede avanzar, golpear y lanzar agachado. En una plataforma, el mismo botón sigue sirviendo para bajar.
+- **Pasadas bajas:** una por zona (andamio, baranda y tronco), con dos latas debajo. También se pueden saltar por encima.
+- Los papeles de las facturas y correos ahora vuelan rectos a la altura del pecho, para que agacharse los esquive.
+- El botón de comenzar espera a que estén cargados todos los archivos: con una conexión lenta se podía partir antes y la partida fallaba.
+- Las poses salen de las piezas de cada personaje; no hay imágenes nuevas. Código en `src/distancia.js`, prueba en `tools/distancia-check.cjs`.
+
 ## Pregunta «¿Dónde vas a jugar?» · 22 de diciembre de 2026
 
 - La primera vez se pregunta si se juega en **teléfono o tablet** o en **computador**, justo antes de la pregunta de sonido. Lo que detecta el navegador va destacado, así que casi siempre basta con aceptar.

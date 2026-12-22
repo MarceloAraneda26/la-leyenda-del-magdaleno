@@ -54,6 +54,8 @@ La instalación y el modo sin conexión necesitan HTTPS o localhost. En Android 
 | Mover | Flechas izquierda/derecha o A/D |
 | Saltar | Espacio, flecha arriba o W |
 | Bajar de una plataforma de madera | Abajo o S + Espacio |
+| Agacharse (etapa 1) | Abajo o S, mantener |
+| Lanzar el arma (etapa 1, gasta un tiro) | X |
 | Arma cuerpo a cuerpo | Z; se puede mantener pulsada |
 | Definitiva | V, con 100 de energía y desde el suelo |
 | Hablar, rescatar o continuar la ruta | E o Enter |

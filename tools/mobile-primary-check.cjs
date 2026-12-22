@@ -19,7 +19,7 @@ const base=process.env.MAGDALENO_BASE_URL||'http://127.0.0.1:4173/';
    await page.evaluate(()=>{__magdaleno.setManual();Magdaleno.session.enemies=[];Magdaleno.session.hazards=[];Magdaleno.render();});
    const layout=await page.evaluate(()=>{const stage=document.querySelector('.game-frame').getBoundingClientRect();return{width:innerWidth,height:innerHeight,stageWidth:stage.width,scrollX:document.documentElement.scrollWidth-innerWidth,scrollY:document.documentElement.scrollHeight-innerHeight,controls:[...document.querySelectorAll('.touch-controls button')].filter(b=>!b.hidden).map(b=>({key:b.dataset.key,...b.getBoundingClientRect().toJSON()}))};});
    assert(Math.abs(layout.stageWidth-layout.width)<2);assert(layout.scrollX<=1&&layout.scrollY<=1);
-   assert.equal(layout.controls.length,5,'Cinco controles permanentes');
+   assert.equal(layout.controls.length,7,'Siete controles permanentes');
    for(const b of layout.controls){assert(b.width>=44&&b.height>=44);assert(b.x>=0&&b.y>=0&&b.right<=layout.width+1&&b.bottom<=layout.height+1,JSON.stringify(b));}
    const cdp=await context.newCDPSession(page);
    async function point(key,id){const r=await page.locator('[data-key='+key+']').boundingBox();assert(r,'Control visible '+key);return{x:r.x+r.width/2,y:r.y+r.height/2,id};}
