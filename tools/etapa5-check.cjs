@@ -12,14 +12,22 @@ const current=S.create();current.x=950;current.y=395;simulate(current,{},30);ass
 const calm=S.create();calm.x=950;calm.y=395;S.step(calm,{cote:true},1/60);simulate(calm,{},30);assert(Math.abs(calm.x-950)<1,'Coté no calma la corriente.');assert(calm.coteCD>0);
 const checkpoint=S.create();checkpoint.x=1500;S.step(checkpoint,{},1/60);assert.equal(checkpoint.checkpoint,1);checkpoint.hp=1;S.respawn(checkpoint);assert.equal(checkpoint.x,S.C.checkpoints[0].x);assert.equal(checkpoint.hp,3);
 const final=S.create();final.x=S.C.exit.x;final.y=S.C.exit.y;S.step(final,{},1/60);assert(!final.finished,'Se puede salir sin ingrediente.');final.x=S.C.ingredient.x;final.y=S.C.ingredient.y;S.step(final,{},1/60);assert(final.hasIngredient);final.x=S.C.exit.x;final.y=S.C.exit.y;S.step(final,{},1/60);assert(final.finished);
-assert.equal(S.create('pulga',{checkpoint:50}).checkpoint,2);assert.equal(S.create('pulga',{checkpoint:'bad'}).checkpoint,0);
+assert.equal(S.create('pulga',{checkpoint:50}).checkpoint,S.C.checkpoints.length);assert.equal(S.create('pulga',{checkpoint:'bad'}).checkpoint,0);
 // Recorrer el nivel sin teletransporte comprueba que los pasajes permiten llegar al objetivo.
-const route=[[400,220],[800,220],[925,220],[950,410],[1250,410],[1460,220],[1610,220],[2040,220],[2230,220],[2300,430],[2610,440],[2840,220],[3000,220],[3410,220],[3500,410],[3870,410],[4050,387],[4220,155]];
-for(const hero of ['marcelo','ruzio','pulga','tobi','pallo']){
- const s=S.create(hero);
- for(const [x,y] of route){let frames=0;while(Math.hypot(s.x-x,s.y-y)>22&&frames++<2400){const dx=x-s.x,dy=y-s.y;S.step(s,{right:dx>12,left:dx<-12,down:dy>12,up:dy<-12,cote:s.coteCD<=0},1/60);if(s.finished)break;}assert(frames<2400,`${hero} se atasca antes de (${x},${y}).`);}
- assert(s.finished&&s.hasIngredient,`${hero} no completa la ruta.`);
+const ruta=require('./etapa5-ruta.cjs');
+for(const hero of ['marcelo','ruzio','pulga','tobi','pallo'])for(const pages of [false,true]){
+ const s=S.create(hero),r=ruta(S,s,{pages});assert(r.ok&&s.hasIngredient,`${hero} no completa la ruta: ${JSON.stringify(r)}`);assert.equal(r.deaths,0,hero+' pierde toda la resistencia siguiendo la ruta.');
+ assert(r.time>65,'La etapa volvió a quedar corta: '+r.time+' s.');if(pages)assert.equal(r.pages,S.C.pages.length,'No se alcanzan todas las páginas.');
 }
+// Nada importante queda dentro de una roca y cada tramo nuevo hace lo que anuncia.
+for(const p of [...S.C.pages,...S.C.checkpoints,S.C.ingredient,S.C.exit])assert(!S.blocked(p.x,p.y),'Hay algo dentro de una roca en '+p.x);
+{const k=S.C.kelp[0],lento=S.create(),rapido=S.create();for(const s of [lento,rapido]){s.x=k.x+10;s.y=250;}simulate(lento,{right:true},20);S.step(rapido,{right:true,boost:true},1/60);simulate(rapido,{right:true},19);assert(rapido.x-k.x>(lento.x-k.x)*2,'El impulso no corta las algas.');}
+{const l=S.C.logs[0],s=S.create();s.x=l.x-20;s.y=S.logY(l,0)+90;s.checkpoint=5;S.step(s,{},1/60);assert.equal(s.hp,2,'El tronco no golpea.');}
+{const s=S.create();s.x=S.C.ingredient.x;s.y=S.C.ingredient.y;s.checkpoint=5;S.step(s,{},1/60);const e=s.enemies.at(-1);S.step(s,{},1/60);assert(e.active,'El último buzo no despierta.');const d=s.x-e.x;simulate(s,{},150);assert(s.x-e.x<d-150,'El buzo no persigue.');S.respawn(s);assert(s.hasIngredient&&!e.active,'Tras perder, el buzo debe volver a empezar y el Agua Clara se conserva.');}
+// Una partida anterior al cambio, con el Agua Clara tomada más atrás, la vuelve a buscar en su lugar nuevo.
+assert.equal(S.create('tobi',{checkpoint:2,hasIngredient:true}).hasIngredient,false);assert.equal(S.create('tobi',{checkpoint:5,hasIngredient:true}).hasIngredient,true);
+{const s=S.create('tobi',{checkpoint:5,hasIngredient:true});simulate(s,{},120);assert(!s.enemies.at(-1).active,'El buzo persigue desde el punto de descanso.');const r=ruta(S,s,{desde:s.x});assert(r.ok&&r.deaths===0,'No se puede terminar tras retomar con el Agua Clara: '+JSON.stringify(r));}
+{const s=S.create('pallo',{checkpoint:3,pages:[1,1,99,'x',4]});assert.deepEqual(s.pages,[1,4],'Las páginas guardadas no se limpian.');}
 (async()=>{
  const browser=await chromium.launch({headless:true,channel:'chrome'});const errors=[],results=[];
  try{
@@ -62,11 +70,12 @@ for(const hero of ['marcelo','ruzio','pulga','tobi','pallo']){
   assert.equal(await page.evaluate(()=>window.etapa5QA.snapshot().hero),'ruzio');assert.equal(await page.evaluate(()=>window.etapa5QA.snapshot().sim.checkpoint),1);
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(150);if((await page.evaluate(()=>window.etapa5QA.snapshot().mode))==='paused')await page.locator('#resume').click();
   await page.evaluate(()=>window.etapa5QA.setPosition(2510,420));await page.waitForTimeout(700);await page.screenshot({path:path.join(out,'05_sector_con_rival.png')});
-  await page.evaluate(()=>window.etapa5QA.setPosition(4050,387));await page.waitForFunction(()=>window.etapa5QA.snapshot().sim.hasIngredient);
-  await page.evaluate(()=>window.etapa5QA.setPosition(4220,155));await page.waitForFunction(()=>window.etapa5QA.snapshot().mode==='dialog');
+  await page.evaluate(p=>window.etapa5QA.setPosition(p.x,p.y),S.C.ingredient);await page.waitForFunction(()=>window.etapa5QA.snapshot().sim.hasIngredient);
+  await page.evaluate(p=>window.etapa5QA.setPosition(p.x,p.y),S.C.exit);await page.waitForFunction(()=>window.etapa5QA.snapshot().mode==='dialog');
   while(await page.evaluate(()=>window.etapa5QA.snapshot().mode)==='dialog')await page.locator('#next').click();await page.waitForFunction(()=>window.etapa5QA.snapshot().mode==='end');
   assert.equal(await page.evaluate(()=>localStorage.getItem('campaign_integrity_test')),'intact');
   const storageKeys=await page.evaluate(()=>Object.keys(localStorage));assert.deepEqual(storageKeys.sort(),['campaign_integrity_test','magdaleno_aventura_v1','magdaleno_etapa5_prototipo_v1'].sort(),'La prueba escribió en otro guardado.');
+  assert(/P[áa]ginas del cuaderno: 0 de 6/.test(await page.locator('#end-pages').innerText()),'El cierre no cuenta las páginas.');
   await page.screenshot({path:path.join(out,'04_ingrediente.png')});
   assert.deepEqual(errors,[],'Errores del navegador');
   fs.writeFileSync(path.join(out,'resultado.json'),JSON.stringify({ok:true,physics:'colisiones, diagonal, corriente, ayuda, checkpoint, ingrediente y salida',results,errors},null,2));

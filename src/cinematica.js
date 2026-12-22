@@ -16,6 +16,8 @@
  // Boca de cada sprite del juego (PNG de 96 × 160): centro x, fila y ancho, en píxeles de la imagen.
  const BOCA={marcelo:[48.5,37,6],ruzio:[48.5,36,8],pulga:[44,38,6],tobi:[48,36,7],pallo:[46.5,39,5],cote:[44,38,7]};
  const HEROES=['marcelo','ruzio','pulga','tobi','pallo','cote'],ALTO={cote:.93,carabinero:1.25,matahombres:1.3};
+ // Los secundarios (src/secundarios.js) traen su propia boca y altura.
+ for(const [id,q] of Object.entries(M.secundarios||{})){if(q.boca)BOCA[id]=q.boca;ALTO[id]=q.alto||1;}
  const VOCAL=/[aeiouáéíóúü]/i,LETRA=/[a-zñáéíóúü]/i,ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
  let css=false;
  function style(){if(css)return;css=true;const s=document.createElement('style');s.textContent=
@@ -25,7 +27,7 @@
   '.cine-host button,.cine-host a{visibility:visible}'+
   '.cine-botones{position:absolute;inset:0;pointer-events:none}.cine-botones[hidden]{display:none}'+
   '.cine-botones .cine-next{pointer-events:auto;position:absolute!important;right:2.2%!important;bottom:calc(8.5% + 8px)!important;left:auto!important;top:auto!important;margin:0!important;width:auto!important;min-width:0!important;min-height:44px!important;display:inline-flex!important;align-items:center;gap:6px;padding:0 18px!important;font:800 13px/1 system-ui,sans-serif!important;letter-spacing:.04em;background:#e7d28f!important;color:#1c2a22!important;border:0!important;border-radius:6px!important;box-shadow:0 2px 8px #0008!important;transform:none!important}'+
-  '.cine-botones .cine-skip{pointer-events:auto;position:absolute!important;right:2.2%!important;top:calc(8.5% + 8px)!important;left:auto!important;bottom:auto!important;margin:0!important;width:auto!important;min-height:0!important;padding:5px 9px!important;font:600 11px/1 system-ui,sans-serif!important;color:#f3ead0!important;background:#000a!important;border:0!important;border-radius:4px!important;text-decoration:none!important}';document.head.append(s);}
+  '.cine-botones .cine-skip{pointer-events:auto;position:absolute!important;right:2.2%!important;top:calc(8.5% + 8px)!important;left:auto!important;bottom:auto!important;margin:0!important;width:auto!important;min-height:44px!important;padding:0 14px!important;font:700 13px/1 system-ui,sans-serif!important;color:#f3ead0!important;background:#000a!important;border:0!important;border-radius:4px!important;text-decoration:none!important}';document.head.append(s);}
  const fit=(ctx,text,max)=>{const words=text.split(' '),out=[];let row='';for(const w of words){const t=row?row+' '+w:w;if(ctx.measureText(t).width>max&&row){out.push(row);row=w;}else row=t;}if(row)out.push(row);return out;};
  function hook(o){style();
   const stage=o.stage,c=document.createElement('canvas');c.className='cine-canvas';c.hidden=true;c.setAttribute('aria-hidden','true');
@@ -33,7 +35,7 @@
   // tap: tocar cualquier parte de la escena avanza la conversación (como el cuadro de la etapa 1 en el celular).
   if(o.tap){box.style.pointerEvents='auto';box.addEventListener('click',e=>{if(e.target===box)o.next?.click();});}
   const g=c.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W=960,H=540,active=false,cast=[],t=0,bars=0,line=null,lastId=null,shots=0,raf=0,last=0,opts={},busts={};
+  let W=960,H=540,esc=1,active=false,cast=[],t=0,bars=0,line=null,lastId=null,shots=0,raf=0,last=0,opts={},busts={};
   const cam={x:.5,y:.5,z:1},from={...cam},to={...cam};let camT=1;
   function place(){const d=o.dialog;if(d&&d.parentElement&&c.parentElement!==d.parentElement)d.parentElement.insertBefore(c,d);else if(!c.parentElement)stage.append(c);
    if(box.parentElement!==c.parentElement)c.parentElement.insertBefore(box,d&&d.parentElement===c.parentElement?d.nextSibling:null);
@@ -41,7 +43,7 @@
   // Los botones del cuadro propio pasan a una capa visible mientras dura la cinemática y después vuelven a su lugar.
   function lend(){for(const [el,cls] of [[o.next,'cine-next'],[o.skip,'cine-skip']]){if(!el||el.parentElement===box)continue;back.push([el,el.parentElement,el.nextSibling,cls]);el.classList.add(cls);box.append(el);}box.hidden=false;}
   function giveBack(){while(back.length){const [el,parent,next,cls]=back.pop();el.classList.remove(cls);if(next&&next.parentElement===parent)parent.insertBefore(el,next);else parent.append(el);}box.hidden=true;}
-  function resize(){const r=(c.parentElement||stage).getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}H=540;W=540*r.width/r.height;}
+  function resize(){const r=(c.parentElement||stage).getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}H=540;W=540*r.width/r.height;esc=r.height/540;}
   const who=id=>cast.find(q=>q.id===id);
   const spread=(n,room)=>n<=2?.26:Math.min(n<=4?.19:.15,room/(n-1));
   function layout(ids,lead){const n=ids.length;if(!n)return[];const gap=spread(n,.78),order=[...ids];
@@ -83,11 +85,13 @@
   // Retrato en plano de busto, apoyado en el borde inferior, para quien no tiene sprite de cuerpo.
   function bust(id,b){const a=Math.min(1,(t-b.born)*4),p=P(b.x,1),side=H*.5*cam.z,talking=line?.id===id,lift=talking&&line.age<line.dur?Math.abs(Math.sin(line.age*9))*2*cam.z:0;
    g.save();g.globalAlpha=a;g.fillStyle='#0008';g.fillRect(p.x-side/2-4*cam.z,p.y-side-6*cam.z,side+8*cam.z,side+6*cam.z);if(!(b.img instanceof HTMLImageElement)||b.img.complete)g.drawImage(b.img,p.x-side/2,p.y-side-lift,side,side);g.restore();}
-  function subtitle(){if(!line)return;const n=Math.min(line.text.length,Math.ceil(line.age*38)),txt=line.text.slice(0,n),bh=H*.085,narrow=W<700,size=narrow?17:20;
-   g.font=`600 ${size}px system-ui,sans-serif`;const rows=fit(g,txt,W*(narrow?.7:.62)),x=W*.06,base=H-bh-10;
+  // La escena mide siempre 540 de alto y se achica en el celular: los textos conservan un mínimo legible en pantalla (15 y 12 px)
+  // y el ancho de la línea termina antes del botón SEGUIR.
+  function subtitle(){if(!line)return;const n=Math.min(line.text.length,Math.ceil(line.age*38)),txt=line.text.slice(0,n),bh=H*.085,narrow=W<700,size=Math.max(narrow?17:20,15/esc),tag=n=>Math.max(n,12/esc);
+   g.font=`600 ${size}px system-ui,sans-serif`;const x=W*.06,rows=fit(g,txt,Math.min(W*(narrow?.7:.62),W*.978-x-((o.next?.offsetWidth||100)+10)/esc)),base=H-bh-10;
    g.textAlign='left';g.shadowColor='#000';g.shadowBlur=6;g.shadowOffsetY=2;g.fillStyle='#fff7e6';rows.forEach((r,i)=>g.fillText(r,x,base-(rows.length-1-i)*size*1.3));
-   g.font=`800 ${narrow?12:14}px monospace`;g.fillStyle=line.color;g.fillText(String(line.name).toUpperCase(),x,base-rows.length*size*1.3-4);g.shadowBlur=0;g.shadowOffsetY=0;
-   if(opts.place){g.font=`700 ${narrow?10:12}px monospace`;g.fillStyle='#d8cfa8';g.fillText(String(opts.place).toUpperCase(),x,H*.085*.66);}}
+   g.font=`800 ${tag(narrow?13:14)}px monospace`;g.fillStyle=line.color;g.fillText(String(line.name).toUpperCase(),x,base-rows.length*size*1.3-4);g.shadowBlur=0;g.shadowOffsetY=0;
+   if(opts.place){g.font=`700 ${tag(narrow?12:13)}px monospace`;g.fillStyle='#d8cfa8';g.fillText(String(opts.place).toUpperCase(),x,H*.085*.66);}}
   function draw(dt){resize();t+=dt;bars=Math.min(1,bars+dt*3);if(line)line.age+=dt;
    for(const q of cast)if(q.tx!=null&&q.x!==q.tx)q.x=Math.abs(q.tx-q.x)<.001?q.tx:q.x+(q.tx-q.x)*Math.min(1,dt*5);
    if(camT<1){camT=Math.min(1,camT+dt/.55);const e=ease(camT);for(const k of ['x','y','z'])cam[k]=from[k]+(to[k]-from[k])*e;}

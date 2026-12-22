@@ -133,13 +133,9 @@
 
  // ---------- Dibujo (solo navegador) ----------
  const M=typeof window!=='undefined'?window.Magdaleno:null;
- function enmascarado(g,x,y,h,t=0,sitting=false){g.save();g.translate(x,y);const s=h/100,bob=Math.sin(t*2)*1.5*s;
-  g.fillStyle='#00000040';g.beginPath();g.ellipse(0,0,30*s,6*s,0,0,7);g.fill();
-  g.fillStyle='#1c1b22';g.fillRect(-16*s,(sitting?-44:-58)*s,32*s,(sitting?40:58)*s);g.fillStyle='#2a2833';g.fillRect(-20*s,(sitting?-72:-90)*s+bob,40*s,34*s);
-  // Capucha y máscara blanca lisa: no muestran rasgos.
-  g.fillStyle='#24222c';g.beginPath();g.arc(0,(sitting?-82:-100)*s+bob,17*s,Math.PI,0);g.lineTo(17*s,(sitting?-66:-84)*s+bob);g.lineTo(-17*s,(sitting?-66:-84)*s+bob);g.fill();
-  g.fillStyle='#ece8dd';g.beginPath();g.ellipse(0,(sitting?-80:-98)*s+bob,10*s,12.5*s,0,0,7);g.fill();g.fillStyle='#1b1a1f';g.fillRect(-6*s,(sitting?-84:-102)*s+bob,4*s,2.2*s);g.fillRect(2*s,(sitting?-84:-102)*s+bob,4*s,2.2*s);g.fillRect(-3*s,(sitting?-74:-92)*s+bob,6*s,1.4*s);
-  g.restore();}
+ // Enmascarado: sudadera con capucha y máscara. «sitting» lo recorta a la altura de los muslos, para ponerlo detrás de una mesa.
+ function enmascarado(g,x,y,h,t=0,sitting=false){const img=M?.images?.enmascarado,b=M?.assetBounds?.enmascarado;if(!img||!b)return;const bob=Math.sin(t*2)*h*.008,k=h*1.17/b.h,alto=sitting?Math.round(b.h*.66):b.h;
+  g.save();g.imageSmoothingEnabled=false;g.fillStyle='#00000040';g.beginPath();g.ellipse(x,y,b.w*k*.4,h*.05,0,0,7);g.fill();g.drawImage(img,b.x,b.y,b.w,alto,x-b.w*k/2,y-(sitting?h*.1:0)-alto*k+(sitting?bob:0),b.w*k,alto*k);g.restore();}
  function hero(g,id,x,y,h,opt={}){const img=M?.images?.[id],b=M?.assetBounds?.[id];if(!img||!b)return;const w=b.w*h/b.h;g.save();g.imageSmoothingEnabled=false;g.translate(x,y);if(opt.rot)g.rotate(opt.rot);if(opt.flip)g.scale(-1,1);if(opt.gray)g.filter='grayscale(1) brightness(.6)';g.drawImage(img,b.x,b.y,b.w,b.h,-w/2,-h,w,h);g.restore();}
  function face(g,id,x,y,size,opt={}){const img=M?.images?.[id],b=M?.assetBounds?.[id];g.save();g.fillStyle=opt.bg||'#173f47';g.fillRect(x-size/2,y-size/2,size,size);
   if(img&&b){g.imageSmoothingEnabled=false;if(opt.gray)g.filter='grayscale(1) brightness(.55)';const side=Math.min(b.w,b.h)*.92;g.drawImage(img,b.x+(b.w-side)/2,b.y,side,side,x-size/2,y-size/2,size,size);}

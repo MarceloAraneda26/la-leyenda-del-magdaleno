@@ -9,12 +9,12 @@ const rand=M.rng(4242);
 function setMode(next){mode=next;$('e4-hu-next').hidden=!(next==='huincha'&&hu.focus&&hu.ready);document.documentElement.dataset.e4=next;M.state=['huincha','street','pong'].includes(next)&&!dlg&&!paused?'play':'paused';M.clearInput();}
 function caption(text,secs=0){const c=$('e4-caption');c.hidden=!text;if(c.textContent!==text)c.textContent=text||'';c.dataset.until=secs?String(time+secs):'';}
 // Cinemática (src/cinematica.js): los que hablan aparecen en escena; Don Mario y la Camanchaca salen con su retrato.
-let cine=null;function cineStart(){const C=M.Cinematica;if(!C)return;if(!cine)cine=C.hook({stage:$('e4-dialog').parentElement,dialog:$('e4-dialog'),next:$('e4-next'),get images(){return M.images;},get bounds(){return M.bounds;}});cine.start(dlg.lines.map(l=>l.who),{lead:hero,place:dlg.location});}
+let cine=null;function cineStart(){const C=M.Cinematica;if(!C)return;if(!cine)cine=C.hook({stage:$('e4-dialog').parentElement,dialog:$('e4-dialog'),next:$('e4-next'),skip:$('e4-skip-dialog'),get images(){return M.images;},get bounds(){return M.bounds;}});cine.start(dlg.lines.map(l=>l.who),{lead:hero,place:dlg.location});}
 function say(lines,done,opts={}){dlg={lines:lines.map(([who,text])=>({who:who==='hero'?hero:who,text})),i:0,done,location:opts.location||'',last:opts.last||'SEGUIR →'};$('e4-dialog').hidden=false;M.state='paused';M.clearInput();cineStart();paintDialog();$('e4-next').focus({preventScroll:true});}
 function paintDialog(){const l=dlg.lines[dlg.i],role=M.heroes[l.who]?.role||{cote:'AMIGA',mario:'DUEÑO DE LOS ARCADES',camanchaca:'LA VOZ DE LOS PENDIENTES'}[l.who]||'';$('e4-location').textContent=dlg.location;$('e4-count').textContent=(dlg.i+1)+' / '+dlg.lines.length;$('e4-speaker').textContent=E.names[l.who]||l.who;$('e4-role').textContent=role;$('e4-line').textContent=l.text;$('e4-next').textContent=dlg.i===dlg.lines.length-1?dlg.last:'SEGUIR →';D.portrait($('e4-portrait'),l.who);if(cine?.active)cine.say(l.who,l.text,{name:E.names[l.who]||l.who,portrait:$('e4-portrait')});$('accessible-status').textContent=(E.names[l.who]||l.who)+': '+l.text;}
 function nextLine(){if(!dlg)return;dlg.i++;if(dlg.i<dlg.lines.length){paintDialog();M.audio.sfx('dialog');return;}const done=dlg.done;dlg=null;cine?.stop();$('e4-dialog').hidden=true;setMode(mode);done?.();}
-$('e4-next').onclick=nextLine;
-document.addEventListener('keydown',e=>{if(!dlg||!['Enter','Space'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)nextLine();},true);
+$('e4-next').onclick=nextLine;$('e4-skip-dialog').onclick=()=>{if(!dlg)return;dlg.i=dlg.lines.length-1;nextLine();};
+document.addEventListener('keydown',e=>{if(!dlg||!['Enter','Space'].includes(e.code)||e.target.id==='e4-skip-dialog')return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)nextLine();},true);
 M.pause=()=>{if(M.state!=='play')return;paused=true;M.state='paused';$('e4-pause').hidden=false;M.clearInput();};
 function resume(){if(!paused||rotated)return;paused=false;$('e4-pause').hidden=true;setMode(mode);}
 $('e4-resume').onclick=resume;
@@ -247,7 +247,7 @@ function render(){if(mode==='title'){street(g,time*20);fogLayer(.25);}else if(mo
 // El reloj solo avanza cuando el juego corre: en pausa no vencen avisos ni temporizadores.
 function step(dt){if(rotated&&M.state==='play')M.pause();if(!paused&&(!dlg||mode==='cut')){time+=dt;update(dt);}M.pressed={};}
 let last=performance.now(),acc=0;function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(!qa){acc+=dt;while(acc>=M.STEP){step(M.STEP);acc-=M.STEP;}}render();requestAnimationFrame(frame);}
-async function load(){M.images={};M.bounds={};await Promise.all([...M.order,'cote'].map(id=>new Promise((ok,fail)=>{const i=new Image();i.onload=()=>{M.images[id]=i;M.bounds[id]=M.assetBounds?.[id]||{x:0,y:0,w:i.width,h:i.height};ok();};i.onerror=()=>fail(new Error(id));i.src='assets/'+id+'.png';})));}
+async function load(){M.images={};M.bounds={};await Promise.all([...M.order,'cote','mario'].map(id=>new Promise((ok,fail)=>{const i=new Image();i.onload=()=>{M.images[id]=i;M.bounds[id]=M.assetBounds?.[id]||{x:0,y:0,w:i.width,h:i.height};ok();};i.onerror=()=>fail(new Error(id));i.src=M.rutaSprite(id);})));}
 load().then(()=>{checkRotate();heroButtons();$('e4-start').disabled=false;$('e4-start').textContent='COMENZAR LA ETAPA 4';toTitle();E.loaded=true;requestAnimationFrame(frame);}).catch(e=>{$('e4-start').textContent='NO SE PUDIERON CARGAR LOS SPRITES';console.error(e);});
 // Ganchos de prueba con ?qa=1: paso manual y acceso al estado.
 window.__e4={E,M,pair:()=>cs.pair,readSave,resumeSave,step:(n=1)=>{for(let i=0;i<n;i++)step(M.STEP);render();},render,begin,setHero:id=>{hero=id;},mode:()=>mode,dialog:()=>dlg&&{i:dlg.i,n:dlg.lines.length,who:dlg.lines[dlg.i].who},next:nextLine,hu,st,pg,cs,key:(c,down)=>M.input(c,down)};

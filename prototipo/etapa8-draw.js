@@ -46,7 +46,7 @@
    const list=[];for(const f of s.foes)list.push({x:f.x,y:f.y,f});for(const it of s.items)if(!it.taken)list.push({x:it.x,y:it.y,it});for(const sh of s.shots)list.push({x:sh.x,y:sh.y,sh});for(const c of s.cards)list.push({x:c.x,y:c.y,card:c});for(const f of s.fx)list.push({x:f.x,y:f.y,fx:f});list.push({x:13.5,y:2.6,boss:true});
    const inv=1/(plX*dirY-dirX*plY);for(const o of list){const dx=o.x-p.x,dy=o.y-p.y;o.tx=inv*(dirY*dx-dirX*dy);o.ty=inv*(-plY*dx+plX*dy);}
    list.filter(o=>o.ty>.15).sort((a,b)=>b.ty-a.ty).forEach(o=>sprite(o));
-   function column(img,sx,sy,sw,sh,cx,wWorld,hWorld,lift,o,alpha=1){const sc=focal/o.ty,w=wWorld*sc,h=hWorld*sc,bottom=hz+sc*.5-lift*sc,left=cx-w/2;const x0=Math.max(0,Math.floor(left)),x1=Math.min(RW-1,Math.ceil(left+w));
+   function column(img,sx,sy,sw,sh,cx,wWorld,hWorld,lift,o,alpha=1){const sc=focal/Math.max(o.ty,o.f?1.6:0),w=wWorld*sc,h=hWorld*sc,bottom=hz+sc*.5-lift*sc,left=cx-w/2;const x0=Math.max(0,Math.floor(left)),x1=Math.min(RW-1,Math.ceil(left+w));
     if(alpha<1)lg.globalAlpha=alpha;for(let x=x0;x<=x1;x++){if(o.ty>=zbuf[x])continue;const u=(x-left)/w;if(u<0||u>=1)continue;lg.drawImage(img,sx+Math.floor(u*sw),sy,1,sh,x,bottom-h,1,h);}lg.globalAlpha=1;
     // La distancia oscurece solo la figura: se usa una silueta oscura de la misma lámina.
     const shade=Math.min(.7,o.ty/12);if(shade>.05){const dark=silhouette(img);lg.globalAlpha=shade*alpha;for(let x=x0;x<=x1;x++){if(o.ty>=zbuf[x])continue;const u=(x-left)/w;if(u<0||u>=1)continue;lg.drawImage(dark,sx+Math.floor(u*sw),sy,1,sh,x,bottom-h,1,h);}lg.globalAlpha=1;}return{top:bottom-h,w,h,bottom};}

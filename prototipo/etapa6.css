@@ -4,11 +4,11 @@
 .stage{background:#3b3a37}
 .hud{grid-template-columns:1fr auto}
 .hud>div{flex-wrap:wrap;gap:8px 10px}
-.meter-label{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#b9cfc4}
+.meter-label{font-size:12px;letter-spacing:1.5px;font-weight:800;color:#b9cfc4}
 meter{width:120px;height:12px}
 #integrity-text{font-variant-numeric:tabular-nums;min-width:2.5em}
 .items{grid-column:1/-1;margin:0;display:flex;gap:6px;flex-wrap:wrap}
-.chip{font-size:10px;letter-spacing:.8px;font-weight:800;padding:2px 8px;border-radius:999px;background:#173f47;color:#c3f1b9;border:1px solid #c3f1b950}
+.chip{font-size:12px;letter-spacing:.8px;font-weight:800;padding:2px 8px;border-radius:999px;background:#173f47;color:#c3f1b9;border:1px solid #c3f1b950}
 .chip.pending{color:#e9dfbc;border-color:#e9dfbc50;background:#2b3a35}
 .radio{position:absolute;left:10px;right:150px;top:10px;margin:0;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#0b1e22e8;border:1px solid #a5d0b770;border-radius:10px;font-size:14px;line-height:1.35;pointer-events:none;max-width:560px}
 .radio img{width:34px;height:34px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:6px;background:#1d3a3f;flex-shrink:0}
@@ -44,7 +44,7 @@ meter{width:120px;height:12px}
  .radio img{width:28px;height:28px}
  .speaker-row #portrait{width:40px;height:40px}
  .stats{margin:8px auto;font-size:13px;gap:2px 14px}
- .title-card .option{grid-column:2;margin-top:4px;min-height:36px;font-size:11px}
+ .title-card .option{grid-column:2;margin-top:4px;min-height:36px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.cooldown{transition:none}}
 /* Conversaciones sobre una escena pintada: la tarjeta sube para dejar ver al grupo. */
@@ -56,9 +56,11 @@ meter{width:120px;height:12px}
  .controls.drive{padding-left:10px;padding-right:10px;gap:8px}
  .steer{gap:6px}.steer button{width:60px}
  .drive .actions{gap:6px}.drive .action{width:58px}
- .header{min-height:52px;padding:6px 12px}.chapter{font-size:9px;letter-spacing:1.2px}h1{font-size:16px;letter-spacing:2px}
+ .header{min-height:52px;padding:6px 12px}.chapter{font-size:12px;letter-spacing:1.2px}h1{font-size:16px;letter-spacing:2px}
  .header button{padding:0 12px;min-width:48px}.header button span{display:none}
  .hud{padding:6px 12px;min-height:0}meter{width:90px}
 }
 #dialog.over-scene.scene-bottom{align-items:flex-end}
 #dialog.over-scene.scene-bottom .card{margin:0 0 2vh}
+/* 320 px de ancho: los cinco botones caben sin desplazar la página. */
+@media (max-width:340px){.controls.drive{padding-left:6px;padding-right:6px;gap:6px}.steer button{width:56px}.drive .actions{gap:4px}.drive .action{width:54px}.drive .action small{letter-spacing:-.6px}}

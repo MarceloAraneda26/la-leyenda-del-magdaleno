@@ -1,5 +1,36 @@
 # Cambios de versión
 
+## Sin publicar: etapa 5 más larga y personajes secundarios nuevos · 21 de diciembre de 2026
+
+Segunda tanda de mejoras de la auditoría del 21 de diciembre.
+
+- **La etapa 5 dura casi el triple.** Una ruta perfecta pasó de unos 30 a unos 80 segundos (cerca de 110 con pausas). El comienzo es el mismo y después vienen tres tramos nuevos, cada uno con su explicación al entrar:
+  - *El bosque de huiros:* las algas frenan y el IMPULSO las corta. Hay dos buzos.
+  - *Los troncos de la balsa:* cuatro troncos suben y bajan; hay que esperar el momento de pasar.
+  - *La poza oscura:* se ve solo alrededor de quien nada, y COTÉ alumbra mientras dura su ayuda.
+- **Salida con persecución.** Al tomar el Agua Clara despierta un último buzo, que sigue al jugador hasta la bandera. Una corriente a favor ayuda a escapar.
+- **Páginas del cuaderno.** Hay seis, optativas y fuera del camino corto. Se cuentan en el marcador y en el cierre.
+- **Cinco puntos de descanso** en vez de dos. Las partidas guardadas antes siguen sirviendo, pero el Agua Clara ahora está más adelante.
+- **Buzos redibujados**, con aletas que baten, tanque y máscara.
+- **Personajes secundarios con cuerpo entero**, en el estilo de los amigos: Vecino Clandestino (etapa 2), Vieja Califa (etapa 3), Don Mario (etapa 4), Repartidor y conductor elegante (etapa 6). Antes eran retratos de bloques. Ahora aparecen en escena con el grupo y mueven la boca al hablar.
+- **Enmascarado y revelación de la etapa 8** con el arte que ya existía en `personajes_16bit_detallados`. En la revelación, la máscara que se ve es la misma que llevaba puesta. Los archivos se llaman `enmascarado` e `invitado`, sin nombrar a la persona.
+- Los dibujos se generan con `tools/secundarios-sprites.cjs` y sus datos están en `src/secundarios.js`.
+- Pruebas: `tools/etapa5-check.cjs` recorre la etapa completa con los cinco amigos, con y sin páginas, y `tools/secundarios-check.cjs` es nueva.
+
+## Sin publicar: sonido, comienzos y controles más claros · 21 de diciembre de 2026
+
+Primera tanda de mejoras de la auditoría del 21 de diciembre.
+
+- **Pregunta de sonido.** La primera vez que se abre el juego aparece «¿Jugar con sonido?» (`src/sonido.js`), en cualquiera de las ocho etapas. Se responde una vez y se puede cambiar con el botón de sonido o la tecla M. Antes el sonido partía apagado y nada lo avisaba.
+- **La etapa 5 ya suena.** Tiene música propia, brazadas, burbujas, impulso, choque con el buzo, puntos de regreso y premio, además del botón de sonido.
+- **Etapa 8, comienzo con calma.** Durante los primeros 4 segundos (y al reintentar) nadie ataca. Al comienzo de la bodega sale un solo rival de práctica, de frente y con la mitad del daño, hasta marearlo o por 25 segundos. Sin moverse, antes se perdía a los 9 segundos; ahora, a los 29.
+- **Etapa 8, rivales cercanos.** Se detienen a un paso (1,3 casillas en vez de 0,7), así se ven de cuerpo entero y no tapan la pantalla. El alcance de sus golpes se ajustó para que puedan pegar desde ahí.
+- **Etapas 5 a 8 en computador.** Se ocultan la cruceta y la palanca, y el juego llega hasta el borde inferior. Las acciones quedan chicas en una esquina, con su tecla y el tiempo que falta para volver a usarlas.
+- **Instrucciones según el equipo.** En pantalla táctil la portada explica los botones; en computador, las teclas.
+- **«Saltar conversación» en todas las etapas.** Se agregó en las etapas 1, 2, 3, 4, 5 y 7. El botón mide 44 px de alto y también funciona con el teclado.
+- **Textos de 12 px como mínimo** en menús, marcadores y botones. Los subtítulos de las conversaciones ya no se achican en celular horizontal (15 px como mínimo) ni pasan por debajo de SEGUIR.
+- Prueba nueva `tools/inicio-check.cjs` para todo lo anterior. Las pruebas que juegan como una persona nueva dejan contestada la pregunta con `tools/sin-pregunta.cjs`.
+
 ## Sin publicar: pruebas más estables · 12 de diciembre de 2026
 
 - `tools/etapa6-check.cjs` fallaba a veces en la persecución («No se abrió la barrera o no se cerró el portón»). El piloto automático corría por tramos y, entre uno y otro, el juego seguía en tiempo real sin conductor. Además, tras la derrota forzada el reintento deja 60 de integridad y el piloto llegaba a 0 según dónde quedaran los perseguidores. Ahora el piloto corre dentro de la página sin pausas, la integridad se repone para ese tramo (que revisa la barrera y el portón, no la supervivencia) y, si falla, el mensaje muestra el estado del juego. Pasó 15 veces seguidas, con tres corridas en paralelo.

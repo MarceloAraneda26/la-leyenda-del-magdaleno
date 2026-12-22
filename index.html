@@ -27,6 +27,7 @@
   <script defer src="src/chapter.js?v=0.11.0"></script>
   <script defer src="src/soundtrack.js?v=0.11.0"></script>
   <script defer src="src/mobile.js?v=0.11.0"></script>
+  <script defer src="src/sonido.js?v=0.11.0"></script>
 </head>
 <body>
 <main class="shell">
@@ -43,7 +44,7 @@
       <div class="start-row"><p id="hero-description"></p><div><button id="continue-button" class="secondary" hidden>CONTINUAR</button><button id="start-button" class="primary" disabled>PREPARANDO…</button></div></div>
       <p id="loading-message" class="loading-message" role="status">Cargando a los cinco amigos…</p>
     </div>
-    <div id="dialogue" class="dialogue" hidden><div class="dialogue-portrait"><canvas id="portrait" width="80" height="80"></canvas></div><div class="dialogue-copy"><span id="dialogue-speaker"></span><p id="dialogue-text"></p></div><button id="dialogue-next" class="dialogue-next">SEGUIR <span>↵</span></button></div>
+    <div id="dialogue" class="dialogue" hidden><div class="dialogue-portrait"><canvas id="portrait" width="80" height="80"></canvas></div><div class="dialogue-copy"><span id="dialogue-speaker"></span><p id="dialogue-text"></p></div><button id="dialogue-skip" class="story-skip" type="button">Saltar conversación</button><button id="dialogue-next" class="dialogue-next">SEGUIR <span>↵</span></button></div>
     <div id="pause-screen" class="overlay centered-overlay" hidden><div class="modal-card"><span class="eyebrow">LA JUNTA PUEDE ESPERAR UN MOMENTO</span><h2>UN RESPIRO</h2><p id="pause-save-status">Tu progreso se guarda en los puntos de control y al reunir a cada amigo.</p><button id="resume-button" class="primary">VOLVER AL CAMINO</button><button id="menu-button" class="text-button">Volver a la selección</button><div id="pause-fichas" class="ficha-notes"></div></div></div>
     <div id="ending-screen" class="overlay centered-overlay" hidden><div class="modal-card ending-card"><span class="eyebrow">ETAPA 1 COMPLETADA · LA BÚSQUEDA SIGUE</span><h2>SE AGOTÓ.</h2><p>El Matahombres cerró sin una botella que vender.<br>Abajo, Parral empieza a desaparecer entre la camanchaca.</p><div id="ending-stats" class="ending-stats"></div><a id="ending-continue" class="primary" href="etapa2.html">ETAPA 2 · CORRER POR PARRAL →</a><button id="replay-button" class="text-button">Volver a elegir protagonista</button></div></div>
     <div id="error-screen" class="overlay centered-overlay" hidden><div class="modal-card"><h2>FALTA UN ARCHIVO</h2><p id="error-message"></p><button onclick="location.reload()" class="primary">VOLVER A INTENTAR</button></div></div>

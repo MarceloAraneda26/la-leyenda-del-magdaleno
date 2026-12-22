@@ -94,7 +94,7 @@ console.log('Textos: OK');
    await pg.click('.hero[data-hero=marcelo]');await pg.click('#start');await waitMode(pg,'dialog');await pg.click('#skip');await waitMode(pg,'play');
    const m=await pg.evaluate(()=>{const r=id=>document.getElementById(id).getBoundingClientRect();const inView=b=>b.width>0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1&&b.top>=0;
     return{sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,stick:inView(r('stick')),fire:inView(r('fire')),cote:inView(r('cote')),ability:inView(r('ability')),canvas:r('game').height,fireSize:Math.min(r('fire').width,r('fire').height)};});
-   assert(m.sw<=m.cw,`${w}x${h}: desborde horizontal en la bodega.`);assert(m.stick&&m.fire&&m.cote&&m.ability,`${w}x${h}: un control queda fuera de la pantalla.`);assert(m.fireSize>=44,`${w}x${h}: el botón de disparo es muy chico.`);assert(m.canvas>=150,`${w}x${h}: la vista es muy baja.`);
+   assert(m.sw<=m.cw,`${w}x${h}: desborde horizontal en la bodega.`);assert(m.stick===(w<900)&&m.fire&&m.cote&&m.ability,`${w}x${h}: un control queda fuera de la pantalla o la palanca se ve en computador.`);assert(m.fireSize>=44,`${w}x${h}: el botón de disparo es muy chico.`);assert(m.canvas>=150,`${w}x${h}: la vista es muy baja.`);
    // La palanca táctil mueve al protagonista.
    if(w<900){const b=await pg.locator('#stick').boundingBox();const x0=await pg.evaluate(()=>etapa8QA.sim().player.x+etapa8QA.sim().player.y);
     await pg.evaluate(({x,y})=>{const st=document.getElementById('stick');const ev=(t,yy)=>st.dispatchEvent(new PointerEvent(t,{pointerId:7,clientX:x,clientY:yy,bubbles:true,pointerType:'touch'}));ev('pointerdown',y);ev('pointermove',y-40);},{x:b.x+b.width/2,y:b.y+b.height/2});

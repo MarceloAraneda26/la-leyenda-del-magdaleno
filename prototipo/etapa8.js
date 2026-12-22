@@ -210,7 +210,7 @@
  window.addEventListener('pagehide',()=>{if(drawer&&!['title','loading'].includes(mode))save();});new ResizeObserver(()=>{drawer?.resize();if(mode==='howto')sizeDemo();}).observe(canvas.parentElement);
 
  async function load(){try{const img=(src,store,key)=>new Promise((ok,bad)=>{const i=new Image();i.onload=()=>{store[key]=i;ok();};i.onerror=()=>bad(new Error('No se pudo cargar '+src+'; recarga la página.'));i.src=src;});
-  const jobs=[...M.order,'cote'].map(id=>img('../assets/'+id+'.png',images,id));
+  const jobs=[...M.order,'cote','enmascarado'].map(id=>img(M.rutaSprite(id,'../'),images,id));jobs.push(img(M.rutaSprite('invitado','../'),images,E.INVITADO));
   for(const k of Object.keys(S.C.KINDS))for(const d of ['derecha','izquierda'])for(let f=0;f<4;f++)jobs.push(img(`movimiento-v2/sprites/${k}_${d}_${f}.png`,sprites,`${k}_${d}_${f}`));
   await Promise.all(jobs);M.images=images;drawer=window.Etapa8Draw.make(canvas,sprites);drawer.resize();if(M.Cinematica)cine=M.Cinematica.hook({stage:canvas.parentElement,dialog:$('dialog'),next:$('next'),skip:$('skip'),images,bounds:M.assetBounds});
   $('start').disabled=false;$('start').textContent='ENTRAR A LA BODEGA';$('continue').hidden=!saved||saved.completed;setMode('title');

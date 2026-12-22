@@ -191,9 +191,11 @@ async function etapa4(page,enc){
 /* ---------- Etapas 5 a 8 (prototipo/) ---------- */
 const PROTO={
  5:{qa:'etapa5QA',setup(){
-  const route=[[400,220],[800,220],[925,220],[950,410],[1250,410],[1460,220],[1610,220],[2040,220],[2230,220],[2300,430],[2610,440],[2840,220],[3000,220],[3410,220],[3500,410],[3870,410],[4050,387],[4220,155]];
+  const route=[[400,220],[800,220],[925,220],[950,410],[1250,410],[1460,220],[1610,220],[2040,220],[2230,220],[2300,430],[2610,440],[2840,220],[3000,220],[3410,220],[3500,410],[3870,410],[4100,300],[4380,230],[4530,220],[4740,200],[5000,190],[5110,190],[5290,400],[5500,430],[5760,430],[5790,250],[6140,240],[6290,250],[6430,250],[6640,240],[6830,330],[7010,330],[7180,250],[7345,250],[7480,440],[7760,300],[7950,200],[8210,200],[8290,420],[8490,410],[8660,220],[8880,300],[9080,400],[9330,390],[9600,390],[9690,240],[9950,220],[10130,155]];
   let i=0;window.__vdrive=()=>{const s=etapa5QA.snapshot().sim;while(i<route.length-1&&Math.hypot(s.x-route[i][0],s.y-route[i][1])<=22)i++;const[x,y]=route[i],dx=x-s.x,dy=y-s.y;
-   return{ArrowRight:dx>12,ArrowLeft:dx<-12,ArrowDown:dy>12,ArrowUp:dy<-12,KeyC:s.coteCD<=0};};}},
+
+   const S5=Etapa5Sim,l=S5.C.logs.find(l=>l.x>s.x&&l.x-s.x<62&&x>l.x),wait=l&&![0,.2,.4,.6].every(t=>{const top=S5.logY(l,s.time+t);return s.y<top-26||s.y>top+l.h+26;});
+   return{ArrowRight:!wait&&dx>12,ArrowLeft:dx<-12||(wait&&l.x-s.x<52),ArrowDown:dy>12,ArrowUp:dy<-12,KeyC:s.coteCD<=0,Space:!!s.tangled};};}},
  6:{qa:'etapa6QA',setup(){window.__vdrive=()=>{etapa6QA.demo(true);return{};};}},
  7:{qa:'etapa7QA',setup(){window.__vdrive=()=>{etapa7QA.demo(true);return{};};}},
  8:{qa:'etapa8QA',setup(){window.__vdrive=()=>{etapa8QA.demo(true);return{};};}},

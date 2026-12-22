@@ -19,9 +19,9 @@
  const ROOMS=[{id:'patio',name:'PATIO DE CARGA',x0:1,y0:11,x1:15,y1:20},{id:'emo',name:'SALA DE LAS COLUMNAS',x0:1,y0:1,x1:10,y1:10},{id:'metal',name:'SALÓN DEL ESCENARIO',x0:17,y0:11,x1:26,y1:20},{id:'tiempo',name:'CÁMARA DEL TIEMPO',x0:17,y0:1,x1:26,y1:9},{id:'jefe',name:'SALA DEL FONDO',x0:12,y0:1,x1:15,y1:8}];
  const ITEMS=[['f',9,13],['h',9,19],['k',9,2],['h',2,9],['f',9,9],['f',5,1],['q',25,13],['h',18,20],['f',26,19],['f',17,12],['t',21,2],['h',25,7],['f',18,2],['f',13,18]];
  const FOES=[['pokemon',6,14],['flaite',9,15],['flaite',4,13],['emo',2,5],['emo',9,6],['pokemon',5,4],['otaku',5,8],['flaite',8,1],['metalero',21,13],['metalero',22,19],['otaku',25,17],['flaite',20,17],['pokemon',23,16],['emo',26,20],['cuico',21,15],['cuico',18,5],['cuico',25,2],['otaku',23,6],['metalero',24,4],['emo',19,2]];
- const KINDS={flaite:{speed:2.5,max:100,range:1.05,windup:.45,dmg:9,cool:1.3},pokemon:{speed:2,max:100,range:1.05,windup:.55,dmg:8,cool:1.4},emo:{speed:2.05,max:90,range:1.05,windup:.6,dmg:8,cool:1.5},
-  otaku:{speed:1.85,max:110,range:1.15,windup:1.25,dmg:14,cool:2},cuico:{speed:1.5,max:100,range:6,windup:.75,dmg:7,cool:2.1,ranged:true},metalero:{speed:1.25,max:200,range:1.5,windup:.95,dmg:16,cool:2.2}};
- const C={W,H,grid,ROOMS,KINDS,shot:{cost:2,rate:.15,speed:9,range:8,mareo:22,refill:1.6,refillDelay:1.2},hp:100,ammo:100,coteCooldown:25,abilityCooldown:20,
+ const KINDS={flaite:{speed:2.5,max:100,range:1.5,windup:.45,dmg:9,cool:1.3},pokemon:{speed:2,max:100,range:1.5,windup:.55,dmg:8,cool:1.4},emo:{speed:2.05,max:90,range:1.5,windup:.6,dmg:8,cool:1.5},
+  otaku:{speed:1.85,max:110,range:1.55,windup:1.25,dmg:14,cool:2},cuico:{speed:1.5,max:100,range:6,windup:.75,dmg:7,cool:2.1,ranged:true},metalero:{speed:1.25,max:200,range:1.75,windup:.95,dmg:16,cool:2.2}};
+ const C={W,H,grid,ROOMS,KINDS,keep:1.3,calma:4,practica:25,shot:{cost:2,rate:.15,speed:9,range:8,mareo:22,refill:1.6,refillDelay:1.2},hp:100,ammo:100,coteCooldown:25,abilityCooldown:20,
   abilities:{marcelo:'PULSO',ruzio:'RECARGA',pulga:'CLAVADA',tobi:'BARRIL',pallo:'CURA'},
   checkpoints:[{x:3.5,y:18.5,a:-Math.PI/2},{x:17.6,y:16.5,a:0},{x:21.5,y:8.4,a:-Math.PI/2}],start:{x:3.5,y:18.5,a:-Math.PI/2}};
  const tileAt=(x,y)=>x<0||y<0||x>=W||y>=H?'#':grid[y][x];
@@ -32,7 +32,7 @@
  const roomOf=(x,y)=>ROOMS.find(r=>x>=r.x0&&x<r.x1+1&&y>=r.y0&&y<r.y1+1)?.id||'pasillo';
 
  function create(hero='marcelo',opts={}){hero=heroes.includes(hero)?hero:'marcelo';
-  const s={hero,time:0,checkpoint:0,hp:C.hp,ammo:C.ammo,keys:{azul:false,roja:false,tiempo:false},events:[],said:{},
+  const s={hero,time:0,desde:0,checkpoint:0,hp:C.hp,ammo:C.ammo,keys:{azul:false,roja:false,tiempo:false},events:[],said:{},
    player:{x:C.start.x,y:C.start.y,a:C.start.a,bob:0,moving:0,fireCD:0,flash:0,hurt:0},shots:[],cards:[],fx:[],
    doors:[],items:ITEMS.map(([k,x,y],i)=>({id:i,k,x:x+.5,y:y+.5,taken:false})),
    foes:FOES.map(([kind,x,y],i)=>({id:i,kind,x:x+.5,y:y+.5,a:0,state:'idle',t:0,mareo:0,cool:1+i%3*.4,stun:0,flinch:0,seen:false,sat:false,hide:0,off:(i%2?1:-1)})),
@@ -67,25 +67,33 @@
   if(f.kind==='emo'&&f.mareo<K.max&&f.hide<=0){f.state='hide';f.t=0;f.hide=1.5;}
   if(f.mareo>=K.max){f.sat=true;f.state='sat';s.stats.mareados++;s.events.push('mareado');s.fx.push({type:'estrellas',x:f.x,y:f.y,t:0,life:1.2});}}
 
+ // Al entrar (o reintentar) nadie ataca durante unos segundos. Al comienzo de la bodega sale primero un solo rival,
+ // que pega la mitad, hasta marearlo o hasta que se acaba el tiempo de práctica. Quien recibe un disparo reacciona igual.
+ const PRACTICA=2; // El flaite que se ve de frente al entrar: llega por delante, nunca por un costado.
+ function practica(s){return s.checkpoint===0&&s.stats.mareados===0&&s.desde<C.practica;}
+ function espera(s,f){return s.desde<C.calma||(practica(s)&&f.id!==PRACTICA);}
  function foeStep(s,f,dt){if(f.sat)return;const K=KINDS[f.kind],p=s.player,dx=p.x-f.x,dy=p.y-f.y,dist=Math.hypot(dx,dy);f.t+=dt;f.flinch=Math.max(0,f.flinch-dt);f.cool=Math.max(0,f.cool-dt);f.hide=Math.max(0,f.hide-dt);f.mareo=Math.max(0,f.mareo-dt*3);
   if(f.stun>0){f.stun-=dt;if(f.state==='windup')f.state='chase';return;}
-  const see=dist<9&&sight(s,f.x,f.y,p.x,p.y);if(see&&!f.seen){f.seen=true;s.events.push('alerta');say(s,'rival-'+f.kind);const r=roomOf(f.x,f.y);for(const o of s.foes)if(!o.seen&&roomOf(o.x,o.y)===r)o.seen=true;}
+  if(!f.seen&&dist>=C.keep&&espera(s,f))return;
+  const see=dist<9&&sight(s,f.x,f.y,p.x,p.y);if(see&&!f.seen){f.seen=true;s.events.push('alerta');say(s,'rival-'+f.kind);const r=roomOf(f.x,f.y);if(!practica(s))for(const o of s.foes)if(!o.seen&&roomOf(o.x,o.y)===r)o.seen=true;}
   if(!f.seen)return;f.a=Math.atan2(dy,dx);
   if(f.state==='windup'){if(f.t>=K.windup){f.state='chase';f.cool=K.cool;
     // Los pokemones a veces amagan y no golpean.
     if(f.kind==='pokemon'&&f.id%3===0&&f.t<9&&(Math.floor(s.time*10)+f.id)%4===0){s.events.push('amago');return;}
     if(K.ranged){if(see)s.cards.push({x:f.x,y:f.y,dx:dx/dist*5,dy:dy/dist*5,life:2});s.events.push('lanza');}
-    else if(dist<K.range+.35)hurt(s,K.dmg,f.kind);else s.events.push('falla');}return;}
+    else if(dist<K.range+.35)hurt(s,practica(s)?K.dmg/2:K.dmg,f.kind);else s.events.push('falla');}return;}
   if(f.state==='hide'){const sp=K.speed*dt;move(s,f,-dx/dist*sp,-dy/dist*sp,.22);if(f.hide<=0)f.state='chase';return;}
   if(dist<K.range&&f.cool<=0&&see){f.state='windup';f.t=0;s.events.push('aviso');return;}
   f.state='chase';
   let tx,ty;if(see&&dist<6){tx=p.x;ty=p.y;
-   // Flaites rodean; pokemones se mueven de lado con ritmo.
-   if(f.kind==='flaite'&&dist>1.6){tx+=-dy/dist*1.2*f.off;ty+=dx/dist*1.2*f.off;}
+   // Flaites rodean (el de práctica viene de frente); pokemones se mueven de lado con ritmo.
+   if(f.kind==='flaite'&&dist>1.6&&!practica(s)){tx+=-dy/dist*1.2*f.off;ty+=dx/dist*1.2*f.off;}
    if(f.kind==='pokemon'){const w=Math.sin(s.time*3+f.id)*.9;tx+=-dy/dist*w;ty+=dx/dist*w;}}
   else{const n=towardPlayer(s,f);if(n.d>=999)return;tx=n.x;ty=n.y;}
   if(K.ranged&&see&&dist<4.5&&dist>2.2)return; // el cuico mantiene la distancia
-  const mx=tx-f.x,my=ty-f.y,ml=Math.hypot(mx,my)||1,keep=K.ranged?2.3:.7;if(dist<keep)return;
+  const mx=tx-f.x,my=ty-f.y,ml=Math.hypot(mx,my)||1,keep=K.ranged?2.3:C.keep;
+  // Muy encima no se ve nada: el rival retrocede hasta quedar a un paso.
+  if(dist<C.keep-.15){const sp=K.speed*.8*dt;move(s,f,-dx/(dist||1)*sp,-dy/(dist||1)*sp,.22);return;}if(dist<keep)return;
   const sp=K.speed*dt*(f.flinch>0?.5:1);move(s,f,mx/ml*sp,my/ml*sp,.22);}
 
  function useAbility(s){const p=s.player,near=r=>s.foes.filter(f=>!f.sat&&Math.hypot(f.x-p.x,f.y-p.y)<r&&sight(s,p.x,p.y,f.x,f.y));
@@ -96,7 +104,7 @@
    case 'pallo':s.hp=Math.min(C.hp,s.hp+45);break;}
   s.abilityCD=C.abilityCooldown;s.stats.ayudas++;s.events.push('ayuda:'+s.hero);}
 
- function step(s,input={},dt=1/60){s.events=[];if(s.finished||s.lost)return s;const p=s.player;s.time+=dt;p.fireCD=Math.max(0,p.fireCD-dt);p.flash=Math.max(0,p.flash-dt);p.hurt=Math.max(0,p.hurt-dt);s.coteCD=Math.max(0,s.coteCD-dt);s.abilityCD=Math.max(0,s.abilityCD-dt);
+ function step(s,input={},dt=1/60){s.events=[];if(s.finished||s.lost)return s;const p=s.player;s.time+=dt;s.desde+=dt;p.fireCD=Math.max(0,p.fireCD-dt);p.flash=Math.max(0,p.flash-dt);p.hurt=Math.max(0,p.hurt-dt);s.coteCD=Math.max(0,s.coteCD-dt);s.abilityCD=Math.max(0,s.abilityCD-dt);
   p.a=ang(p.a+clamp(input.turn||0,-1,1)*2.7*dt);const fw=clamp(input.forward||0,-1,1),st=clamp(input.strafe||0,-1,1),len=Math.hypot(fw,st)>1?Math.hypot(fw,st):1,sp=3.3*dt/len;
   const ca=Math.cos(p.a),sa=Math.sin(p.a);move(s,p,(ca*fw-sa*st)*sp,(sa*fw+ca*st)*sp);p.moving=Math.hypot(fw,st);p.bob+=dt*p.moving*9;
   for(const f of s.foes){if(f.sat)continue;const dx=p.x-f.x,dy=p.y-f.y,d=Math.hypot(dx,dy);if(d<.5&&d>0){const push=(.5-d)/2;move(s,p,dx/d*push,dy/d*push);move(s,f,-dx/d*push,-dy/d*push,.22);}}

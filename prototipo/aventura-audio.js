@@ -1,10 +1,11 @@
-/* Sonido sintetizado para las etapas 6 y 8 y el epílogo (sin archivos de audio).
+/* Sonido sintetizado para las etapas 5, 6 y 8 y el epílogo (sin archivos de audio).
  * Comparte la preferencia magdaleno_sound_v1 y parte silenciado. Música baja para no tapar diálogos ni avisos. */
 (() => {
  'use strict';
  const KEY='magdaleno_sound_v1';let muted=true;try{muted=localStorage.getItem(KEY)!=='on';}catch{}
  let ctx=null,master=null,musicBus=null,noise=null,next=0,step=0,theme='',listeners=[],engine=null;
  const THEMES={
+  agua:{tempo:96,root:164.81,chords:[0,5,9,7],melody:[0,-1,7,-1,12,-1,9,-1,5,-1,9,-1,12,-1,-1,-1,9,-1,12,-1,16,-1,12,-1,7,-1,11,-1,7,-1,-1,-1],lead:'sine'},
   ruta:{tempo:126,root:130.81,chords:[0,5,3,7],melody:[0,-1,3,5,7,-1,5,3,0,-1,3,-1,5,3,2,-1,0,-1,3,5,7,-1,10,-1,7,5,3,-1,2,-1,0,-1],lead:'square'},
   persecucion:{tempo:148,root:146.83,chords:[0,0,5,7],melody:[12,-1,10,12,7,-1,10,-1,12,15,12,10,7,-1,5,7,12,-1,10,12,15,-1,17,15,12,-1,10,-1,7,-1,-1,-1],lead:'sawtooth'},
   calma:{tempo:84,root:174.61,chords:[0,5,7,5],melody:[0,-1,4,-1,7,-1,4,-1,5,-1,9,-1,7,-1,-1,-1,4,-1,7,-1,12,-1,11,-1,9,-1,7,-1,5,-1,-1,-1],lead:'triangle'},
@@ -23,6 +24,8 @@
   disparo:()=>{hiss(.18,2600,.08,0,3);tone(520,260,.12,'sine',.03);},mareo:()=>[784,988,1175].forEach((f,i)=>tone(f,f*.9,.1,'square',.03,i*.05)),recoger:()=>[660,880,1320].forEach((f,i)=>tone(f,f,.1,'square',.04,i*.06)),
   puerta:()=>{tone(200,120,.3,'square',.05);hiss(.3,500,.05);},daño:()=>{tone(220,110,.2,'sawtooth',.06);},vacio:()=>tone(160,140,.08,'square',.04),
   acierto:()=>tone(880,1320,.12,'square',.045),error:()=>{tone(220,160,.25,'sawtooth',.05);},pop:()=>{tone(1200,300,.12,'sine',.08);},brindis:()=>[1568,2093,2637].forEach((f,i)=>tone(f,f,.5,'sine',.04,i*.03)),victoria:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.3,'square',.05,i*.12)),
+  // Etapa 5: impulso, brazada, burbujas y choque con el buzo.
+  impulso:()=>{hiss(.45,900,.12);tone(180,620,.35,'sine',.07);},brazada:()=>hiss(.28,520,.035),burbuja:()=>{const f=420+Math.random()*380;tone(f,f*1.9,.11,'sine',.03);tone(f*1.2,f*2.2,.09,'sine',.02,.12);},buzo:()=>{hiss(.3,260,.16);tone(150,60,.3,'triangle',.09);},
   // Etapa 6: campana del cruce, paso del tren, salto y aterrizaje.
   campana:()=>{for(let i=0;i<4;i++)tone(i%2?740:880,i%2?740:880,.12,'square',.03,i*.25);},tren:()=>{hiss(2.4,140,.16);tone(70,62,2.4,'sawtooth',.035);tone(330,262,.9,'square',.03,.1);tone(392,311,.9,'square',.025,.1);},
   salto:()=>{tone(220,660,.35,'triangle',.05);hiss(.35,1400,.04);},aterriza:()=>{hiss(.3,400,.14);tone(110,55,.25,'square',.06);},
@@ -30,7 +33,7 @@
  function sfx(name){init();SFX[name]?.();}
  function music(name){if(muted||!ctx){theme=name||'';return;}if(name!==theme){theme=name||'';next=ctx.currentTime+.05;step=0;}if(!theme||!ready())return;const th=THEMES[theme];if(!th)return;const beat=60/th.tempo/2;
   while(next<ctx.currentTime+.25){const m=th.melody[step%32],chord=th.chords[Math.floor(step/8)%4];if(step%4===0)tone(th.root*Math.pow(2,chord/12)/2,th.root*Math.pow(2,chord/12)/2,beat*3.2,'triangle',.05,next-ctx.currentTime,musicBus);
-   if(m>=0)tone(th.root*Math.pow(2,m/12),th.root*Math.pow(2,m/12),beat*.9,th.lead,.022,next-ctx.currentTime,musicBus);if(step%2===1&&theme!=='calma'&&theme!=='final'){if(ready()){const t=next,s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f).connect(g).connect(musicBus);s.start(t);s.stop(t+.06);}}
+   if(m>=0)tone(th.root*Math.pow(2,m/12),th.root*Math.pow(2,m/12),beat*.9,th.lead,.022,next-ctx.currentTime,musicBus);if(step%2===1&&theme!=='calma'&&theme!=='final'&&theme!=='agua'){if(ready()){const t=next,s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f).connect(g).connect(musicBus);s.start(t);s.stop(t+.06);}}
    next+=beat;step++;}}
  // Motor: zumbido continuo que sigue la velocidad; se apaga con el silencio o fuera de la partida.
  function motor(speed,on=true){if(!ready()||!on){if(engine){engine.g.gain.setTargetAtTime(0,ctx.currentTime,.05);}return;}

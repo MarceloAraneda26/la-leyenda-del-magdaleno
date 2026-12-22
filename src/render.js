@@ -5,7 +5,7 @@ const c=document.getElementById('game'),g=c.getContext('2d');g.imageSmoothingEna
 const F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))};
 const line=(x,y,x2,y2,col,w=2)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(Math.round(x),Math.round(y));g.lineTo(Math.round(x2),Math.round(y2));g.stroke()};
 const circle=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(Math.round(x),Math.round(y),r,0,Math.PI*2);g.fill()};
-const text=(s,x,y,size=12,col='#f0e9d9',align='left')=>{g.font='bold '+size+'px monospace';g.textAlign=align;g.fillStyle=col;g.fillText(s,Math.round(x),Math.round(y));g.textAlign='left'};
+const text=(s,x,y,size=12,col='#f0e9d9',align='left')=>{g.font='bold '+Math.max(12,size)+'px monospace';g.textAlign=align;g.fillStyle=col;g.fillText(s,Math.round(x),Math.round(y));g.textAlign='left'};
 const poly=(points,col)=>{g.fillStyle=col;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()};
 M.draw={F,line,circle,text,poly};
 function pine(x,y,height,col){F(x-3,y-height,6,height,col);for(let k=0;k<4;k++){const top=y-height+k*height*.17,half=height*(.12+k*.045);poly([[x,top],[x-half,top+height*.45],[x+half,top+height*.45]],col)}}
