@@ -19,7 +19,7 @@ for(const hero of ['marcelo','ruzio','pulga','tobi','pallo']){
  const jobs=[];
  for(let k=1;k<=8;k++){
   // La pregunta aparece una vez, guarda la respuesta y no vuelve.
-  jobs.push(()=>page(k<5?H:V,async p=>{await p.goto(B+P(k));const q=p.locator('.sonido-pregunta');await q.waitFor();const box=await q.locator('.si').boundingBox();assert(box.height>=44,`Etapa ${k}: botón de sonido chico`);
+  jobs.push(()=>page(k<5?H:V,async p=>{await p.goto(B+P(k));const q=p.locator('.sonido-pregunta');await q.waitFor();assert.match(await q.innerText(),/Dónde vas a jugar/);const tel=q.locator('[data-valor=telefono]');assert.equal(await tel.evaluate(b=>b===document.activeElement),true,`Etapa ${k}: no destaca lo que detecta`);assert((await tel.boundingBox()).height>=44);await tel.tap();assert.equal(await p.evaluate(()=>localStorage.getItem('magdaleno_equipo_v1')),'telefono');const box=await q.locator('.si').boundingBox();assert(box.height>=44,`Etapa ${k}: botón de sonido chico`);
    const yes=k%2===1;await q.locator(yes?'.si':'.no').tap();assert.equal(await p.evaluate(()=>localStorage.getItem('magdaleno_sound_v1')),yes?'on':'off',`Etapa ${k}: no guarda la respuesta`);assert.equal(await p.evaluate(()=>document.querySelector('main')?.inert),false);
    await p.reload();await p.waitForLoadState('load');assert.equal(await q.count(),0,`Etapa ${k}: vuelve a preguntar`);}));
   for(const [vp,name] of [[PC,'computador'],[H,'celular horizontal'],...(k>4?[[V,'celular vertical']]:[])])jobs.push(()=>page(vp,async p=>{
@@ -37,6 +37,19 @@ for(const hero of ['marcelo','ruzio','pulga','tobi','pallo']){
     assert.deepEqual(await small(p),[],`Etapa ${k}, ${name}: textos chicos en juego`);}
   }));
  }
+ // Si la persona elige otro equipo que el detectado, mandan los controles que eligió; y se puede volver atrás desde la portada.
+ const CTRL={1:'.touch-controls',2:'#runner-touch',3:'#scooter-touch',4:'.e4-touch'};
+ for(let k=1;k<=8;k++)for(const [vp,elige] of [[PC,'telefono'],[H,'computador']])jobs.push(()=>page(vp,async p=>{
+  const url=B+P(k)+(k>4?'?libre=1':''),q=p.locator('.sonido-pregunta'),modo=()=>p.evaluate(()=>({movil:matchMedia('(pointer:coarse)').matches,tactil:matchMedia('(pointer:coarse), (any-pointer:coarse) and (max-width:900px)').matches}));
+  await p.goto(url);await q.locator('[data-valor='+elige+']').click();await q.locator('.no').click();await p.waitForFunction(e=>window.MagdalenoEquipo?.actual===e&&!document.querySelector('.sonido-pregunta')&&document.querySelector('.equipo-cambiar'),elige);
+  const tel=elige==='telefono';assert.deepEqual(await modo(),{movil:tel,tactil:tel},`Etapa ${k}: no respeta ${elige}`);
+  const b=p.locator('.equipo-cambiar');assert.match(await b.innerText(),tel?/teléfono/i:/computador/i);const r=await b.boundingBox();assert(r.height>=44&&r.y+r.height<=vp.viewport.height+1&&r.x+r.width<=vp.viewport.width+1,`Etapa ${k}, ${elige}: botón de cambiar fuera o chico ${JSON.stringify(r)}`);
+  assert.equal(await b.evaluate(e=>{const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return t===e;}),true,`Etapa ${k}, ${elige}: el botón de cambiar queda tapado`);
+  if(k>4){assert.equal(await visible(p,'.solo-tactil'),tel,`Etapa ${k}: instrucciones de ${elige}`);await p.waitForFunction(()=>!document.getElementById('start').disabled);await p.locator('#start').click();await p.locator('#skip').click();await p.waitForFunction(()=>!document.getElementById('controls').hidden);assert.equal(await visible(p,'#controls .dpad, #controls .steer, #controls .stick'),tel,`Etapa ${k}: controles de ${elige}`);return;}
+  // Etapas 1 a 4: la regla de estilos que muestra los botones táctiles también cambia.
+  assert.equal(await p.evaluate(s=>{const e=document.querySelector(s);e.hidden=false;for(const o of document.querySelectorAll('.overlay,.runner-menu'))o.hidden=true;document.documentElement.dataset.gameState='play';return getComputedStyle(e).display!=='none';},CTRL[k]),tel,`Etapa ${k}: controles de ${elige}`);
+ }));
+ for(const k of [1,3,6])jobs.push(()=>page(H,async p=>{await p.goto(B+P(k)+(k>4?'?libre=1':''));const q=p.locator('.sonido-pregunta');await q.locator('[data-valor=telefono]').tap();await q.locator('.no').tap();const b=p.locator('.equipo-cambiar');await b.tap();await q.locator('[data-valor=computador]').tap();await p.waitForFunction(()=>window.MagdalenoEquipo?.actual==='computador'&&document.querySelector('.equipo-cambiar'));assert.equal(await q.count(),0);await b.tap();await q.locator('[data-valor=telefono]').tap();await p.waitForFunction(()=>window.MagdalenoEquipo?.actual==='telefono');}));
  // Etapa 5 con sonido: suena al nadar y se apaga con M.
  jobs.push(()=>page(PC,async p=>{await p.addInitScript(()=>{window.notas=0;for(const k of ['OscillatorNode','AudioBufferSourceNode']){const f=window[k].prototype.start;window[k].prototype.start=function(...a){window.notas++;return f.apply(this,a);};}localStorage.setItem('magdaleno_sound_v1','on');});
   await p.goto(B+P(5)+'?qa=1&libre=1');await p.locator('#start').click();await p.locator('#skip').click();await p.waitForTimeout(300);const a=await p.evaluate(()=>notas);await p.keyboard.down('ArrowRight');await p.waitForTimeout(2000);await p.keyboard.up('ArrowRight');assert(await p.evaluate(()=>notas)>a+4,'La etapa 5 no suena al nadar');

@@ -81,7 +81,7 @@ function installDriver({stage}){
  let recording=null,report=null;
  try{
   const context=await browser.newContext({viewport:{width:viewport[0],height:viewport[1]},deviceScaleFactor:1,isMobile:true,hasTouch:true});
-  await context.addInitScript(audioTap);await context.addInitScript(()=>localStorage.setItem('magdaleno_sound_v1','on'));
+  await context.addInitScript(audioTap);await context.addInitScript(()=>{localStorage.setItem('magdaleno_sound_v1','on');localStorage.setItem('magdaleno_equipo_v1','computador');});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
   if(stage===3)await primeCampaign(page,2);
   await page.goto(base+(stage===3?`/etapa3.html?qa=1&hero=${hero}`:`/prototipo/etapa${stage}.html?qa=1&libre=1&hero=${hero}`));

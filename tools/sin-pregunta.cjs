@@ -1,2 +1,2 @@
-/* Deja contestada la pregunta inicial de sonido (sin sonido). La pregunta se prueba en inicio-check.cjs. */
-module.exports=target=>target.addInitScript(()=>{try{if(!localStorage.getItem('magdaleno_sound_v1'))localStorage.setItem('magdaleno_sound_v1','off');}catch{}});
+/* Deja contestadas las preguntas iniciales: el equipo que detecta el navegador y sin sonido. Se prueban en inicio-check.cjs. */
+module.exports=target=>target.addInitScript(()=>{try{if(!localStorage.getItem('magdaleno_sound_v1'))localStorage.setItem('magdaleno_sound_v1','off');if(!localStorage.getItem('magdaleno_equipo_v1'))localStorage.setItem('magdaleno_equipo_v1',matchMedia('(pointer:coarse)').matches?'telefono':'computador');}catch{}});

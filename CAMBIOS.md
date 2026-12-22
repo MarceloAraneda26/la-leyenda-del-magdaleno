@@ -1,6 +1,14 @@
 # Cambios de versión
 
-## Sin publicar: etapa 5 más larga y personajes secundarios nuevos · 21 de diciembre de 2026
+## Pregunta «¿Dónde vas a jugar?» · 22 de diciembre de 2026
+
+- La primera vez se pregunta si se juega en **teléfono o tablet** o en **computador**, justo antes de la pregunta de sonido. Lo que detecta el navegador va destacado, así que casi siempre basta con aceptar.
+- La respuesta decide los controles y las instrucciones de las ocho etapas. Antes solo mandaba la detección, que se equivoca en notebooks con pantalla táctil y tablets con teclado.
+- En la portada de cada etapa queda «Controles de teléfono · cambiar» (o «de computador»), por si alguien se equivoca.
+- `src/equipo.js` aplica la elección en un solo lugar: reemplaza las consultas de puntero del navegador en `matchMedia` y en los estilos. Las etapas no cambiaron su código.
+- `tools/inicio-check.cjs` prueba las elecciones cruzadas (teléfono en un computador y al revés) en las ocho etapas.
+
+## Publicado el 21 de diciembre: etapa 5 más larga y personajes secundarios nuevos · 21 de diciembre de 2026
 
 Segunda tanda de mejoras de la auditoría del 21 de diciembre.
 
@@ -17,7 +25,7 @@ Segunda tanda de mejoras de la auditoría del 21 de diciembre.
 - Los dibujos se generan con `tools/secundarios-sprites.cjs` y sus datos están en `src/secundarios.js`.
 - Pruebas: `tools/etapa5-check.cjs` recorre la etapa completa con los cinco amigos, con y sin páginas, y `tools/secundarios-check.cjs` es nueva.
 
-## Sin publicar: sonido, comienzos y controles más claros · 21 de diciembre de 2026
+## Publicado el 21 de diciembre: sonido, comienzos y controles más claros · 21 de diciembre de 2026
 
 Primera tanda de mejoras de la auditoría del 21 de diciembre.
 
