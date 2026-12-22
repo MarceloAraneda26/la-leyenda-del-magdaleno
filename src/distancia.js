@@ -1,11 +1,10 @@
-/* Etapa 1: lanzar el arma a distancia y agacharse.
+/* Etapa 1: lanzar el arma a distancia y agacharse. Las reglas de los tiros, la pose y el dibujo están en src/lanzar.js.
  * Tiros: se parte con 3, se llevan 5 como máximo y cada lata del camino devuelve uno. La cuenta vive en M.progress.ammo,
  * así que se guarda y se recupera con el punto de control.
  * Agacharse: baja la altura del cuerpo de 80 a 44 px. Esquiva lo que vuela a la altura de la mano y permite cruzar las pasadas bajas. */
 (() => {
   'use strict';
-  const M=window.Magdaleno,T=M.T,g=M.ctx,{F,line,text,poly}=M.draw;
-  M.tiros={inicio:3,max:5,damage:20,cooldown:.42,duration:.34,release:.12,speed:560,life:.75};
+  const M=window.Magdaleno,T=M.T,g=M.ctx,{F,text,poly}=M.draw;
   const ALTO=80,BAJO=44,LENTO=110,R=M.tiros;
   const ammo=()=>{const n=M.progress?.ammo;return Number.isInteger(n)?M.clamp(n,0,R.max):R.inicio;};
   M.ammo=ammo;
@@ -82,27 +81,7 @@
     if(!M.prompt&&!p.crouch&&p.onGround&&p.y>440&&p.x>(q.first-2)*T&&p.x<(q.last+3)*T)M.prompt='↓ · PASAR AGACHADO';
   };
 
-  // ---- Poses: la misma para dibujar y para calcular el golpe.
-  const ease=v=>{v=M.clamp(v,0,1);return v*v*(3-2*v);};
-  const LANZA=[[0,.12,.20,.77],[.08,2.35,.95,.5],[.13,1.45,.10,.2],[.22,.62,.15,.5],[.34,.12,.20,.77]];
-  M.playerRig=function(id,p){
-    const rig=M.meleePose(id,p.attack>0?M.melee.duration-p.attack:-1,p.squat||0);
-    if(!(p.throwT>0))return rig;
-    const t=R.duration-p.throwT;let i=1;while(i<LANZA.length-1&&t>LANZA[i][0])i++;const a=LANZA[i-1],b=LANZA[i],u=ease((t-a[0])/(b[0]-a[0]));
-    rig.front=[M.lerp(a[1],b[1],u),M.lerp(a[2],b[2],u)];rig.lean=t<.08?-.05:.06*(1-ease((t-.13)/.2));rig.phase='lanzamiento';
-    // La mano queda vacía entre que suelta el arma y saca la siguiente.
-    if(t>=R.release&&t<.27)rig.tool=null;else rig.tool.psi=M.lerp(a[3],b[3],u);
-    return rig;
-  };
-  M.drawThrown=function(s,cam){
-    for(const q of s.thrown||[]){
-      const x=q.x-cam;if(x< -60||x>M.W+60)continue;
-      g.save();g.globalAlpha=.3;for(let i=1;i<4;i++)F(x-q.dir*(12+i*10),q.y-1+i%2*3,8,2,M.weapons[q.hero].color);g.restore();
-      // Gira sobre su centro, no sobre el mango.
-      g.save();g.translate(Math.round(x),Math.round(q.y));g.scale(q.dir,1);g.rotate(q.spin);g.translate(0,-M.weapons[q.hero].length*.45);
-      M.drawTool({kind:'melee',weapon:q.hero,psi:0,show:1,motion:0},.9,()=>{});g.restore();
-    }
-  };
+  M.drawThrown=(s,cam)=>{for(const q of s.thrown||[])M.drawFlying(q,q.x-cam);};
 
   // ---- Pasadas: el tablón es más delgado que el bloque que choca, para que la cabeza no lo atraviese.
   const props=M.props;

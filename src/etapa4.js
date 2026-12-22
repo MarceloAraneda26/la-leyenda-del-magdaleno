@@ -34,7 +34,7 @@ function readSave(){for(const store of [()=>localStorage,()=>sessionStorage]){le
 function save(part,extra={}){const r={version:1,hero,part,tramo:0,seen:[],...extra};memorySave=r;const value=JSON.stringify(r);try{localStorage.setItem(SAVE_KEY,value);}catch{}try{sessionStorage.setItem(SAVE_KEY,value);}catch{}refreshContinue();}
 const partLabel=r=>({huincha:'LOS RECUERDOS',regreso:'EL REGRESO',calle:'TRAMO '+(r.tramo+1)+' DE 3',pong:'EL PONG',final:'EL FINAL'})[r.part];
 function refreshContinue(){const r=readSave(),b=$('e4-continue');b.hidden=!r;if(r)b.textContent='CONTINUAR · '+E.names[r.hero].toUpperCase()+' · '+partLabel(r);}
-function resumeSave(){const r=readSave();if(!r||!M.campaign.require(4))return false;hero=r.hero;heroButtons();$('e4-title').hidden=true;$('e4-end').hidden=true;M.audio.init();({huincha:()=>startHuincha(r.seen),regreso:part3,calle:()=>startStreet(r.tramo),pong:startPongIntro,final:part6})[r.part]();return true;}
+function resumeSave(){const r=readSave();if(!r||!M.campaign.require(4))return false;hero=r.hero;heroButtons();$('e4-title').hidden=true;$('e4-end').hidden=true;M.audio.init();({huincha:()=>startHuincha(r.seen),regreso:part3,calle:()=>startStreet(r.tramo,r.ammo),pong:startPongIntro,final:part6})[r.part]();return true;}
 // ---------- Parte 1 y 3: escenas en El Muñeco ----------
 const cs={sub:'',t:0,fog:0};
 // Acompañantes de la etapa 3: los dos rescatados de esa partida (sin repetir al protagonista actual); si no hay registro, dos amigos fijos.
@@ -100,6 +100,17 @@ function drawHuincha(){const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(
 // Combate con el arma y la definitiva propias de cada amigo, las mismas de la etapa 1 (src/melee.js y src/powers.js).
 // La geometría del arma se calcula a la escala de la etapa 1 (94 px) y se amplía desde los pies a la altura de esta calle.
 const st={},HERO_H=124,K=HERO_H/94;
+// Lanzar y agacharse, con las reglas de la etapa 1 (src/lanzar.js). Un tiro vale dos golpes. Agachado mide BAJO px: los chismes pasan por encima.
+const TIRO=M.tiros,TIRO_DMG=2,BAJO=58,avisos={};
+const tirosAlEntrar=n=>Number.isInteger(n)?M.clamp(n,TIRO.inicio,TIRO.max):TIRO.inicio;
+function avisar(id,pc,cel){if(avisos[id])return;avisos[id]=true;caption(touchMQ.matches?cel:pc,3);}
+function lanzar(){const p=st.p;if(p.throwCd>0||p.atk>0)return;if(st.ammo<1){p.throwCd=.3;caption('SIN TIROS · JUNTA LATAS PARA RECARGAR',1.6);M.audio.tone(150,110,.07,'square',.02);return;}
+ st.ammo--;p.throwT=TIRO.duration;p.throwCd=TIRO.cooldown;p.thrown=false;p.atkCd=Math.max(p.atkCd,TIRO.duration);M.audio.melee(hero,'start');}
+function soltar(){const p=st.p,x=p.x+p.face*26*K;p.thrown=true;st.thrown.push({hero,x,px:x,y:p.y-(p.crouch?24:56)*K,vx:p.face*TIRO.speed*K,vy:0,life:.68,dir:p.face,spin:0});M.audio.tone(420,760,.09,'triangle',.02);}
+function volar(dt){for(const q of st.thrown){q.life-=dt;q.px=q.x;q.x+=q.vx*dt;q.spin+=dt*17;if(q.life<.25)q.vy+=1900*dt;q.y+=q.vy*dt;
+  const box={x:Math.min(q.x,q.px)-17,y:q.y-12,w:Math.abs(q.x-q.px)+34,h:24},e=st.enemies.filter(e=>!e.flee&&M.overlap(box,boxOf(e))).sort((a,b)=>Math.abs(a.x-q.px)-Math.abs(b.x-q.px))[0];
+  if(e){q.life=0;M.audio.melee(q.hero,'impact');hitEnemy(e,TIRO_DMG,q.x-q.dir*60);}else if(q.y>G-6){q.life=0;st.fx.push({x:q.x,y:G-8,t:.25,kind:'spark'});}}
+ st.thrown=st.thrown.filter(q=>q.life>0);}
 const ULT={marcelo:{range:200,dmg:2,stun:1.6},ruzio:{range:330,dmg:3},pulga:{range:200,dmg:3},tobi:{range:220,dmg:3},pallo:{range:420,dmg:2,front:true,heal:true}};
 const HELP={marcelo:'PULSO',ruzio:'MARTILLAZO',pulga:'CLAVADA',tobi:'EMPUJÓN',pallo:'CURACIÓN'};
 const boxOf=e=>{const w=e.kind==='sapa'?44:34;return{x:e.x-w/2,y:e.y-118,w,h:118};};
@@ -108,13 +119,13 @@ function segBox(a,b,box,r){const minX=box.x-r,maxX=box.x+box.w+r,minY=box.y-r,ma
 function weaponAt(p,elapsed){M.cam=0;const q=M.meleeGeometry(hero,{x:p.x,y:p.y,face:p.face,vx:p.vx,onGround:p.on,animT:time},elapsed),s=pt=>({x:p.x+(pt.x-p.x)*K,y:p.y+(pt.y-p.y)*K});return{grip:s(q.grip),tip:s(q.tip),r:q.radius*K};}
 function weaponHits(p,box){const el=M.melee.duration-p.atk;if(el<M.melee.activeStart||el>M.melee.activeEnd)return false;if((box.x+box.w/2-p.x)*p.face< -box.w/2)return false;
  const c=weaponAt(p,el),o=weaponAt(p,Math.max(0,el-M.STEP));return segBox(c.grip,c.tip,box,c.r)||segBox(o.grip,o.tip,box,c.r)||segBox(o.tip,c.tip,box,c.r);}
-function startStreet(tramo){st.tramo=tramo;const tr=E.street.tramos[tramo];st.p={x:tr.start,y:G,vx:0,vy:0,on:true,hp:100,energy:30,face:1,atk:0,atkCd:0,hits:new Set(),inv:0,walk:false,ult:0,ultUsed:false,ultBase:G};st.enemies=[];st.shots=[];st.fx=[];st.effects=[];st.pending=[];st.shake=0;st.lock=null;st.helpT=2.5;st.helpIdx=0;st.dead=0;st.comp=others().map((id,i)=>({id,x:tr.start-80-i*50,act:0}));
- save('calle',{tramo});st.waves=E.street.tramos.flatMap((t,i)=>i>=tramo?t.waves.map(w=>({...w,tramo:i,spawned:false,done:false})):[]);setMode('street');const tc=touchMQ.matches;caption('TRAMO '+(tramo+1)+' DE 3 · '+(tc?'✊ ':'Z ')+M.weapons[hero].name.toUpperCase()+(tc?' · ★ DEFINITIVA':' · V DEFINITIVA'),3.5);}
-function spawn(wave){wave.spawned=true;st.lock={left:wave.at-480,right:wave.at+480,wave};wave.list.forEach((kind,i)=>{const right=kind==='sapa'||i%2===0;st.enemies.push({kind,wave,x:right?wave.at+520+i*50:wave.at-520-i*50,y:G,hp:kind==='sapa'?2:3,cd:.6+i*.4,wind:0,strike:0,windT:0,throwT:0,stun:0,hurt:0,face:right?-1:1,flee:false,t:rand()*3,say:'',sayT:0});});M.audio.sfx('checkpoint');}
+function startStreet(tramo,ammo){st.tramo=tramo;st.ammo=tirosAlEntrar(ammo);st.thrown=[];const tr=E.street.tramos[tramo];st.p={x:tr.start,y:G,vx:0,vy:0,on:true,hp:100,energy:30,face:1,atk:0,atkCd:0,hits:new Set(),inv:0,walk:false,ult:0,ultUsed:false,ultBase:G,crouch:false,squat:0,throwT:0,throwCd:0,thrown:false};st.cans=E.street.cans.filter(x=>x>=tr.start).map(x=>({x}));st.enemies=[];st.shots=[];st.fx=[];st.effects=[];st.pending=[];st.shake=0;st.lock=null;st.helpT=2.5;st.helpIdx=0;st.dead=0;st.comp=others().map((id,i)=>({id,x:tr.start-80-i*50,act:0}));
+ save('calle',{tramo,ammo:st.ammo});st.waves=E.street.tramos.flatMap((t,i)=>i>=tramo?t.waves.map(w=>({...w,tramo:i,spawned:false,done:false})):[]);setMode('street');const tc=touchMQ.matches;caption('TRAMO '+(tramo+1)+' DE 3 · '+(tc?'✊ ':'Z ')+M.weapons[hero].name.toUpperCase()+(tc?' · ★ DEFINITIVA':' · X LANZAR · V DEFINITIVA'),3.5);}
+function spawn(wave){wave.spawned=true;st.lock={left:wave.at-480,right:wave.at+480,wave};wave.list.forEach((kind,i)=>{const right=kind==='sapa'||i%2===0;st.enemies.push({kind,wave,x:right?wave.at+520+i*50:wave.at-520-i*50,y:G,hp:kind==='sapa'?2:3,cd:.6+i*.4,wind:0,strike:0,windT:0,throwT:0,stun:0,hurt:0,face:right?-1:1,flee:false,t:rand()*3,say:'',sayT:0});});M.audio.sfx('checkpoint');avisar('tiro','X: LANZA TU ARMA · CADA LATA DA UN TIRO','BOTÓN DE TIROS: LANZA TU ARMA · CADA LATA DA UNO');}
 function hurtPlayer(d,from){const p=st.p;if(p.inv>0||st.dead||p.ult>0)return;p.hp-=d;p.inv=.8;p.vx=Math.sign(p.x-from||1)*240;M.audio.sfx('hurt');if(p.hp<=0){p.hp=0;st.dead=time;caption('TE PILLARON. VUELVES AL INICIO DEL TRAMO.');}}
 function hitEnemy(e,d,from){if(e.flee)return;e.hp-=d;e.hurt=.22;e.wind=0;e.windT=0;e.x+=Math.sign(e.x-from||1)*26;st.fx.push({x:e.x,y:G-80,t:.25,kind:'spark'});M.audio.sfx('hit');if(e.hp<=0){e.flee=true;e.stun=0;e.face=Math.sign(e.x-st.p.x)||1;const l=E.flee[e.kind];e.say=l[Math.floor(rand()*l.length)];e.sayT=1.8;st.p.energy=Math.min(100,st.p.energy+6);}}
 function tryUltimate(){const p=st.p;if(p.ult>0||st.dead)return false;if(p.energy<100||!p.on){caption(p.energy<100?'LA DEFINITIVA NECESITA LA ENERGÍA LLENA':'ACTIVA LA DEFINITIVA DESDE EL SUELO',1.6);return false;}
- const def=M.powers[hero];p.energy=0;p.ult=def.duration;p.ultUsed=false;p.atk=0;p.vx=0;p.ultBase=p.y;M.audio.power(hero,'start');caption(M.heroes[hero].ultimate.toUpperCase(),2);return true;}
+ const def=M.powers[hero];p.energy=0;p.ult=def.duration;p.ultUsed=false;p.atk=0;p.throwT=0;p.crouch=false;p.vx=0;p.ultBase=p.y;M.audio.power(hero,'start');caption(M.heroes[hero].ultimate.toUpperCase(),2);return true;}
 function applyUltimate(){const p=st.p,u=ULT[hero],contact=hero==='ruzio'?p.x+p.face*76*K:p.x;let dealt=0;
  for(const e of st.enemies){if(e.flee)continue;const dx=e.x-p.x;if(u.front?!(dx*p.face>=-20&&dx*p.face<u.range):Math.abs(dx)>=u.range)continue;
   const fn=()=>{if(e.flee)return;hitEnemy(e,u.dmg,p.x);if(u.stun&&!e.flee)e.stun=u.stun;dealt++;};
@@ -132,32 +143,36 @@ function teamHelp(near){const p=st.p,list=others(),id=list[st.helpIdx++%list.len
  else if(id==='tobi'){hitEnemy(first,1,p.x);near.forEach(e=>{e.x+=Math.sign(e.x-p.x||1)*120;});}
  else if(id==='pallo'){if(p.hp<100){p.hp=Math.min(100,p.hp+15);text='¡PALLO! +15 VIDA';at=p.x;}else hitEnemy(first,1,p.x);}
  st.fx.push({x:at,y:G-165,t:1.1,kind:'text',text});const c=st.comp.find(c=>c.id===id);if(c)c.act=.6;}
-function updateStreet(dt){const p=st.p,S=E.street;if(st.dead){if(time-st.dead>1.6)startStreet(st.tramo);return;}
+function updateStreet(dt){const p=st.p,S=E.street;if(st.dead){if(time-st.dead>1.6)startStreet(st.tramo,st.ammo);return;}
  st.shake=Math.max(0,st.shake-dt*24);for(const q of st.pending)q.t-=dt;const due=st.pending.filter(q=>q.t<=0);st.pending=st.pending.filter(q=>q.t>0);due.forEach(q=>q.fn());
  for(const fx of st.effects)fx.life-=dt;st.effects=st.effects.filter(fx=>fx.life>0);
- p.energy=Math.min(100,p.energy+dt*1.5);p.atkCd=Math.max(0,p.atkCd-dt);p.inv=Math.max(0,p.inv-dt);
+ p.energy=Math.min(100,p.energy+dt*1.5);p.atkCd=Math.max(0,p.atkCd-dt);p.inv=Math.max(0,p.inv-dt);p.throwCd=Math.max(0,p.throwCd-dt);
+ p.crouch=M.down('down')&&p.on&&p.ult<=0&&!M.tap('jump');p.squat=M.clamp(p.squat+(p.crouch?dt:-dt)/.09,0,1);
+ if(p.throwT>0){p.throwT=Math.max(0,p.throwT-dt);if(!p.thrown&&TIRO.duration-p.throwT>=TIRO.release)soltar();}
  if(p.ult>0){const def=M.powers[hero];p.ult=Math.max(0,p.ult-dt);const el=def.duration-p.ult;p.vx=0;if(def.jumpHeight)p.y=p.ultBase-M.powerPose(hero,el).jump*def.jumpHeight*K;
   if(!p.ultUsed&&el>=def.impact-1e-6){p.ultUsed=true;p.y=p.ultBase;applyUltimate();}if(p.ult<=0){p.y=p.ultBase;p.on=true;p.inv=.3;}}
- else{const dir=(M.down('right')?1:0)-(M.down('left')?1:0);p.walk=!!dir;if(dir)p.face=dir;const speed=p.atk>0?150:260;p.vx=M.lerp(p.vx,dir*speed,Math.min(1,dt*12));
+ else{const dir=(M.down('right')?1:0)-(M.down('left')?1:0);p.walk=!!dir;if(dir)p.face=dir;const speed=p.crouch?145:p.atk>0?150:260;p.vx=M.lerp(p.vx,dir*speed,Math.min(1,dt*12));
   if(M.tap('jump')&&p.on){p.vy=-640;p.on=false;M.audio.sfx('jump');}
+  if(M.tap('throw'))lanzar();
   if((M.tap('attack')||M.down('attack'))&&p.atk<=0&&p.atkCd<=0){p.atk=M.melee.duration;p.atkCd=M.melee.cooldown;p.hits.clear();M.audio.melee(hero,'start');}
   if(M.tap('ultimate'))tryUltimate();
   p.vy+=1700*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>=G){p.y=G;p.vy=0;p.on=true;}}
  const lo=st.lock?st.lock.left+40:40,hi=st.lock?st.lock.right-40:S.length-40;p.x=M.clamp(p.x,lo,hi);
  if(p.atk>0){p.atk=Math.max(0,p.atk-dt);let n=0;for(const e of st.enemies){if(e.flee||p.hits.has(e)||!weaponHits(p,boxOf(e)))continue;p.hits.add(e);hitEnemy(e,1,p.x);n++;}if(n){p.energy=Math.min(100,p.energy+Math.min(8,n*4));M.audio.melee(hero,'impact');}}
+ volar(dt);st.cans=st.cans.filter(c=>{if(st.ammo>=TIRO.max||Math.abs(c.x-p.x)>30||p.y<G-60)return true;st.ammo++;M.audio.sfx('can');st.fx.push({x:c.x,y:G-60,t:.9,kind:'text',text:'+1 TIRO'});return false;});
  // Puntos de control al entrar a un tramo nuevo.
- S.tramos.forEach((tr,i)=>{if(i>st.tramo&&p.x>=tr.start){st.tramo=i;p.hp=100;save('calle',{tramo:i});caption('TRAMO '+(i+1)+' DE 3 · '+tr.name+' · PUNTO DE CONTROL',3);}});
+ S.tramos.forEach((tr,i)=>{if(i>st.tramo&&p.x>=tr.start){st.tramo=i;p.hp=100;save('calle',{tramo:i,ammo:st.ammo});caption('TRAMO '+(i+1)+' DE 3 · '+tr.name+' · PUNTO DE CONTROL',3);}});
  if(!st.lock){const w=st.waves.find(w=>!w.spawned&&p.x>=w.at);if(w)spawn(w);}
  for(const e of st.enemies){e.t+=dt;e.hurt=Math.max(0,e.hurt-dt);e.sayT=Math.max(0,e.sayT-dt);const dx=p.x-e.x,ad=Math.abs(dx);
   if(e.flee){e.x+=e.face*340*dt;continue;}if(e.stun>0){e.stun-=dt;e.walk=false;continue;}e.face=Math.sign(dx)||e.face;e.cd-=dt;e.walk=false;
   if(e.kind==='pastero'){if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.strike=.25;if(ad<92&&Math.abs(p.y-e.y)<80)hurtPlayer(S.foe.pasteroDamage,e.x);}}else if(e.strike>0)e.strike-=dt;else if(ad>66){e.x+=Math.sign(dx)*S.foe.pasteroSpeed*dt;e.walk=true;}else if(e.cd<=0){e.wind=.5;e.cd=S.foe.pasteroCooldown;}}
   else{if(e.windT<=0){if(ad<230){e.x-=Math.sign(dx)*70*dt;e.walk=true;}else if(ad>330){e.x+=Math.sign(dx)*80*dt;e.walk=true;}}if(st.lock)e.x=M.clamp(e.x,st.lock.left+30,st.lock.right-30);e.throwT=Math.max(0,e.throwT-dt);
    // Anticipación: la vieja sapa se prepara medio segundo antes de soltar el chisme.
-   if(e.windT>0){e.windT-=dt;if(e.windT<=0){e.throwT=.3;st.shots.push({x:e.x+e.face*20,y:G-82,vx:e.face*240,life:4,word:['BLA BLA','¡¿Y ESO?!','CHISME'][Math.floor(rand()*3)]});}}
-   else if(e.cd<=0&&ad<520){e.cd=S.foe.sapaCooldown;e.windT=.5;}}}
+   if(e.windT>0){e.windT-=dt;if(e.windT<=0){e.throwT=.3;st.shots.push({x:e.x+e.face*20,y:G-94,vx:e.face*240,life:4,word:['BLA BLA','¡¿Y ESO?!','CHISME'][Math.floor(rand()*3)]});}}
+   else if(e.cd<=0&&ad<520){e.cd=S.foe.sapaCooldown;e.windT=.5;avisar('chisme','↓: AGÁCHATE Y EL CHISME PASA POR ENCIMA','AGACHA: EL CHISME PASA POR ENCIMA');}}}
  // Separación simple entre enemigos.
  const live=st.enemies.filter(e=>!e.flee);for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j],d=b.x-a.x;if(Math.abs(d)<34){const push=(34-Math.abs(d))/2*(Math.sign(d)||1);a.x-=push;b.x+=push;}}
- for(const s of st.shots){s.x+=s.vx*dt;s.life-=dt;if(Math.abs(s.x-p.x)<26&&s.y>p.y-112&&s.y<p.y-4){s.life=0;hurtPlayer(S.foe.chismeDamage,s.x-s.vx);}}st.shots=st.shots.filter(s=>s.life>0);
+ for(const s of st.shots){s.x+=s.vx*dt;s.life-=dt;if(Math.abs(s.x-p.x)<26&&s.y>p.y-(p.crouch?BAJO:112)&&s.y<p.y-4){s.life=0;hurtPlayer(S.foe.chismeDamage,s.x-s.vx);}}st.shots=st.shots.filter(s=>s.life>0);
  st.enemies=st.enemies.filter(e=>!e.flee||Math.abs(e.x-p.x)<900);
  if(st.lock&&!st.enemies.some(e=>e.wave===st.lock.wave&&!e.flee)){st.lock.wave.done=true;st.lock=null;caption('¡SIGAN! → ARCADES DE DON MARIO',2);}
  st.helpT-=dt;const near=live.filter(e=>!e.flee&&Math.abs(e.x-p.x)<340);if(st.helpT<=0&&near.length)teamHelp(near);
@@ -166,19 +181,21 @@ function updateStreet(dt){const p=st.p,S=E.street;if(st.dead){if(time-st.dead>1.
  if(!st.lock&&p.ult<=0&&st.waves.every(w=>w.done)&&p.x>=S.door){startPongIntro();return;}
  const cam=M.clamp(p.x-400,0,S.length-W);view.x=st.lock?M.clamp(cam,st.lock.left,st.lock.right-W):cam;}
 function drawStreet(){const p=st.p;g.save();if(st.shake>0)g.translate((Math.random()-.5)*st.shake,(Math.random()-.5)*st.shake);street(g,view.x,{end:E.street.door-120,props:E.street.props});
+ for(const c of st.cans){const x=c.x-view.x;if(x>-30&&x<W+30){g.save();g.translate(x,G);g.scale(1.5,1.5);M.drawCan(0,0,time);g.restore();}}
  st.comp.forEach(c=>{const hop=c.act>0?Math.sin((.6-c.act)/.6*Math.PI)*26:0;M.character(c.id,c.x-view.x,G-hop,c.id==='cote'?112:116,{time,walk:Math.abs(c.x-(p.x-p.face*80))>8,dir:p.face,alpha:.92});});
  for(const e of st.enemies){const x=e.x-view.x;if(x<-80||x>W+80)continue;const o={t:e.t,dir:e.face,walk:e.walk||e.flee,hurt:e.hurt>0,wind:e.wind>0||e.windT>0,strike:e.strike>0,throw:e.throwT>0};if(e.kind==='pastero')D.pastero(g,x,e.y,o);else D.sapa(g,x,e.y,o);
   if(e.stun>0)for(let i=0;i<3;i++){const a=time*6+i*2.1;R(g,x+Math.cos(a)*16-3,e.y-132+Math.sin(a)*4,6,6,'#ffe39a');}
   if(e.sayT>0)T(g,e.say,x,e.y-138,13,'#ffe39a');}
  for(const s of st.shots){const x=s.x-view.x;R(g,x-34,s.y-14,68,24,'#f4efe2');R(g,x-6+Math.sign(s.vx)*-26,s.y+8,8,8,'#f4efe2');T(g,s.word,x,s.y+3,10,'#7a3b3b');}
- const rig=p.ult>0?M.powerPose(hero,M.powers[hero].duration-p.ult):M.meleePose(hero,p.atk>0?M.melee.duration-p.atk:-1),blink=p.inv>0&&p.ult<=0&&Math.floor(time*20)%2;
+ const rig=p.ult>0?M.powerPose(hero,M.powers[hero].duration-p.ult):M.playerRig(hero,{attack:p.atk,squat:p.squat,throwT:p.throwT}),blink=p.inv>0&&p.ult<=0&&Math.floor(time*20)%2;
  if(!blink)M.character(hero,p.x-view.x,p.y,HERO_H,{time,walk:p.ult<=0&&p.walk&&p.on,speed:p.ult<=0&&p.on?Math.min(1,Math.abs(p.vx)/220):0,dir:p.face,hurt:p.inv>.6&&p.ult<=0,air:rig.air??!p.on,rising:rig.rising??p.vy<0,giant:rig.scale||1,attack:-1,rig});
+ for(const q of st.thrown)M.drawFlying(q,q.x-view.x,K);
  for(const fx of st.effects)M.drawEffect(fx,view.x);
  for(const f of st.fx){const x=f.x-view.x;if(f.kind==='spark'){for(let i=0;i<6;i++){const a=i*1.05+time*9;R(g,x+Math.cos(a)*(30-f.t*60),f.y+Math.sin(a)*(30-f.t*60),6,6,i%2?'#ffe39a':'#ff8a5b');}}else T(g,f.text,x,f.y-(1-f.t)*20,16,'#ffe39a');}
  g.restore();
- const ready=p.energy>=100;R(g,18,16,262,64,'#0b192ad8');T(g,E.names[hero].toUpperCase(),30,36,14,'#f0ca8a','left');R(g,30,44,220,8,'#2a3a48');R(g,30,44,220*p.hp/100,8,p.hp>35?'#7ec7a4':'#e07a5f');
+ const ready=p.energy>=100;R(g,18,16,262,64,'#0b192ad8');T(g,E.names[hero].toUpperCase(),30,36,14,'#f0ca8a','left');T(g,touchMQ.matches?'TIROS':'X · TIROS',184,35,10,st.ammo?'#d8cfb7':'#7f93a5','right');for(let i=0;i<TIRO.max;i++){const x=190+i*12,on=i<st.ammo;R(g,x,25,8,12,on?'#397f75':'#2a3a48');if(on){R(g,x,25,8,2,'#c6cfc1');R(g,x,32,8,3,'#e9c574');}}R(g,30,44,220,8,'#2a3a48');R(g,30,44,220*p.hp/100,8,p.hp>35?'#7ec7a4':'#e07a5f');
  R(g,30,57,220,6,'#2a3a48');R(g,30,57,220*p.energy/100,6,ready?'#f0ca8a':'#6aa7d8');T(g,ready?(touchMQ.matches?'DEFINITIVA LISTA · ★':'DEFINITIVA LISTA · V'):'ENERGÍA',30,75,10,ready?'#f0ca8a':'#8fa5b5','left');
- const btn=$('e4-ult');if(btn&&btn.classList.contains('is-ready')!==ready)btn.classList.toggle('is-ready',ready);T(g,'TRAMO '+(st.tramo+1)+' / 3 · '+E.street.tramos[st.tramo].name,W-24,36,14,'#d8cfb7','right');}
+ const btn=$('e4-ult');if(btn&&btn.classList.contains('is-ready')!==ready)btn.classList.toggle('is-ready',ready);const am=$('e4-ammo'),cuenta=st.ammo+'/'+TIRO.max;if(am&&am.textContent!==cuenta)am.textContent=cuenta;const en=$('e4-energy'),carga=Math.floor(p.energy)+'/100';if(en&&en.textContent!==carga)en.textContent=carga;T(g,'TRAMO '+(st.tramo+1)+' / 3 · '+E.street.tramos[st.tramo].name,W-24,36,14,'#d8cfb7','right');}
 // ---------- Parte 5: PONG contra Don Mario ----------
 // En pantallas táctiles el campo ocupa casi todo el lienzo, la pelota crece y las paletas mantienen su proporción; las velocidades se escalan con el campo para que el partido dure lo mismo.
 const pg={k:1,sx:1,sy:1};const F={x:210,y:96,w:540,h:350};

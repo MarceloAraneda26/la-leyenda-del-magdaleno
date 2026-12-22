@@ -35,6 +35,8 @@ E.flee={pastero:['¡YA, YA, ME VOY!','¡NO ERA PA TANTO!','¡ME ACORDÉ DE ALGO!
 E.street={length:6900,ground:455,tramos:[{name:'EL BARRIO',start:120,waves:[{at:700,list:['pastero','pastero']},{at:1350,list:['sapa','pastero','pastero']},{at:1950,list:['pastero','sapa','pastero','pastero']}]},{name:'LA PLAZA',start:2500,waves:[{at:2950,list:['sapa','sapa','pastero']},{at:3550,list:['pastero','pastero','pastero','sapa']},{at:4150,list:['sapa','pastero','sapa','pastero','pastero']}]},{name:'LA AVENIDA',start:4700,waves:[{at:5150,list:['pastero','pastero','sapa','sapa']},{at:5750,list:['pastero','pastero','pastero','sapa','sapa']},{at:6350,list:['pastero','sapa','pastero','sapa','pastero']}]}],door:6750,
  // Hitos de cada tramo (posición del borde izquierdo en el mundo).
  props:[{x:330,kind:'almacen'},{x:1100,kind:'paradero'},{x:1800,kind:'auto'},{x:2650,kind:'plaza'},{x:3450,kind:'kiosco'},{x:4100,kind:'paradero'},{x:4820,kind:'fuente'},{x:5450,kind:'auto'},{x:6050,kind:'schop'}],
+ // Latas del camino: una antes de cada pelea o dentro de ella; cada una devuelve un tiro.
+ cans:[420,1080,1650,2250,2700,3250,3850,4400,4900,5450,6050,6550],
  // Dificultad 0.10.12: golpes y ritmo de los rivales.
  foe:{pasteroDamage:14,chismeDamage:9,pasteroCooldown:1.25,sapaCooldown:2.2,pasteroSpeed:105}};
 E.pong={target:5,marioSpeed:300};

@@ -25,6 +25,8 @@
   '.cine-canvas.cine-desenfoque{-webkit-backdrop-filter:blur(3px) brightness(.72) saturate(.85);backdrop-filter:blur(3px) brightness(.72) saturate(.85)}'+
   '.cine-host{visibility:hidden!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}'+
   '.cine-host button,.cine-host a{visibility:visible}'+
+  // Los toques rápidos no dejan marcado el texto de los botones.
+  '.cine-host button,.cine-botones button{-webkit-user-select:none;user-select:none}'+
   '.cine-botones{position:absolute;inset:0;pointer-events:none}.cine-botones[hidden]{display:none}'+
   '.cine-botones .cine-next{pointer-events:auto;position:absolute!important;right:2.2%!important;bottom:calc(8.5% + 8px)!important;left:auto!important;top:auto!important;margin:0!important;width:auto!important;min-width:0!important;min-height:44px!important;display:inline-flex!important;align-items:center;gap:6px;padding:0 18px!important;font:800 13px/1 system-ui,sans-serif!important;letter-spacing:.04em;background:#e7d28f!important;color:#1c2a22!important;border:0!important;border-radius:6px!important;box-shadow:0 2px 8px #0008!important;transform:none!important}'+
   '.cine-botones .cine-skip{pointer-events:auto;position:absolute!important;right:2.2%!important;top:calc(8.5% + 8px)!important;left:auto!important;bottom:auto!important;margin:0!important;width:auto!important;min-height:44px!important;padding:0 14px!important;font:700 13px/1 system-ui,sans-serif!important;color:#f3ead0!important;background:#000a!important;border:0!important;border-radius:4px!important;text-decoration:none!important}';document.head.append(s);}

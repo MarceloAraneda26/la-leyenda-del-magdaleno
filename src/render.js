@@ -33,6 +33,7 @@ M.character=function(id,x,y,height,pose={}){const img=M.images?.[id],b=M.bounds?
  if(pose.punch){const px=x+dir*(height*.32+12);F(px-dir*5,y-height*.62,9,4,'#ffe5a2');F(px,y-height*.68,4,5,'#fff4d1')}
 };
 function can(x,y,t){const bob=Math.sin(t*3+x)*2;F(x-7,y-20+bob,14,20,'#14262d');F(x-5,y-18+bob,10,16,'#397f75');F(x-5,y-20+bob,10,3,'#c6cfc1');F(x-5,y-8+bob,10,4,'#e9c574');F(x+1,y-15+bob,2,5,'#95b7a1')}
+M.drawCan=can;
 function token(x,y,id,t){const col=M.heroes[id].color;circle(x,y,11,'#1b2430');circle(x,y,9,col);circle(x,y,6,'#d6b064');F(x-1,y-5,2,10,'#fff1c3');F(x-5,y-1,10,2,'#fff1c3');if(Math.sin(t*4)>0)F(x+10,y-11,3,3,'#fff7d9')}
 M.drawToken=token;
 // Los patrulleros articulados se dibujan en src/enemies.js.

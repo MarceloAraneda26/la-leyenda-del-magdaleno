@@ -1,5 +1,20 @@
 # Cambios de versión
 
+## La definitiva se ve completa antes de cada conversación · 22 de diciembre de 2026
+
+- En la etapa 1, al soltar a un amigo con la definitiva, la conversación aparecía justo en el golpe y el efecto no se alcanzaba a ver. Ahora espera a que terminen el gesto y el efecto. Lo mismo a mitad y al final de los dos jefes.
+- Tocar rápido SEGUIR en las conversaciones ya no deja su texto marcado.
+- Prueba en `tools/definitiva-check.cjs`.
+
+## Lanzar el arma y agacharse en la etapa 4 · 22 de diciembre de 2026
+
+- **Lanzar (X o botón nuevo):** en la calle hacia los arcades cada amigo lanza su arma con las reglas de la etapa 1: 3 tiros al partir, 5 como máximo. Cada tiro vale dos golpes, así que una vieja sapa se va con uno.
+- **Latas:** doce en el camino, una antes o dentro de cada pelea y otra al comenzar cada tramo. Cada una da un tiro; con los cinco completos quedan en el suelo.
+- **Agacharse (↓ o botón AGACHA):** los chismes pasan por encima. Los pasteros igual pegan. Los chismes ahora salen a la altura de la boca de la vieja sapa.
+- **Tiros guardados:** la cuenta se guarda en cada tramo; al volver tras una caída hay al menos 3. Las partidas guardadas antes de este cambio siguen sirviendo.
+- **Celular:** siete botones en la calle. El de la definitiva muestra la energía (antes su texto se salía) y los avisos van arriba para no tapar la pelea.
+- Lo que comparten las etapas 1 y 4 quedó en `src/lanzar.js`. Prueba en `tools/etapa4-distancia-check.cjs`.
+
 ## Lanzar el arma y agacharse en la etapa 1 · 22 de diciembre de 2026
 
 - **Lanzar (X o botón nuevo):** cada amigo lanza el arma que ya usa. Se parte con 3 tiros, se llevan hasta 5 y cada lata del camino devuelve uno. Cada tiro quita 20, el doble que un golpe, no da energía y alcanza cerca de media pantalla. No sirve para romper el nudo de los rescates.
