@@ -3,6 +3,7 @@
  * El trazado es una adaptación jugable de una cuadrícula urbana; no reproduce calles reales de Parral. */
 (() => {
  'use strict';
+ const X=typeof window!=='undefined'&&window.MagdalenoExtras;
  const T=32,W=140,H=104,AV=[6,24,42,60,78,96],ST=[6,24,42,60,78,96,114,132];
  const BLD=0,ROAD=1,SIDE=2,PLAZA=3,LOT=4,WORKS=5,ALLEY=6,BAR=7,GATE=8,RAIL=9;
  // Vía del tren (filas 72 y 73): cruza toda la ciudad; en las calles hay pasos a nivel con barreras.
@@ -120,7 +121,7 @@
    a.x+=nx*pen*ia/sum;a.y+=ny*pen*ia/sum;b.x-=nx*pen*ib/sum;b.y-=ny*pen*ib/sum;const rv=(a.vx-(b.vx||0))*nx+(a.vy-(b.vy||0))*ny;
    if(rv<0){const j=-(1.3)*rv/sum;a.vx+=j*ia*nx;a.vy+=j*ia*ny;if(b.vx!==undefined){b.vx-=j*ib*nx;b.vy-=j*ib*ny;}if(-rv>impact){impact=-rv;hx=(ax+bx)/2;hy=(ay+by)/2;}}}
   return{impact,x:hx,y:hy};}
- function damage(s,amount,x,y,source){if(s.finished||amount<=0)return;const p=s.player;if(p.hitCD>0)return;p.hitCD=.35;
+ function damage(s,amount,x,y,source){if(s.finished||amount<=0)return;const p=s.player;if(p.hitCD>0)return;p.hitCD=.35;if(X)amount=X.dano(amount);
   if(s.phase===1&&s.tobiQuiet>=C.tobiReady){amount*=.45;s.tobiQuiet=0;s.events.push('tobi');}s.tobiQuiet=0;
   s.integrity=Math.max(0,s.integrity-amount);s.hits++;s.events.push('hit');s.fx.push({type:'chispa',x,y,t:0,life:.45,size:amount});
   if(source==='rival')s.events.push('rival-hit');

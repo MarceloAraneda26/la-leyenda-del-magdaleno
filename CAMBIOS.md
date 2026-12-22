@@ -1,5 +1,17 @@
 # Cambios de versión
 
+## Para volver a jugar: medallas, ventajas, modo tranquilo y control · 22 de diciembre de 2026
+
+Tercera tanda de mejoras de la auditoría del 21 de diciembre.
+
+- **Medallas.** Cada etapa entrega bronce por terminarla, y plata u oro según sus metas (no caer, los 6 desvíos, las 6 páginas, la carga con 85 %). El cierre muestra la medalla, el tiempo, el récord y qué falta para la siguiente. La mejor queda marcada en el menú de etapas. Una partida guardada antes de este cambio recibe bronce.
+- **Ventaja de cada amigo en las etapas 2 y 5.** Chelo recarga antes el ánimo de Coté y ve más lejos en la poza; Ruzio resiste más; Pulga salta más alto y recarga antes el impulso; Tobi pierde menos ritmo; Pallo recupera vida cada 15 segundos sin golpes. Se lee al elegirlo.
+- **Modo tranquilo.** Mitad de daño o dos vidas más, según la etapa. Se ofrece una sola vez, tras tres derrotas, y se cambia en «opciones» de la portada. Llega hasta la medalla de plata.
+- **Control de consola en las ocho etapas:** menús, conversaciones, partida y pausa. Vibran los golpes y las definitivas, en el control o en el teléfono, y se puede apagar en «opciones».
+- **Fondos de las etapas 2, 3 y 4.** Seis tipos de fachada, cordillera y edificios lejanos, árboles, cables y faroles con luz.
+- **Etapa 1 más grande.** En un monitor de 1920 × 1080 el cuadro pasa de 43 % a 76 % de la pantalla.
+- Código en `src/extras.js`, `src/mando.js` y `src/fachadas.js`. Pruebas en `tools/extras-check.cjs` y `tools/mando-check.cjs`.
+
 ## La definitiva se ve completa antes de cada conversación · 22 de diciembre de 2026
 
 - En la etapa 1, al soltar a un amigo con la definitiva, la conversación aparecía justo en el golpe y el efecto no se alcanzaba a ver. Ahora espera a que terminen el gesto y el efecto. Lo mismo a mitad y al final de los dos jefes.

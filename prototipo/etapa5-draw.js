@@ -92,12 +92,15 @@
     function log(l,y,cam){const x=l.x-cam,W=window.Etapa5Sim.LOG_W;if(x<-60||x>view.w+60)return;for(let yy=C.surface;yy<y;yy+=12){R(x-3,yy,6,8,'#39444a');R(x-1,yy+2,2,4,'#8b989c');}
       R(x-W/2-3,y-3,W+6,l.h+6,'#2a1b12');R(x-W/2,y,W,l.h,'#7a5234');R(x-W/2,y,9,l.h,'#9a6d45');R(x+W/2-10,y,10,l.h,'#573820');for(let i=0;i<Math.floor(l.h/24);i++){R(x-12+(i*17)%19,y+16+i*24,3,15,'#573820');R(x-4+(i*11)%14,y+9+i*24,2,11,'#94683f');}
       R(x-W/2-2,y+20,W+4,8,'#c2ab78');R(x-W/2-2,y+26,W+4,2,'#8a7549');R(x-W/2-2,y+l.h-30,W+4,8,'#c2ab78');R(x-W/2-2,y+l.h-24,W+4,2,'#8a7549');P([[x-W/2,y+l.h],[x+W/2,y+l.h],[x+W/2-7,y+l.h+7],[x-W/2+7,y+l.h+7]],'#4a2f1b');}
+    // Chelo ubica la página pendiente más cercana: una flecha con la hoja, a su alrededor, mientras está lejos.
+    function buscador(s,cam){let mejor=null,dist=1500;C.pages.forEach((p,i)=>{const d=Math.hypot(p.x-s.x,p.y-s.y);if(!s.pages.includes(i)&&d<dist){dist=d;mejor=p;}});if(!mejor||dist<130)return;
+      const a=Math.atan2(mejor.y-s.y,mejor.x-s.x),x=s.x-cam+Math.cos(a)*78,y=s.y+Math.sin(a)*66;g.save();g.translate(Math.round(x),Math.round(y));R(-7,-9,14,18,'#2b2a22');R(-5,-7,10,14,'#efe3bd');R(-3,-3,6,2,'#8a7a58');R(-3,1,6,2,'#8a7a58');g.rotate(a);P([[14,-7],[25,0],[14,7]],'#ffe08a');g.restore();}
     // Poza oscura: solo se ve alrededor de quien nada; Coté alumbra todo mientras dura su ayuda.
     let light=null;
     function darkness(s,cam,w,h){const into=Math.min(1,Math.max(0,(s.x-C.dark.x+160)/260)),out=Math.min(1,Math.max(0,(C.dark.to+260-s.x)/260)),k=Math.min(into,out)*(s.calm>0?.3:1);if(k<=.01)return;
       if(!light)light=document.createElement('canvas');const q=.25,cw=Math.ceil(w*q),ch=Math.ceil(h*q);if(light.width!==cw||light.height!==ch){light.width=cw;light.height=ch;}const c=light.getContext('2d');c.setTransform(q,0,0,q,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,w,h);c.fillStyle='rgba(2,12,24,.93)';c.fillRect(0,0,w,h);c.globalCompositeOperation='destination-out';
       const hole=(x,y,r,a=1)=>{if(x<-r||x>w+r)return;const gr=c.createRadialGradient(x,y,r*.3,x,y,r);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2);};
-      hole(s.x-cam+s.dir*40,s.y,215+Math.sin(s.time*3)*5);if(!s.hasIngredient)hole(C.ingredient.x-cam,C.ingredient.y,135);for(const p of C.checkpoints)hole(p.x-cam,440,110,.8);C.pages.forEach((p,i)=>{if(!s.pages.includes(i))hole(p.x-cam,p.y,60,.7);});for(const e of s.enemies)if(e.active)hole(e.x-cam+e.dir*32,e.y-4,46,.6);
+      hole(s.x-cam+s.dir*40,s.y,(s.hero==='marcelo'?300:215)+Math.sin(s.time*3)*5);if(!s.hasIngredient)hole(C.ingredient.x-cam,C.ingredient.y,135);for(const p of C.checkpoints)hole(p.x-cam,440,110,.8);C.pages.forEach((p,i)=>{if(!s.pages.includes(i))hole(p.x-cam,p.y,60,.7);});for(const e of s.enemies)if(e.active)hole(e.x-cam+e.dir*32,e.y-4,46,.6);
       g.save();g.globalAlpha=k;g.imageSmoothingEnabled=true;g.drawImage(light,0,0,w,h);g.restore();}
     function water(s,dt){
       const w=view.w,h=540;
@@ -143,7 +146,7 @@
       if(s.boost>0)for(let i=0;i<5;i++)R(s.x-cam-s.dir*(35+i*11),s.y+Math.sin(i+s.time*12)*10,5-i*.4,4,'#d6e9c1');
       if(s.calm>0){g.strokeStyle='#d7e8ac';g.lineWidth=3;g.beginPath();g.ellipse(s.x-cam,s.y,70+Math.sin(s.time*8)*4,50,0,0,Math.PI*2);g.stroke();}
       R(0,84,w,3,'#bed8b5');
-      darkness(s,cam,w,h);
+      darkness(s,cam,w,h);if(s.hero==='marcelo')buscador(s,cam);
     }
     function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;view.screenW=Math.max(280,Math.round(540*r.width/r.height));view.zoom=Math.max(1,78/(80*r.height/540));view.w=view.screenW/view.zoom;view.h=540/view.zoom;const dpr=Math.min(window.devicePixelRatio||1,1.5),cw=Math.round(view.screenW*dpr),ch=Math.round(540*dpr);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=false;render(lastState,0,lastMode);}
     function render(state,dt,mode){lastState=state;lastMode=mode;if(!state||mode==='title'||mode==='loading'||(mode==='dialog'&&state.time===0)){coast(state?.time||0);return;}const targetY=Math.max(0,Math.min(540-view.h,state.y-view.h*.53));view.cameraY+=(targetY-view.cameraY)*(dt?Math.min(1,dt*6):1);g.save();g.scale(view.zoom,view.zoom);g.translate(0,-view.cameraY);water(state,dt);g.restore();}

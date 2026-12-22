@@ -65,6 +65,8 @@ La instalación y el modo sin conexión necesitan HTTPS o localhost. En Android 
 
 El salto tiene altura variable: mantener la tecla permite alcanzar más altura. Los avisos de los enemigos indican cuándo conviene saltar o acercarse para golpear.
 
+También se puede jugar con un control de consola en las ocho etapas; los botones están en `movil.html`. En «opciones», en la portada de cada etapa, se elige entre modo normal y tranquilo y se apaga la vibración.
+
 ## Qué contiene esta versión
 
 - Selector de los cinco protagonistas con sus identidades y ropa de referencia.

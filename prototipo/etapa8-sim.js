@@ -3,6 +3,7 @@
  * Nadie sale herido: los rivales mareados se sientan con estrellas y dejan de pelear. */
 (() => {
  'use strict';
+ const X=typeof window!=='undefined'&&window.MagdalenoExtras;
  const W=28,H=22,heroes=['marcelo','ruzio','pulga','tobi','pallo'];
  const clamp=(n,a,b)=>n<a?a:n>b?b:n,ang=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;};
  const rng=seed=>{let s=(seed>>>0)||1;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296);};
@@ -62,7 +63,7 @@
   s.field=f;s.fieldKey=key;return f;}
  function towardPlayer(s,o){const f=field(s),x=Math.floor(o.x),y=Math.floor(o.y);let best=f[y*W+x],bx=x,by=y;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;if(f[yy*W+xx]<best){best=f[yy*W+xx];bx=xx;by=yy;}}return{x:bx+.5,y:by+.5,d:best};}
 
- function hurt(s,amount,source){if(s.finished||s.lost)return;s.hp=Math.max(0,s.hp-amount);s.player.hurt=.35;s.stats.golpes++;s.events.push('hurt');if(s.hp<35)say(s,'animo-bajo');if(s.hp<=0){s.lost=true;s.events.push('lost');}}
+ function hurt(s,amount,source){if(s.finished||s.lost)return;s.hp=Math.max(0,s.hp-(X?X.dano(amount):amount));s.player.hurt=.35;s.stats.golpes++;s.events.push('hurt');if(s.hp<35)say(s,'animo-bajo');if(s.hp<=0){s.lost=true;s.events.push('lost');}}
  function dizzy(s,f,amount){if(f.sat)return;const K=KINDS[f.kind];f.mareo=Math.min(K.max,f.mareo+amount);f.flinch=.18;f.seen=true;if(f.state==='windup'&&f.kind==='otaku'){f.state='chase';f.cool=1.2;s.events.push('interrumpido');}
   if(f.kind==='emo'&&f.mareo<K.max&&f.hide<=0){f.state='hide';f.t=0;f.hide=1.5;}
   if(f.mareo>=K.max){f.sat=true;f.state='sat';s.stats.mareados++;s.events.push('mareado');s.fx.push({type:'estrellas',x:f.x,y:f.y,t:0,life:1.2});}}

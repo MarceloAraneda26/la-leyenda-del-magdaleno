@@ -1,6 +1,9 @@
 /* Simulación independiente de la campaña publicada. Unidades por segundo. */
 (() => {
   'use strict';
+  const X=typeof window!=='undefined'&&window.MagdalenoExtras;
+  // Resistencia: 3 puntos, uno más con Ruzio y dos más en modo tranquilo.
+  const tope=hero=>(X?X.corazones():3)+(hero==='ruzio'?1:0);
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const C={width:10250,height:540,surface:84,bottom:493,radius:19,
     rocks:[{x:520,y:292,w:190,h:225},{x:1080,y:84,w:94,h:244},{x:1720,y:304,w:240,h:216},{x:2420,y:84,w:110,h:258},{x:3070,y:316,w:220,h:210},{x:3620,y:84,w:125,h:225},
@@ -24,7 +27,7 @@
     const cp=Number.isInteger(saved?.checkpoint)?clamp(saved.checkpoint,0,C.checkpoints.length):0;
     const start=cp?C.checkpoints[cp-1]:{x:130,y:218};
     const pages=Array.isArray(saved?.pages)?[...new Set(saved.pages)].filter(i=>Number.isInteger(i)&&i>=0&&i<C.pages.length):[];
-    return {hero,x:start.x,y:start.y,vx:0,vy:0,hp:3,checkpoint:cp,hasIngredient:!!saved?.hasIngredient&&cp===C.checkpoints.length,
+    return {hero,x:start.x,y:start.y,vx:0,vy:0,hp:tope(hero),max:tope(hero),sano:0,checkpoint:cp,hasIngredient:!!saved?.hasIngredient&&cp===C.checkpoints.length,
       time:0,boost:0,boostCD:0,coteCD:0,calm:0,invincible:0,dir:1,finished:false,
       pages,zone:zoneAt(start.x),logs:C.logs.map(l=>logY(l,0)),enemies:C.divers.map(d=>({x:d.x,y:d.y,stun:0,dir:-1,chase:!!d.chase,active:!d.chase})),events:[]};
   }
@@ -32,7 +35,7 @@
   // Borde superior de un tronco: recorre todo el alto y se detiene un instante en cada extremo.
   function logY(l,time){const k=clamp(Math.sin((time/l.period)*Math.PI*2+l.phase)*1.35,-1,1),top=C.surface-20,bottom=C.bottom-l.h+20;return top+(bottom-top)*(k+1)/2;}
   const LOG_W=46;
-  function hurt(s,push){s.hp--;s.invincible=1.8;s.vx=push*170;s.events.push('hit');if(s.hp<=0)respawn(s);}
+  function hurt(s,push){s.hp--;s.sano=0;s.invincible=1.8;s.vx=push*170;s.events.push('hit');if(s.hp<=0)respawn(s);}
   function obstaclePoints(b){
     const {x,y,w,h}=b;
     return y===C.surface?[[x,y],[x+w,y],[x+w,y+h*.58],[x+w*.8,y+h*.88],[x+w*.47,y+h],[x+w*.19,y+h*.83],[x,y+h*.48]]:
@@ -49,23 +52,25 @@
     return inside;
   }
   function blocked(x,y){return C.rocks.some(b=>x>b.x-C.radius&&x<b.x+b.w+C.radius&&y>b.y-C.radius&&y<b.y+b.h+C.radius&&circlePolygon(x,y,C.radius,obstaclePoints(b)));}
-  function respawn(s){const p=s.checkpoint?C.checkpoints[s.checkpoint-1]:{x:130,y:218};s.x=p.x;s.y=p.y;s.vx=s.vy=0;s.hp=3;s.invincible=2;s.boost=0;for(const e of s.enemies)if(e.chase)e.active=false;s.events.push('respawn');}
+  function respawn(s){const p=s.checkpoint?C.checkpoints[s.checkpoint-1]:{x:130,y:218};s.x=p.x;s.y=p.y;s.vx=s.vy=0;s.max=tope(s.hero);s.hp=s.max;s.sano=0;s.invincible=2;s.boost=0;for(const e of s.enemies)if(e.chase)e.active=false;s.events.push('respawn');}
   function step(s,input,dt){
     s.events=[];if(s.finished)return s;
     dt=clamp(dt,0,1/30);s.time+=dt;
     for(const key of ['boost','boostCD','coteCD','calm','invincible'])s[key]=Math.max(0,s[key]-dt);
     for(const e of s.enemies)e.stun=Math.max(0,e.stun-dt);
+    // Pallo recupera un punto cada 15 segundos sin golpes.
+    if(s.hero==='pallo'&&s.hp<s.max&&(s.sano+=dt)>=15){s.sano=0;s.hp++;s.events.push('respiro');}
     let ix=(input.right?1:0)-(input.left?1:0),iy=(input.down?1:0)-(input.up?1:0);
     const magnitude=Math.hypot(ix,iy);if(magnitude>1){ix/=magnitude;iy/=magnitude;}
     if(ix)s.dir=ix>0?1:-1;
-    if(input.boost&&s.boostCD<=0){s.boost=.36;s.boostCD=2;s.events.push('boost');}
+    if(input.boost&&s.boostCD<=0){s.boost=.36;s.boostCD=s.hero==='pulga'?1.3:2;s.events.push('boost');}
     if(input.cote&&s.coteCD<=0){s.coteCD=10;s.calm=3.2;for(const e of s.enemies)if(Math.abs(e.x-s.x)<700)e.stun=3.2;s.events.push('cote');}
     if(s.boost>0&&magnitude===0)ix=s.dir;
     let fx=0,fy=0;
     // Coté calma las corrientes en contra; la que ayuda a salir sigue igual.
-    for(const c of C.currents)if((s.calm<=0||c.fx>0)&&s.x>c.x&&s.x<c.x+c.w&&s.y>c.y&&s.y<c.y+c.h){fx+=c.fx;fy+=c.fy;}
+    for(const c of C.currents)if((s.calm<=0||c.fx>0)&&s.x>c.x&&s.x<c.x+c.w&&s.y>c.y&&s.y<c.y+c.h){const k=s.hero==='tobi'&&c.fx<0?.5:1;fx+=c.fx*k;fy+=c.fy*k;}
     s.tangled=s.boost<=0&&C.kelp.some(k=>s.x>k.x&&s.x<k.x+k.w&&s.y>k.y&&s.y<k.y+k.h);
-    const extra=s.boost>0?2:s.tangled?.38:1;
+    const extra=s.boost>0?2:s.tangled?(s.hero==='tobi'?.69:.38):1;
     const tx=ix*170*extra+fx,ty=iy*135*extra+fy;
     const smooth=1-Math.exp(-dt*7);s.vx+=(tx-s.vx)*smooth;s.vy+=(ty-s.vy)*smooth;
     const nx=clamp(s.x+s.vx*dt,C.radius,C.width-C.radius);
@@ -85,7 +90,7 @@
       if(s.invincible<=0&&Math.abs(s.x-l.x)<LOG_W/2+C.radius-4&&s.y>s.logs[i]-C.radius+4&&s.y<s.logs[i]+l.h+C.radius-4)hurt(s,s.x>=l.x?1:-1);});
     const zone=zoneAt(s.x);if(zone>s.zone){s.zone=zone;s.events.push('zone');}
     C.pages.forEach((p,i)=>{if(!s.pages.includes(i)&&Math.hypot(s.x-p.x,s.y-p.y)<38){s.pages.push(i);s.events.push('page');}});
-    C.checkpoints.forEach((c,i)=>{if(i+1>s.checkpoint&&s.x>c.x-25){s.checkpoint=i+1;s.hp=3;s.events.push('checkpoint');}});
+    C.checkpoints.forEach((c,i)=>{if(i+1>s.checkpoint&&s.x>c.x-25){s.checkpoint=i+1;s.max=tope(s.hero);s.hp=s.max;s.events.push('checkpoint');}});
     if(!s.hasIngredient&&Math.hypot(s.x-C.ingredient.x,s.y-C.ingredient.y)<48){s.hasIngredient=true;s.events.push('ingredient');}
     if(s.hasIngredient&&Math.hypot(s.x-C.exit.x,s.y-C.exit.y)<62){s.finished=true;s.events.push('finish');}
     return s;

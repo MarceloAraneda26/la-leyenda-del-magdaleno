@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const M=window.Magdaleno,S=window.Etapa5Sim,$=id=>document.getElementById(id),KEY='magdaleno_etapa5_prototipo_v1',A=window.AventuraAudio;
+  const M=window.Magdaleno,S=window.Etapa5Sim,E=window.MagdalenoExtras,$=id=>document.getElementById(id),KEY='magdaleno_etapa5_prototipo_v1',A=window.AventuraAudio;
   const canvas=$('water'),images={},bounds=M.assetBounds||{},held=new Map(),keyHolds=new Set();
   let cine=null,drawer=null,mode='loading',hero=M.campaignHero?.()||'marcelo',sim=S.create(hero),last=0,acc=0,dialog=null,saved=null,toastLeft=0,strokeLeft=.5,bubbleLeft=2,pendingBoost=false,pendingCote=false,loadOK=false;
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,7 +12,7 @@
     const active=['play','paused','dialog','end'].includes(next);$('hud').hidden=!active;$('controls').hidden=next!=='play';$('pause').disabled=next!=='play';
     requestAnimationFrame(()=>drawer?.resize());
   }
-  function select(id){hero=id;document.querySelectorAll('.hero').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hero===id)));}
+  function select(id){hero=id;document.querySelectorAll('.hero').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hero===id)));E.ventaja($('hero-ventaja'),id);}
   const ZONAS=['',' · esquiva al buzo o llama a Coté',' · las algas frenan, el IMPULSO las corta',' · espera el momento de pasar',' · se ve poco: COTÉ alumbra'];
   function toast(message,seconds=3){$('toast').textContent=message;$('toast').hidden=false;$('status').textContent=message;toastLeft=seconds;}
   // Conversaciones como cinemática (src/cinematica.js): los que hablan aparecen en escena.
@@ -23,19 +23,19 @@
   // Igual que en las etapas 6 y 8: se cierra la conversación y sigue lo que venía después.
   function skip(){if(!dialog)return;dialog.index=dialog.lines.length-1;advance();}
   function begin(resume=false){
-    sim=S.create(hero,resume?saved:null);drawer.view.camera=Math.max(0,sim.x-drawer.view.w*.35);acc=0;toastLeft=0;$('toast').hidden=true;
+    sim=S.create(hero,resume?saved:null);drawer.view.camera=Math.max(0,sim.x-drawer.view.w*.35);acc=0;toastLeft=0;$('toast').hidden=true;E.partida(resume);
     if(resume){setMode('play');canvas.focus();return;}
     dialogue([['Chelo','Se acabó la última botella. Si queremos otro Magdaleno, vamos a tener que encontrar la fórmula.'],['Pallo','El cuaderno empieza por el Agua Clara. Recuperamos el recipiente y volvemos a la playita.'],['Coté','Yo me quedo atenta. Si la corriente los frena, me llaman.']],()=>{setMode('play');save();canvas.focus();});
   }
   // Cierre en la playita (narrativa, etapa 5): el cuaderno muestra una dirección de reparto en Parral.
   function finish(){save();A.sfx('victoria');M.aventura?.complete(5,hero);dialogue([['hero','¡Tenemos el Agua Clara! Falta bastante, pero ya empezamos.'],['Coté','Salgan por la bandera. Revisamos el cuaderno en la orilla.'],
     ['Chelo','Se hizo visible una dirección. Un reparto en Parral.'],['Chelo','Mira el weon. Era una receta con misiones secundarias.'],['Pallo','Todavía no tenemos ni la base.'],['Ruzio','Pero tenemos agua.'],['Coté','Y una sola toalla seca. No la agarren todos.']],
-    ()=>{const n=sim.pages.length,all=S.C.pages.length;$('end-pages').textContent=n===all?'¡Cuaderno completo! Encontraste las '+all+' páginas.':`Páginas del cuaderno: ${n} de ${all}.`+(n?'':' Están fuera del camino corto.');$('to-parral').href=M.aventura?M.aventura.href('etapa6.html',hero):'etapa6.html';setMode('end');$('to-parral').focus();});}
+    ()=>{const n=sim.pages.length,all=S.C.pages.length;$('end-pages').textContent=n===all?'¡Cuaderno completo! Encontraste las '+all+' páginas.':`Páginas del cuaderno: ${n} de ${all}.`+(n?'':' Están fuera del camino corto.');E.cerrar({paginas:n});E.mostrar($('end-pages').parentElement,$('end-pages').nextElementSibling);$('to-parral').href=M.aventura?M.aventura.href('etapa6.html',hero):'etapa6.html';setMode('end');$('to-parral').focus();});}
   function resetAtCheckpoint(){S.respawn(sim);sim.events=[];save();setMode('play');canvas.focus();}
   function update(dt){
     if(mode!=='play')return;
     const direction=d=>[...keyHolds].some(code=>keys[code]===d)||[...held.values()].includes(d);
-    S.step(sim,{left:direction('left'),right:direction('right'),up:direction('up'),down:direction('down'),boost:pendingBoost,cote:pendingCote},dt);pendingBoost=pendingCote=false;
+    S.step(sim,{left:direction('left'),right:direction('right'),up:direction('up'),down:direction('down'),boost:pendingBoost,cote:pendingCote},dt);E.tick(dt);pendingBoost=pendingCote=false;
     for(const event of sim.events){
       if(event==='boost')A.sfx('impulso');
       if(event==='checkpoint'){save();A.sfx('checkpoint');toast('Punto de regreso guardado · resistencia recuperada');}
@@ -45,7 +45,8 @@
       if(event==='zone'){A.sfx('checkpoint');toast(S.C.zones[sim.zone].name+ZONAS[sim.zone]);}
       if(event==='page'){save();A.sfx('recoger');toast(`Página del cuaderno · ${sim.pages.length} de ${S.C.pages.length}`);}
       if(event==='chase'){A.sfx('buzo');toast('¡Agua Clara recuperada! Un buzo te sigue: nada hacia la bandera.',4);}
-      if(event==='respawn'){save();A.sfx('daño');toast('De vuelta en el último punto de regreso.');}
+      if(event==='respawn'){save();A.sfx('daño');toast('De vuelta en el último punto de regreso.');E.derrota({parar:()=>setMode('paused'),seguir:()=>{setMode('play');canvas.focus();}});}
+      if(event==='respiro')toast('Pallo respira hondo · recupera un punto de resistencia');
       if(event==='finish')finish();
     }
     // Brazadas al moverse y burbujas cada tanto.
@@ -55,7 +56,7 @@
     reflect();
   }
   function reflect(){
-    $('hero-name').textContent=M.heroes[hero].name;$('health').textContent='♥'.repeat(sim.hp)+'♡'.repeat(3-sim.hp);$('health').setAttribute('aria-label',`Resistencia: ${sim.hp} de 3`);
+    $('hero-name').textContent=M.heroes[hero].name;$('health').textContent='♥'.repeat(sim.hp)+'♡'.repeat(sim.max-sim.hp);$('health').setAttribute('aria-label',`Resistencia: ${sim.hp} de ${sim.max}`);
     $('pages').textContent=`▤ ${sim.pages.length}/${S.C.pages.length}`;$('pages').setAttribute('aria-label',`Páginas del cuaderno: ${sim.pages.length} de ${S.C.pages.length}`);$('progress').value=Math.round(sim.x/S.C.width*100);$('objective').textContent=sim.hasIngredient?'Vuelve a la playita →':'Recupera el Agua Clara →';
     $('boost').disabled=sim.boostCD>0;$('boost').querySelector('small').textContent=sim.boostCD>0?`${Math.ceil(sim.boostCD)} s`:'IMPULSO';
     $('cote').disabled=sim.coteCD>0;$('cote').querySelector('small').textContent=sim.coteCD>0?`${Math.ceil(sim.coteCD)} s`:'COTÉ';
@@ -63,7 +64,7 @@
   function frame(ms){const dt=Math.min(.10,(ms-last)/1000||0);last=ms;if(mode==='play'){acc+=dt;let loops=0;while(acc>=1/60&&loops++<7){update(1/60);acc-=1/60;if(mode!=='play'){acc=0;break;}}}else acc=0;
     drawer?.render(sim,reduceMotion?1/60:dt,mode);A.music(mode==='play'?'agua':mode==='dialog'||mode==='end'?'calma':'');requestAnimationFrame(frame);
   }
-  for(const id of M.order){const button=document.createElement('button');button.className='hero';button.dataset.hero=id;button.type='button';button.setAttribute('aria-pressed',String(hero===id));const img=document.createElement('img');img.src='../assets/'+id+'.png';img.alt='';const name=document.createElement('span');name.textContent=M.heroes[id].name;button.append(img,name);button.onclick=()=>select(id);$('heroes').append(button);}
+  for(const id of M.order){const button=document.createElement('button');button.className='hero';button.dataset.hero=id;button.type='button';button.setAttribute('aria-pressed',String(hero===id));const img=document.createElement('img');img.src='../assets/'+id+'.png';img.alt='';const name=document.createElement('span');name.textContent=M.heroes[id].name;button.append(img,name);button.onclick=()=>select(id);$('heroes').append(button);}select(hero);
   $('sound').onclick=()=>A.toggle();A.onChange(on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');$('sound').querySelector('span').textContent=on?'SONIDO':'SILENCIO';});
   $('start').onclick=()=>{A.init();begin();};$('continue').onclick=()=>{A.init();hero=saved.hero;select(hero);begin(true);};$('pause').onclick=()=>{if(mode==='play'){setMode('paused');$('resume').focus();}};
   $('resume').onclick=()=>{setMode('play');canvas.focus();};$('restart').onclick=resetAtCheckpoint;

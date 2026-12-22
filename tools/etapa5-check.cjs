@@ -74,7 +74,7 @@ assert.equal(S.create('tobi',{checkpoint:2,hasIngredient:true}).hasIngredient,fa
   await page.evaluate(p=>window.etapa5QA.setPosition(p.x,p.y),S.C.exit);await page.waitForFunction(()=>window.etapa5QA.snapshot().mode==='dialog');
   while(await page.evaluate(()=>window.etapa5QA.snapshot().mode)==='dialog')await page.locator('#next').click();await page.waitForFunction(()=>window.etapa5QA.snapshot().mode==='end');
   assert.equal(await page.evaluate(()=>localStorage.getItem('campaign_integrity_test')),'intact');
-  const storageKeys=await page.evaluate(()=>Object.keys(localStorage));assert.deepEqual(storageKeys.sort(),['campaign_integrity_test','magdaleno_aventura_v1','magdaleno_etapa5_prototipo_v1'].sort(),'La prueba escribió en otro guardado.');
+  const storageKeys=await page.evaluate(()=>Object.keys(localStorage));assert.deepEqual(storageKeys.sort(),['campaign_integrity_test','magdaleno_aventura_v1','magdaleno_etapa5_prototipo_v1','magdaleno_medallas_v1','magdaleno_partida_v1'].sort(),'La prueba escribió en otro guardado.');
   assert(/P[áa]ginas del cuaderno: 0 de 6/.test(await page.locator('#end-pages').innerText()),'El cierre no cuenta las páginas.');
   await page.screenshot({path:path.join(out,'04_ingrediente.png')});
   assert.deepEqual(errors,[],'Errores del navegador');

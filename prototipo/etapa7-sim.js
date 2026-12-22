@@ -1,6 +1,7 @@
 /* Royal Rumble: combo desarmado, dos amigos al azar y cinco oleadas. */
 (() => {
  'use strict';
+ const X=typeof window!=='undefined'&&window.MagdalenoExtras,dano=n=>X?X.dano(n):n;
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),heroes=['marcelo','ruzio','pulga','tobi','pallo'];
  const C={width:1120,height:820,cx:560,cy:402,rx:440,ry:300,fountain:{x:560,y:390,r:67},radius:18,
   waves:[5,6,7,8,9],spawnGap:3.2,maxActive:6,
@@ -25,7 +26,7 @@
   if(ch.state==='wind'){ch.t+=dt;e.vx*=.8;e.vy*=.8;if(ch.t<B.wind*B.aim){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;ch.dx=dx/d;ch.dy=dy/d;if(Math.abs(dx)>4)e.face=dx>0?1:-1;}
    if(ch.t>=B.wind){ch.state='run';ch.t=0;ch.hits=[];s.events.push('embestida');}return true;}
   if(ch.state==='run'){ch.t+=dt;e.vx=ch.dx*B.speed;e.vy=ch.dy*B.speed;
-   for(const a of [p,...s.allies.filter(q=>q.rest<=0)])if(!ch.hits.includes(a.id)&&a.inv<=0&&Math.hypot(a.x-e.x,a.y-e.y)<e.r+a.r+16){ch.hits.push(a.id);a.hp=Math.max(0,a.hp-B.hit*(a===p?1:.7));a.inv=a===p?.9:.8;a.hurt=.35;a.vx+=ch.dx*B.knock;a.vy+=ch.dy*B.knock;a.attackAge=-1;if(a!==p&&a.hp<=0){a.rest=4;s.events.push('ally-rest');}s.events.push('hurt');if(a===p)s.events.push('embestida-golpe');}
+   for(const a of [p,...s.allies.filter(q=>q.rest<=0)])if(!ch.hits.includes(a.id)&&a.inv<=0&&Math.hypot(a.x-e.x,a.y-e.y)<e.r+a.r+16){ch.hits.push(a.id);a.hp=Math.max(0,a.hp-(a===p?dano(B.hit):B.hit*.7));a.inv=a===p?.9:.8;a.hurt=.35;a.vx+=ch.dx*B.knock;a.vy+=ch.dy*B.knock;a.attackAge=-1;if(a!==p&&a.hp<=0){a.rest=4;s.events.push('ally-rest');}s.events.push('hurt');if(a===p)s.events.push('embestida-golpe');}
    const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt,f=C.fountain,wall=Math.hypot(nx-f.x,ny-f.y)<f.r+e.r+2?'pileta':ellipse(nx,ny)>.95?'orilla':'';
    if(wall){ch.state='idle';ch.wall=wall;e.vx=-ch.dx*140;e.vy=-ch.dy*140;e.stun=B.stun;e.guard=0;e.vulnerable=B.dazed;e.dazed=B.dazed;e.attackAge=-1;e.chargeCD=B.every;s.bossCrashes=(s.bossCrashes||0)+1;s.fx.push({kind:'crash',x:e.x+ch.dx*e.r,y:e.y+ch.dy*e.r,life:.5,max:.5});s.events.push('choque');}
    else if(ch.t>=B.time){ch.state='idle';e.chargeCD=B.every*.7;e.vx*=.3;e.vy*=.3;}
@@ -104,7 +105,7 @@
    for(const e of s.enemies){const def=e.boss?C.boss:C.rivals[e.type],oldX=e.x,oldY=e.y;e.age+=dt;for(const k of ['cooldown','stun','vulnerable','hit','pushT','dazed'])if(e[k]!==undefined)e[k]=Math.max(0,e[k]-dt);if(e.guard===0&&e.vulnerable<=0)e.guard=e.maxGuard*.6;
     const target=[...actors].sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)*(a===p?.86:1)-Math.hypot(b.x-e.x,b.y-e.y)*(b===p?.86:1))[0],dx=target.x-e.x,dy=target.y-e.y,dist=Math.hypot(dx,dy);if(Math.abs(dx)>4)e.face=dx>0?1:-1;
     if(e.age>.7&&e.stun<=0&&!(e.boss&&bossStep(s,e,dt))){
-     if(e.attackAge>=0){const prev=e.attackAge;e.attackAge+=dt;if(prev<def.wind&&e.attackAge>=def.wind&&dist<84&&target.inv<=0){target.hp=Math.max(0,target.hp-def.damage-(s.wave>=4?2:0));target.inv=target===p?.64:.8;target.hurt=.28;if(target!==p&&target.hp<=0){target.rest=4;target.attackAge=-1;s.events.push('ally-rest');}s.events.push('hurt');}if(e.attackAge>def.wind+.30){e.attackAge=-1;e.cooldown=def.recovery;e.combo=(e.combo+1)%3;}}
+     if(e.attackAge>=0){const prev=e.attackAge;e.attackAge+=dt;if(prev<def.wind&&e.attackAge>=def.wind&&dist<84&&target.inv<=0){target.hp=Math.max(0,target.hp-(target===p?dano(def.damage+(s.wave>=4?2:0)):def.damage+(s.wave>=4?2:0)));target.inv=target===p?.64:.8;target.hurt=.28;if(target!==p&&target.hp<=0){target.rest=4;target.attackAge=-1;s.events.push('ally-rest');}s.events.push('hurt');}if(e.attackAge>def.wind+.30){e.attackAge=-1;e.cooldown=def.recovery;e.combo=(e.combo+1)%3;}}
      else if(dist<71&&e.cooldown<=0)e.attackAge=0;
      else if(dist>56){const flank=e.id%3===0&&dist>125?55:0;steer(e,target.x+(e.face>0?-flank:flank),target.y+flank*.5,def.speed*(1+(s.wave-1)*.035),dt);}
     }

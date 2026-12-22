@@ -1,7 +1,7 @@
 /* Etapa 6 · La última entrega. Interfaz, guardado, diálogos y controles sobre Etapa6Sim. */
 (() => {
  'use strict';
- const M=window.Magdaleno,S=window.Etapa6Sim,D=window.Etapa6Data,E=window.Escenas,A=window.AventuraAudio,$=id=>document.getElementById(id);
+ const M=window.Magdaleno,S=window.Etapa6Sim,D=window.Etapa6Data,E=window.Escenas,A=window.AventuraAudio,X=window.MagdalenoExtras,$=id=>document.getElementById(id);
  const KEY='magdaleno_etapa6_v1',canvas=$('city'),images={},portraits={},held=new Map(),keyHolds=new Set(),qa=new URLSearchParams(location.search).has('qa');
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;
  let cine=null,drawer=null,mode='loading',hero=M.campaignHero?.()||'marcelo',sim=S.create(hero),demo=null,last=0,acc=0,dialog=null,saved=null,toastLeft=0,cartelLeft=0,coteRing=0,slow=0,banner=null,shakeNext=0,focus=null,zanjaSaid=false,pendingCote=false,loadOK=false,scene=null,sceneT=0,bot=false;
@@ -48,7 +48,7 @@
  function showCartel(after){reflect();setMode('cartel');cartelLeft=reduceMotion?1:1.8;cartelAfter=after;}
  let cartelAfter=null;
  function play(){setMode('play');canvas.focus({preventScroll:true});}
- function begin(resume=false){
+ function begin(resume=false){X.partida(!!(resume&&saved&&!saved.completed));
   select(hero);radio=[];radioLeft=0;toastLeft=0;$('toast').hidden=true;
   if(resume&&saved&&!saved.completed){hero=saved.hero;select(hero);sim=S.create(hero,{checkpoint:saved.checkpoint,integrity:saved.integrity});base={...saved.stats};sim.usedAlley=sim.usedAlley||!!saved.usedAlley;drawer.view.ready=false;
    toast(saved.checkpoint===0?'De vuelta en la salida de la montaña.':'De vuelta en el último punto de regreso.');showCartel(play);return;}
@@ -59,17 +59,17 @@
 
  function purchase(){dialogue(D.compra,()=>{S.startChase(sim);save();A.sfx('checkpoint');toast('Protege la caja: llega al estacionamiento junto a la plaza.',4);play();},{place:'PARRAL · ÚLTIMA PARADA'});}
  function finish(){save();M.aventura?.complete(6,hero);A.sfx('victoria');
-  dialogue(D.llegada,()=>{stats();setMode('result');$('result-next').focus({preventScroll:true});},{place:'ESTACIONAMIENTO · JUNTO A LA PLAZA'});}
+  dialogue(D.llegada,()=>{stats();X.cerrar({tiempo:totals().time,carga:Math.round(sim.integrity)});X.mostrar($('stats').parentElement,$('stats').nextElementSibling);setMode('result');$('result-next').focus({preventScroll:true});},{place:'ESTACIONAMIENTO · JUNTO A LA PLAZA'});}
  const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  function stats(){const t=totals(),rows=[['Conductor',M.heroes[hero].name],['Tiempo',clock(t.time)],['Carga',Math.round(sim.integrity)+' %'],['Choques',t.hits],['Ayudas de Coté',t.cote],['Atajo de servicio',sim.usedAlley?'Sí':'No']];
   $('stats').replaceChildren(...rows.flatMap(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;return[dt,dd];}));}
- function lose(){save();const line=D.fallo.find(l=>l[0]===hero)||D.fallo[D.fallo.length-1];$('lost-line').textContent=name(line[0])+': '+line[1];A.sfx('daño');setMode('lost');$('retry').focus({preventScroll:true});}
+ function lose(){save();const line=D.fallo.find(l=>l[0]===hero)||D.fallo[D.fallo.length-1];$('lost-line').textContent=name(line[0])+': '+line[1];A.sfx('daño');setMode('lost');$('retry').focus({preventScroll:true});X.derrota({seguir:()=>$('retry').focus({preventScroll:true})});}
 
  function handle(ev){
   if(ev.startsWith('say:')){const id=ev.slice(4);if(/^(tren|salto|zanja)/.test(id)){urgent(D.radio[id]);return;}queue(id==='conductor'?D.driver[hero]:D.radio[id]);return;}
   switch(ev){
    case 'van-espera':queue(D.radio['van-espera']);break;
-   case 'hit':A.sfx('choque');if(navigator.vibrate&&coarse)try{navigator.vibrate(30);}catch{}break;
+   case 'hit':A.sfx('choque');break;
    case 'bump':A.sfx('lomo');break;
    case 'horn':A.sfx('bocina');break;
    // Momentos de la persecución: cruce del tren y salto del atajo, con cámara lenta breve.
@@ -93,7 +93,7 @@
   }}
  function input(){const has=d=>[...keyHolds].some(c=>KEYS[c]===d)||[...held.values()].includes(d);const brake=has('brake'),auto=$('auto-throttle').checked;
   return{throttle:has('gas')||(auto&&!brake),brake,left:has('left'),right:has('right'),cote:pendingCote};}
- function update(dt){if(mode!=='play')return;const ctl=bot?S.autopilot(sim,dt):input();pendingCote=false;S.step(sim,ctl,dt);
+ function update(dt){if(mode!=='play')return;const ctl=bot?S.autopilot(sim,dt):input();pendingCote=false;S.step(sim,ctl,dt);X.tick(dt);
   for(const ev of sim.events)handle(ev);}
  function reflect(){
   $('hero-name').textContent=M.heroes[hero].name;const v=Math.round(sim.integrity);$('integrity').value=v;$('integrity-text').textContent=v;$('integrity').setAttribute('aria-label',(sim.phase?'Carga':'Furgón')+': '+v+' de 100');

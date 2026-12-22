@@ -18,11 +18,18 @@ function follower(i){const s=S.session,x=S.heroX-83-i*75,distance=s.distance-(S.
 function sky(W,H,d){F(0,0,W,H,'#111e34');const glow=g.createLinearGradient(0,0,0,H*.6);glow.addColorStop(0,'#17213a');glow.addColorStop(.7,'#51445a');glow.addColorStop(1,'#b5836e');g.fillStyle=glow;g.fillRect(0,0,W,H*.6);circle(W*.78,H*.16,20,'#e2c6a0');circle(W*.78-8,H*.16-5,17,'#263047');
  for(let i=0;i<31;i++)F((i*151+51-d*.025+W*10)%W,15+(i*31)%Math.max(20,H*.24),i%6?1:2,1,'#a9b3b7');
  for(let layer=0;layer<2;layer++)for(let i=-1;i<7;i++){const x=i*240-(d*(.035+layer*.028))%240,y=H*.41+layer*H*.04;poly([[x-100,y],[x+10,y-65-layer*15],[x+100,y-28],[x+200,y]],layer?'#394258':'#30354e');}
- for(let i=-1;i<13;i++){const x=i*96-(d*.12)%96,h=25+((i+15)*31)%45;F(x,H*.44-h,82,h,'#354052');F(x+3,H*.44-h+4,76,2,'#666173');for(let j=0;j<4;j++)if((i+j)%3===0)F(x+10+j*17,H*.44-h+12,6,7,'#a48a72');}
+ // Edificios lejanos en dos planos, con ventanas encendidas y tanques en las azoteas.
+ for(let layer=0;layer<2;layer++){const paso=layer?96:74,vel=layer?.16:.08,base=H*(layer?.44:.42);for(let i=-1;i<15;i++){const n=Math.floor(d*vel/paso)+i,x=i*paso-(d*vel)%paso,h=(layer?25:52)+((n+15)*31%45+45)%45,w=paso-(layer?14:6);F(x,base-h,w,h+(layer?0:12),layer?'#354052':'#2b3349');F(x,base-h,3,h,layer?'#475266':'#38415a');if(layer)F(x+3,base-h+4,w-6,2,'#666173');
+  if(((n%4)+4)%4===1){F(x+w*.6,base-h-11,13,9,layer?'#475266':'#38415a');F(x+w*.6+2,base-h-3,2,3,'#2b3349');F(x+w*.6+9,base-h-3,2,3,'#2b3349');}if(((n%5)+5)%5===2){F(x+w*.3,base-h-20,2,20,'#4a5468');F(x+w*.3-1,base-h-22,4,3,'#c9665d');}
+  for(let r=0;r<Math.floor(h/15);r++)for(let j=0;j<4;j++)if((((n*7+r*5+j*3)%5)+5)%5<2)F(x+8+j*(w-12)/4,base-h+11+r*14,layer?6:4,layer?7:5,(n+r+j)%4?(layer?'#c79c69':'#94775f'):'#7fa3ac');}}
 }
 const HOUSE_RATE=1.3;// px por metro; el camino avanza a S.viewScale (2,4) y las casas quedan algo detrás.
-function houses(W,H,d){for(let i=-1;i<9;i++){const index=Math.floor(d*HOUSE_RATE/155)+i,x=i*155-(d*HOUSE_RATE)%155,y=S.roadY(-1.7,x),h=70+Math.abs(index%4)*14;const col=['#5f626e','#6b5961','#526b70','#736651'][Math.abs(index)%4];F(x,y-h,140,h,col);poly([[x-6,y-h],[x+22,y-h-21],[x+113,y-h-21],[x+146,y-h]],'#524657');F(x+9,y-h+7,123,3,'#a38b7b');F(x+16,y-49,36,49,'#2a3549');F(x+20,y-46,28,43,'#3c4f5a');F(x+57,y-55,55,34,'#243247');F(x+61,y-51,47,27,index%3?'#be9b71':'#637d88');F(x+83,y-51,2,27,'#5f5556');if(index%4===0){F(x+4,y-h-10,122,18,'#203d40');text('BUENOS AIRES',x+66,y-h+2,10,'#d6d5b8','center');}
- if(index%2===0){line(x+133,y,x+133,y-130,'#3a3d50',4);line(x+133,y-130,x+107,y-130,'#727176',3);F(x+98,y-129,18,4,'#f4ce91');g.globalAlpha=.06;poly([[x+98,y-125],[x+117,y-125],[x+163,y],[x+60,y]],'#f8d5a4');g.globalAlpha=1;}}
+const TONOS=['#6d6470','#7d665b','#566f72','#7b6e55','#5f6683','#7a5a60'];
+function houses(W,H,d){for(let i=-1;i<9;i++){const index=Math.floor(d*HOUSE_RATE/155)+i,x=i*155-(d*HOUSE_RATE)%155,y=S.roadY(-1.7,x),v=((index%7)+7)%7;
+ // La vereda baja con la calle: el zócalo tapa la diferencia entre los dos extremos de la casa.
+ const y2=S.roadY(-1.7,x+146);F(x,y-4,146,Math.max(4,y2-y+4),'#3a3f4b');M.fachada(g,{x,y,w:146,h:[74,112,88,118,80,104,96][v],p:49,n:index,color:TONOS[((index*5)%6+6)%6]});
+ if(v%3===1)M.arbolCalle(g,x+148,y+3,.62);
+ if(index%2===0){line(x+133,y,x+133,y-130,'#3a3d50',4);line(x+133,y-130,x+107,y-130,'#727176',3);F(x+98,y-129,18,4,'#f4ce91');g.globalAlpha=.16;circle(x+107,y-126,15,'#f8d5a4');g.globalAlpha=.1;poly([[x+98,y-125],[x+117,y-125],[x+163,y],[x+60,y]],'#f8d5a4');g.globalAlpha=1;}}
 }
 function road(W,H,d){const top0=S.roadY(-1.65,0),top1=S.roadY(-1.65,W);poly([[0,top0-9],[W,top1-9],[W,H],[0,H]],'#66646b');poly([[0,top0],[W,top1],[W,H],[0,H]],'#323d50');line(0,top0,W,top1,'#b0a28e',4);line(0,top0+9,W,top1+9,'#4a5062',2);
  for(const lane of [-.5,.5])for(let i=-1;i<W/90+1;i++){const x=i*90-(d*S.viewScale)%90,y=S.roadY(lane,x);line(x,y,x+42,y+S.slope*42,'#c4b28b',2);}

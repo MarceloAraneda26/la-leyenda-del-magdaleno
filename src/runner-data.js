@@ -1,6 +1,6 @@
 /* Etapa 2: tres carriles, cámara frontal, recorrido fijo y llegadas anunciadas. */
 (() => {'use strict';
-const P=window.Parral={length:2500,checkpoints:[0,620,1240,1860],oldCheckpoints:[0,520,1040,1560,2100],saveKey:'magdaleno_parral_v1',saveVersion:2,coteAt:220,shoutDuration:6,shoutCooldown:22};
+const P=window.Parral={length:2500,checkpoints:[0,620,1240,1860],oldCheckpoints:[0,520,1040,1560,2100],saveKey:'magdaleno_parral_v1',saveVersion:2,coteAt:220,shoutDuration:6,shoutCooldown:22,shoutCooldownChelo:16};
 // La niebla gana terreno más rápido a medida que avanza la carrera; sin el ánimo de Coté termina alcanzando al jugador.
 P.fogDecay=distance=>1.5+.65*distance/P.length;
 P.cote={phrase:'¡VAMOS, NO PAREN!',arrival:'Sigan, yo la aguanto.',care:'Tranquilo, estoy contigo. Sigue avanzando.',welcomeCare:'Sigue, yo te cuido. Usa ÁNIMO si vuelve a acercarse.'};
