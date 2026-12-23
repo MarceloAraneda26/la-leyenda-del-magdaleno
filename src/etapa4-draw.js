@@ -313,7 +313,7 @@ S.pita=(g,t,w,h)=>{const p=t%9.5,floor=h-28;const sky=g.createLinearGradient(0,0
  if(held&&D.schoolBody('marcelo')){D.kid(g,cx,floor,{...chelo,only:'body'});D.pita(g,cx-6,floor-34,{dir:1,t,held:true,wag:true,s:1.3});D.kid(g,cx,floor,{...chelo,only:'arms'});}
  else{D.kid(g,cx,floor,chelo);if(held)D.pita(g,cx+32,floor-30,{dir:-1,t,held:true,wag:true,s:1.3});}
  if(p>2.2&&p<3.2)for(const dx of [-110,-55,0])T(g,'!',base+dx,floor-128,22,'#ffe39a');
- if(held&&p<go+1)for(let i=0;i<3;i++){const a=(p-4.4)*1.2+i*.7;T(g,'♥',cx+14+Math.sin(a*3+i)*12,floor-100-((a*30)%46),16,'#e2556a');}
+ if(held&&p<go+1)for(let i=0;i<3;i++){const a=(p-4.4)*1.2+i*.7;T(g,'♥\uFE0E',cx+14+Math.sin(a*3+i)*12,floor-100-((a*30)%46),16,'#e2556a');}
  if(p>4.4&&p<6.4)T(g,'¡PITA!',cx+40,floor-150,22,'#ffe39a');};
 D.scene=function(g,id,t,x,y,w,h,active){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);S[id](g,t,w,h);
  // Tono de recuerdo: cálido y con viñeta.

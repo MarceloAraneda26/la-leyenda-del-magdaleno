@@ -6,30 +6,29 @@
   <meta name="theme-color" content="#0b1530">
   <title>La Leyenda del Magdaleno</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=0.12.1">
-  <link rel="stylesheet" href="menu.css?v=0.12.1">
-  <link rel="stylesheet" href="mobile.css?v=0.12.1">
+  <link rel="stylesheet" href="styles.css?v=0.12.2">
+  <link rel="stylesheet" href="menu.css?v=0.12.2">
+  <link rel="stylesheet" href="mobile.css?v=0.12.2">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script src="src/equipo.js?v=0.12.1"></script><script defer src="src/data.js?v=0.12.1"></script><script defer src="src/extras.js?v=0.12.1"></script>
-  <script defer src="assets/bounds.js?v=0.12.1"></script>
-  <script defer src="src/core.js?v=0.12.1"></script>
-  <script defer src="src/story-data.js?v=0.12.1"></script><script defer src="src/campaign.js?v=0.12.1"></script>
-  <script defer src="src/render.js?v=0.12.1"></script>
-  <script defer src="src/enemies.js?v=0.12.1"></script>
-  <script defer src="src/visuals.js?v=0.12.1"></script>
-  <script defer src="src/powers.js?v=0.12.1"></script>
-  <script defer src="src/melee.js?v=0.12.1"></script>
-  <script defer src="src/cinematica.js?v=0.12.1"></script>
-  <script defer src="src/game.js?v=0.12.1"></script>
-  <script defer src="src/chapter.js?v=0.12.1"></script>
-  <script defer src="src/lanzar.js?v=0.12.1"></script>
-  <script defer src="src/distancia.js?v=0.12.1"></script>
-  <script defer src="src/soundtrack.js?v=0.12.1"></script>
-  <script defer src="src/mobile.js?v=0.12.1"></script>
-  <script defer src="src/mando.js?v=0.12.1"></script><script defer src="src/sonido.js?v=0.12.1"></script>
+    <script src="src/equipo.js?v=0.12.2"></script><script defer src="src/data.js?v=0.12.2"></script><script defer src="src/extras.js?v=0.12.2"></script>
+  <script defer src="assets/bounds.js?v=0.12.2"></script>
+  <script defer src="src/core.js?v=0.12.2"></script>
+  <script defer src="src/story-data.js?v=0.12.2"></script><script defer src="src/campaign.js?v=0.12.2"></script>
+  <script defer src="src/render.js?v=0.12.2"></script>
+  <script defer src="src/enemies.js?v=0.12.2"></script>
+  <script defer src="src/visuals.js?v=0.12.2"></script>
+  <script defer src="src/powers.js?v=0.12.2"></script>
+  <script defer src="src/melee.js?v=0.12.2"></script>
+  <script defer src="src/cinematica.js?v=0.12.2"></script>
+  <script defer src="src/game.js?v=0.12.2"></script>
+  <script defer src="src/chapter.js?v=0.12.2"></script>
+  <script defer src="src/lanzar.js?v=0.12.2"></script>
+  <script defer src="src/distancia.js?v=0.12.2"></script>
+  <script defer src="src/soundtrack.js?v=0.12.2"></script>
+  <script defer src="src/mobile.js?v=0.12.2"></script>
+  <script defer src="src/mando.js?v=0.12.2"></script><script defer src="src/sonido.js?v=0.12.2"></script>
 </head>
 <body>
 <main class="shell">
@@ -44,7 +43,7 @@
       <div id="hero-list" class="amigos" role="group" aria-label="Elegir protagonista"></div><p id="hero-description" class="extras-ventaja" aria-live="polite"></p>
       <div class="acciones"><button id="start-button" class="primary" disabled>CARGANDO…</button><button id="continue-button" class="secondary" hidden>CONTINUAR</button></div>
       <div class="enlaces"><a class="text-button" href="movil.html">Guía</a><a class="text-button" href="trailer.html">Tráiler</a></div>
-      <p class="ayuda"><span class="solo-teclas"><b>← →</b> mover · <b>ESPACIO</b> saltar · <b>↓</b> agacharse · <b>Z</b> arma · <b>X</b> lanzar · <b>V</b> definitiva · <b>E</b> hablar · <b>ESC</b> pausa · <b>M</b> sonido</span><span class="solo-tactil"><b>◀ ▶</b> mover · <b>SALTAR</b> · <b>AGACHA</b> · <b>ARMA</b> golpea · el botón <b>3/5</b> la lanza · el rayo es tu definitiva</span></p>
+      <p class="ayuda"><span class="solo-teclas"><b>← →</b> mover · <b>ESPACIO</b> saltar · <b>↓</b> agacharse · <b>Z</b> arma · <b>X</b> lanzar · <b>V</b> definitiva · <b>E</b> hablar · <b>ESC</b> pausa · <b>M</b> sonido</span><span class="solo-tactil"><b>◀︎ ▶︎</b> mover · <b>SALTAR</b> · <b>AGACHA</b> · <b>ARMA</b> golpea · el botón <b>3/5</b> la lanza · el rayo es tu definitiva</span></p>
       <p id="loading-message" class="ayuda" role="status"></p>
     </div></div>
     <div id="dialogue" class="panel dialogue" hidden><div class="dialogue-portrait"><canvas id="portrait" width="80" height="80"></canvas></div><div class="dialogue-copy"><span id="dialogue-speaker"></span><p id="dialogue-text"></p></div><button id="dialogue-skip" class="text-button story-skip" type="button">Saltar conversación</button><button id="dialogue-next" class="primary dialogue-next">SEGUIR →</button></div>
@@ -53,7 +52,7 @@
     <div id="error-screen" class="capa overlay" hidden><div class="panel"><h2>FALTA UN ARCHIVO</h2><p id="error-message"></p><div class="acciones"><button onclick="location.reload()" class="primary">REINTENTAR</button></div></div></div>
   </section>
   <div class="touch-controls" aria-label="Controles táctiles">
-    <div class="touch-move"><button data-key="ArrowLeft" aria-label="Izquierda">◀</button><button data-key="ArrowRight" aria-label="Derecha">▶</button><button data-key="ArrowDown" data-action="drop" aria-label="Agacharse" hidden>↓<small>AGACHA</small></button></div>
+    <div class="touch-move"><button data-key="ArrowLeft" aria-label="Izquierda"><svg class="flecha" viewBox="4 4 16 16" aria-hidden="true"><path d="M18.5 4v16L5 12z"/></svg></button><button data-key="ArrowRight" aria-label="Derecha"><svg class="flecha" viewBox="4 4 16 16" aria-hidden="true"><path d="M5.5 4v16L19 12z"/></svg></button><button data-key="ArrowDown" data-action="drop" aria-label="Agacharse" hidden>↓<small>AGACHA</small></button></div>
     <div class="touch-actions">
       <button data-key="Space" aria-label="Saltar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 17 16 8l8 9M16 9v17"/></svg><small>SALTAR</small></button>
       <button data-key="KeyZ" aria-label="Ataque con arma"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m9 23 13-13 4-4v8L13 26M8 19l7 7M6 28l5-5"/></svg><small>ARMA</small></button>

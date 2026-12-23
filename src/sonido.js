@@ -23,7 +23,9 @@ window.MagdalenoDialogo=preguntar;
 // Lo que detecta el navegador va primero y destacado: en la mayoría de los casos basta con aceptar.
 function equipo(primero,done){const otro=primero==='telefono'?'computador':'telefono';
  preguntar('¿Dónde vas a jugar?','Así te mostramos los controles que corresponden.',[[primero,NOMBRE[primero],'si '+primero,DETALLE[primero]],[otro,NOMBRE[otro],otro,DETALLE[otro]]],primero,v=>done(EQ.guardar(v)));}
-function sonido(done){preguntar('¿Jugar con sonido?','Tiene música y efectos. Puedes cambiarlo cuando quieras con el botón de sonido.',[['on','SÍ, CON SONIDO','si'],['off','SIN SONIDO','no']],'off',v=>{const a=audio();if(v==='on'&&a.muted)a.toggle();else if(v==='off')try{localStorage.setItem(KEY,'off');}catch{}done();});}
+// En iPhone y iPad el modo silencio del equipo también calla el juego.
+const SILENCIO='standalone' in navigator&&navigator.maxTouchPoints>0?' Si no oyes nada, revisa que el equipo no esté en silencio.':'';
+function sonido(done){preguntar('¿Jugar con sonido?','Tiene música y efectos. Puedes cambiarlo cuando quieras con el botón de sonido.'+SILENCIO,[['on','SÍ, CON SONIDO','si'],['off','SIN SONIDO','no']],'off',v=>{const a=audio();if(v==='on'&&a.muted)a.toggle();else if(v==='off')try{localStorage.setItem(KEY,'off');}catch{}done();});}
 function foco(){document.querySelector('#start:not([disabled]),#start-button:not([disabled]),#runner-start,#scooter-start,#e4-start')?.focus({preventScroll:true});}
 function ask(){
  const fin=recargar=>recargar?location.reload():foco(),luego=recargar=>pending()?sonido(()=>fin(recargar)):fin(recargar);

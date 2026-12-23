@@ -1,10 +1,10 @@
 {
-  "gameVersion": "0.12.1",
+  "gameVersion": "0.12.2",
   "saveSchema": 1,
   "stage2SaveSchema": 2,
   "stage3SaveSchema": 3,
   "stage": "14: las ocho etapas se juegan en vertical, menús unificados y etapas 5, 7 y 8 más livianas",
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "campaignSaveSchema": 1,
   "stage4SaveSchema": 1
 }

@@ -1,6 +1,6 @@
 # La Leyenda del Magdaleno
 
-## Versión móvil 0.12.1 · campaña de ocho etapas
+## Versión móvil 0.12.2 · campaña de ocho etapas
 
 La etapa 4 cierra la leyenda: la botella de la Vieja Califa era falsa y la camanchaca lleva al protagonista a sus recuerdos del colegio. De vuelta en el presente, el equipo completo atraviesa la ciudad contra pasteros y viejas sapas hasta los arcades de Don Mario, donde el último Magdaleno se gana en un PONG. [Jugar la etapa 4](etapa4.html) · [Diseño](ETAPA_4.md).
 
@@ -8,7 +8,7 @@ Los cierres de las etapas 2 y 3 tienen conversaciones con retratos, avance manua
 
 La campaña se juega en orden: **1. El Matahombres de la montaña → 2. El Vecino → 3. La Vieja Califa de El Muñeco → 4. Los arcades de Don Mario**, y luego «La fórmula imposible»: **5. La Balsa → 6. Reparto en Parral → 7. Plaza de Parral → 8. Fórmula del caos**. Completar una etapa desbloquea la siguiente. El menú muestra el progreso y los enlaces directos también respetan los bloqueos. Las etapas desbloqueadas se pueden repetir sin perder acceso a las posteriores.
 
-[Jugar la campaña](index.html?v=0.12.1).
+[Jugar la campaña](index.html?v=0.12.2).
 
 Los desbloqueos se guardan en este navegador y dispositivo, aparte de los puntos de control. Las partidas válidas anteriores se reconocen al actualizar: una partida de etapa 2 conserva el acceso a la 2; una de etapa 3 conserva el acceso a las tres. No se borran las partidas existentes. Si el navegador impide el guardado permanente, se intenta conservar la campaña durante la pestaña.
 
@@ -45,7 +45,7 @@ Funciona en el navegador sin instalar paquetes ni conectarse a servicios externo
 
 Se ha probado en Chrome en Windows, tanto por HTTP local como abriendo el archivo directamente, y en emulación táctil en seis tamaños de pantalla. La evaluación en Safari y Android físicos queda pendiente. Para abrirlo en otro dispositivo utiliza un enlace publicado; 127.0.0.1 del computador no sirve como dirección del juego en el teléfono.
 
-La instalación y el modo sin conexión necesitan HTTPS o localhost. En Android puedes usar INSTALAR cuando el navegador lo ofrece; en iPhone, Compartir → Agregar a pantalla de inicio. El progreso queda en cada navegador y dispositivo. Consulta [la guía móvil](movil.html).
+La instalación y el modo sin conexión necesitan HTTPS o localhost. En Android puedes usar INSTALAR cuando el navegador lo ofrece; en iPhone, Compartir → Agregar a pantalla de inicio (la app parte con el avance en cero, porque guarda aparte de Safari). El progreso queda en cada navegador y dispositivo. Consulta [la guía móvil](movil.html).
 
 ## Controles
 

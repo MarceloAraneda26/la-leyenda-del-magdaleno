@@ -13,7 +13,8 @@
  };
  function init(){if(muted)return;if(!ctx){try{ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.8;const comp=ctx.createDynamicsCompressor();master.connect(comp).connect(ctx.destination);
    const len=ctx.sampleRate*.5;noise=ctx.createBuffer(1,len,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}catch{ctx=null;}}
-  if(ctx?.state==='suspended')ctx.resume().catch(()=>{});}
+  // El iPhone usa además «interrupted», tras una llamada o al cambiar de aplicación.
+  if(ctx&&!['running','closed'].includes(ctx.state))ctx.resume().catch(()=>{});}
  const ready=()=>!muted&&ctx&&ctx.state==='running';
  function tone(f,end,d,type='square',vol=.04,delay=0){if(!ready())return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.02);}
  function hiss(d,freq,vol=.08,delay=0,q=1,type='bandpass'){if(!ready())return;const t=ctx.currentTime+delay,s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+d+.02);}
@@ -68,6 +69,7 @@
  function toggle(){muted=!muted;try{localStorage.setItem(KEY,muted?'off':'on');}catch{}if(!muted){init();}else{theme='';}reflect();}
  function onChange(fn){listeners.push(fn);fn(!muted);}
  // Los navegadores exigen un gesto del usuario antes de sonar.
- for(const ev of ['pointerdown','keydown'])window.addEventListener(ev,init,{passive:true});
+ for(const ev of ['pointerdown','click','keydown'])window.addEventListener(ev,init,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(ctx&&!document.hidden)init();});
  window.Etapa7Audio={sfx,events,music,toggle,onChange,init,get muted(){return muted;}};
 })();

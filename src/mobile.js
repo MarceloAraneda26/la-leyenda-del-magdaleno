@@ -57,7 +57,9 @@
   for(const element of [canvas,document.querySelector('.touch-controls')])element.addEventListener('contextmenu',event=>event.preventDefault());
   let installPrompt;const install=$('install-button');
   function reflectInstall(){install.hidden=!!M.session&&['play','dialogue','paused'].includes(M.state)||matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;}
-  install.onclick=async()=>{if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}else if(M.state==='title'){$('loading-message').textContent='INSTALAR: menú del navegador → Agregar a pantalla de inicio';$('loading-message').style.display='block';}else M.notify('INSTALAR: MENÚ DEL NAVEGADOR · AGREGAR A PANTALLA DE INICIO');};
+  // En iPhone y iPad no hay instalación automática, y la app instalada guarda aparte de Safari.
+  const apple='standalone' in navigator&&navigator.maxTouchPoints>0,comoInstalar=apple?'INSTALAR: toca Compartir → Agregar a pantalla de inicio. La app parte con el avance en cero.':'INSTALAR: menú del navegador → Agregar a pantalla de inicio';
+  install.onclick=async()=>{if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}else if(M.state==='title'){$('loading-message').textContent=comoInstalar;$('loading-message').style.display='block';$('loading-message').scrollIntoView({block:'center'});}else M.notify(apple?'INSTALAR: COMPARTIR · AGREGAR A PANTALLA DE INICIO':'INSTALAR: MENÚ DEL NAVEGADOR · AGREGAR A PANTALLA DE INICIO');};
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;reflectInstall();});window.addEventListener('appinstalled',()=>{install.hidden=true;installPrompt=null;});
   if('serviceWorker' in navigator&&window.isSecureContext&&!new URLSearchParams(location.search).has('qa'))window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
   layout();reflectInstall();

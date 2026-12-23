@@ -19,6 +19,13 @@
  // Los secundarios (src/secundarios.js) traen su propia boca y altura.
  for(const [id,q] of Object.entries(M.secundarios||{})){if(q.boca)BOCA[id]=q.boca;ALTO[id]=q.alto||1;}
  const VOCAL=/[aeiouáéíóúü]/i,LETRA=/[a-zñáéíóúü]/i,ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+ // Safari (iPhone y iPad) no aplica «filter» al dibujar en un lienzo. Ahí el desenfoque se imita pintando en un lienzo chico que
+ // después se agranda suavizado, y el brillo con un velo negro. blur() se mide en píxeles reales del lienzo, por eso cuenta su escala.
+ const FILTRO='filter' in CanvasRenderingContext2D.prototype;const borrosos=[];
+ function difuso(g,W,H,px,luz,pinta){g.save();if(FILTRO){g.filter=`blur(${px}px)`+(luz<1?` brightness(${luz})`:'');pinta(g);g.restore();return;}
+  const q=Math.min(1,Math.abs(g.getTransform().a)/(1+px*1.7)),w=Math.max(1,Math.ceil(W*q)),h=Math.max(1,Math.ceil(H*q)),n=luz<1?0:1,borroso=borrosos[n]=borrosos[n]||document.createElement('canvas');if(borroso.width!==w||borroso.height!==h){borroso.width=w;borroso.height=h;}
+  const o=borroso.getContext('2d');o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,w,h);o.setTransform(w/W,0,0,h/H,0,0);o.imageSmoothingEnabled=false;pinta(o);
+  g.imageSmoothingEnabled=true;g.drawImage(borroso,0,0,W,H);if(luz<1){g.fillStyle=`rgba(0,0,0,${1-luz})`;g.fillRect(0,0,W,H);}g.restore();}
  let css=false;
  function style(){if(css)return;css=true;const s=document.createElement('style');s.textContent=
   '.cine-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}.cine-canvas[hidden]{display:none}'+
@@ -118,7 +125,7 @@
    for(const q of cast)if(q.tx!=null&&q.x!==q.tx)q.x=Math.abs(q.tx-q.x)<.001?q.tx:q.x+(q.tx-q.x)*Math.min(1,dt*5);
    if(camT<1){camT=Math.min(1,camT+dt/.55);const e=ease(camT);for(const k of ['x','y','z'])cam[k]=from[k]+(to[k]-from[k])*e;}
    g.setTransform(c.width/W,0,0,c.height/H,0,0);g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
-   if(opts.background){g.save();if(cam.z>1.25)g.filter=`blur(${Math.min(3,(cam.z-1.2)*2.4).toFixed(1)}px) brightness(.9)`;opts.background(g,W,H,cam,t);g.restore();}
+   if(opts.background){if(cam.z>1.25)difuso(g,W,H,Math.min(3,(cam.z-1.2)*2.4).toFixed(1),.9,q=>opts.background(q,W,H,cam,t));else{g.save();opts.background(g,W,H,cam,t);g.restore();}}
    opts.extras?.(g,W,H,cam,t,P);
    if(opts.style==='narrador'){const id=line?.id,q=id&&o.images?.[id]&&o.bounds?.[id]?{id,x:angosto()?Math.max(.12,52/W):.12,y:.97,h:.36*(ALTO[id]||1),i:0}:null;const keep={...cam};Object.assign(cam,{x:.5,y:.5,z:1});if(q)person(q);else if(id&&busts[id])angosto()?bust(id,{...busts[id],x:(H*.15+8)/W},H*.3):bust(id,{...busts[id],x:.12});Object.assign(cam,keep);}
    else{const lista=Object.entries(busts),chico=angosto();if(chico)for(const [id,b] of lista)retrato(id,b,dt);[...cast].sort((a,b)=>a.y-b.y).forEach(person);if(!chico)for(const [id,b] of lista)bust(id,b);}
@@ -133,5 +140,5 @@
  }
  // Nombre visible a id ('Chelo' → 'marcelo', 'Coté' → 'cote'); deja igual lo que no reconoce.
  function idOf(name){if(!name)return name;const n=String(name).toLowerCase();if(n==='coté'||n==='cote')return'cote';for(const id of HEROES)if(id===n||M.heroes?.[id]?.name?.toLowerCase()===n)return id;return name;}
- M.Cinematica={hook,idOf,BOCA};
+ M.Cinematica={hook,idOf,BOCA,difuso};
 })();

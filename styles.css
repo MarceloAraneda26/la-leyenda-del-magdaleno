@@ -24,6 +24,6 @@ kbd{font:inherit;border:1px solid #394c61;border-bottom-width:2px;border-radius:
 .ending-stats{font-size:14px;font-weight:700;color:var(--acento);margin:12px 0}
 .ficha-notes{font-size:12px;color:#a9bfcb;text-align:left;margin-top:14px;max-height:130px;overflow:auto}.ficha-notes p{margin:8px 0;font-size:12px}
 .touch-controls{display:none;position:absolute;left:12px;right:12px;bottom:10px;justify-content:space-between;z-index:4;pointer-events:none}.touch-controls>div{display:flex;gap:7px}
-.touch-controls button{pointer-events:auto;background:#142739c7;color:#eee2c8;border:1px solid #8ba3b58c;border-radius:10px;width:44px;height:44px;font-weight:800;touch-action:none;user-select:none}.touch-controls button:active{background:#ac8144}
+.touch-controls button{pointer-events:auto;background:#142739c7;color:#eee2c8;border:1px solid #8ba3b58c;border-radius:10px;width:44px;height:44px;font-weight:800;touch-action:none;-webkit-user-select:none;user-select:none}.touch-controls button:active{background:#ac8144}
 @media(pointer:coarse){.touch-controls{display:flex}.game-frame:has(.overlay:not([hidden])) .touch-controls{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

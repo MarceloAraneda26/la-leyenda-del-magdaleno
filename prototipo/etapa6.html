@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082a32">
   <title>Etapa 6 · Reparto en Parral</title>
   <link rel="icon" href="../assets/icon-192.png">
-  <link rel="stylesheet" href="../menu.css?v=0.12.1">
+  <link rel="stylesheet" href="../menu.css?v=0.12.2">
   <link rel="stylesheet" href="etapa5.css">
   <link rel="stylesheet" href="etapa6.css">
   <script src="../src/equipo.js"></script><script defer src="../src/data.js"></script><script defer src="../src/extras.js"></script>
@@ -26,7 +26,7 @@
   <section class="stage" aria-label="Conducción por Parral">
     <canvas id="city" width="960" height="540" tabindex="0" aria-label="Mapa de la ciudad visto desde arriba. Usa las flechas o los controles táctiles para conducir."></canvas>
     <p id="radio" class="radio" aria-live="polite" hidden><img alt=""><span><b></b> <span class="radio-line"></span></span></p>
-    <div class="capa portada overlay" id="title"><div class="panel title-card"><span class="eyebrow">ETAPA 6 · LA FÓRMULA IMPOSIBLE</span><h1>LA ÚLTIMA<br> <em>ENTREGA</em></h1><p class="frase">La base de uva va en un furgón que no se detiene.</p><div id="heroes" class="amigos" role="group" aria-label="Elegir quién conduce"></div><div class="acciones"><button id="start" class="primary" disabled>CARGANDO…</button><button id="continue" class="secondary" hidden>CONTINUAR</button></div><div class="enlaces"></div><label class="option"><input type="checkbox" id="auto-throttle"> Acelerar solo (frena con FRENO)</label><p class="ayuda"><span class="solo-teclas"><b>FLECHAS</b> o <b>W A S D</b> conducir · <b>ESPACIO</b> frena · <b>C</b> llama a Coté · <b>ESC</b> pausa · <b>M</b> sonido</span><span class="solo-tactil"><b>◀ ▶</b> gira · <b>ACELERA</b> y <b>FRENO</b> · <b>COTÉ</b> distrae a los que te persiguen</span></p><p class="error" id="load-error" role="alert" hidden></p></div></div>
+    <div class="capa portada overlay" id="title"><div class="panel title-card"><span class="eyebrow">ETAPA 6 · LA FÓRMULA IMPOSIBLE</span><h1>LA ÚLTIMA<br> <em>ENTREGA</em></h1><p class="frase">La base de uva va en un furgón que no se detiene.</p><div id="heroes" class="amigos" role="group" aria-label="Elegir quién conduce"></div><div class="acciones"><button id="start" class="primary" disabled>CARGANDO…</button><button id="continue" class="secondary" hidden>CONTINUAR</button></div><div class="enlaces"></div><label class="option"><input type="checkbox" id="auto-throttle"> Acelerar solo (frena con FRENO)</label><p class="ayuda"><span class="solo-teclas"><b>FLECHAS</b> o <b>W A S D</b> conducir · <b>ESPACIO</b> frena · <b>C</b> llama a Coté · <b>ESC</b> pausa · <b>M</b> sonido</span><span class="solo-tactil"><b>◀︎ ▶︎</b> gira · <b>ACELERA</b> y <b>FRENO</b> · <b>COTÉ</b> distrae a los que te persiguen</span></p><p class="error" id="load-error" role="alert" hidden></p></div></div>
     <div class="capa overlay cartel" id="cartel" hidden><div class="panel"><span class="eyebrow">ETAPA 6</span><h2>LA ÚLTIMA<br><em>ENTREGA</em></h2><p>Reparto urgente en Parral</p></div></div>
     <div class="capa overlay" id="paused" hidden><div class="panel"><span class="eyebrow">EL MOTOR DESCANSA</span><h2>PAUSA</h2><div class="acciones"><button id="resume" class="primary">SEGUIR</button><button id="restart" class="secondary">VOLVER AL ÚLTIMO PUNTO</button><button id="menu" class="text-button">Volver al menú</button></div></div></div>
     <section class="capa overlay" id="dialog" role="dialog" aria-modal="true" aria-labelledby="speaker" hidden><div class="panel dialog-card"><span class="eyebrow" id="location">PARRAL</span><div class="speaker-row"><img id="portrait" alt="" hidden><h2 id="speaker"></h2></div><p id="line"></p><div class="acciones"><button id="next" class="primary">SEGUIR →</button><button id="skip" class="text-button">Saltar conversación</button></div></div></section>
@@ -36,7 +36,7 @@
     <p id="toast" class="toast" role="status" hidden></p>
   </section>
   <nav id="controls" class="controls drive" aria-label="Controles de conducción" hidden>
-    <div class="steer"><button data-steer="left" aria-label="Girar a la izquierda">◀</button><button data-steer="right" aria-label="Girar a la derecha">▶</button></div>
+    <div class="steer"><button data-steer="left" aria-label="Girar a la izquierda"><svg class="flecha" viewBox="4 4 16 16" aria-hidden="true"><path d="M18.5 4v16L5 12z"/></svg></button><button data-steer="right" aria-label="Girar a la derecha"><svg class="flecha" viewBox="4 4 16 16" aria-hidden="true"><path d="M5.5 4v16L19 12z"/></svg></button></div>
     <div class="actions"><button id="cote" class="action cote" data-tecla="C" aria-label="Llamar a Coté">！<small>COTÉ</small><i class="cooldown" aria-hidden="true"></i></button><button id="brake" class="action brake" data-tecla="ESPACIO" aria-label="Frenar o retroceder">■<small>FRENO</small></button><button id="gas" class="action gas" data-tecla="↑" aria-label="Acelerar">▲<small>ACELERA</small></button></div>
   </nav>
   <p id="status" class="sr-only" aria-live="polite"></p>

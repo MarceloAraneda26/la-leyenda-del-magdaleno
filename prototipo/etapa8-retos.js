@@ -18,7 +18,7 @@
    steps:{meta:'Mira el orden en que aparecen los amigos y repítelo. Son tres rondas: 4, 5 y 6 nombres.',touch:'Los botones con las caras de los amigos.',touchShort:'los botones de los amigos',keys:'Teclas 1 a 6 (el número está en cada botón).',keysShort:'teclas 1 a 6',ojo:'Las caras grises de «¡MIRA ACÁ!» no cuentan. El enmascarado habla encima y en la ronda 3 los botones cambian de lugar.'}},
   ultima:{name:'LA ÚLTIMA RONDA',kind:'pick',how:'Relevo: toca al amigo que aparece antes de que se acabe su barra. Si salen dos, tócalos en orden. Si aparece la máscara, no toques a nadie.',
    steps:{meta:'Toca al amigo que aparece antes de que se acabe su barra amarilla. Hay que lograr 11 de 14 turnos.',touch:'Los botones con las caras de los amigos.',touchShort:'los botones de los amigos',keys:'Teclas 1 a 6 (el número está en cada botón).',keysShort:'teclas 1 a 6',ojo:'Si salen dos, toca primero al 1.º y después al 2.º. Si aparece la máscara, no toques a nadie hasta que se vaya.'}}};
- const ARROW={up:'▲',down:'▼',left:'◀',right:'▶'};
+ const ARROW={up:'↑',down:'↓',left:'←',right:'→'}; // ◀ y ▶ salen como emoji en el iPhone y pierden su color.
  const rng=seed=>{let s=(seed>>>0)||1;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296);};
  const DIRS={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
  const ROOM={techo:'up',suelo:'down',puerta:'left',ventana:'right'};
@@ -136,10 +136,15 @@
  // Enmascarado: sudadera con capucha y máscara. «sitting» lo recorta a la altura de los muslos, para ponerlo detrás de una mesa.
  function enmascarado(g,x,y,h,t=0,sitting=false){const img=M?.images?.enmascarado,b=M?.assetBounds?.enmascarado;if(!img||!b)return;const bob=Math.sin(t*2)*h*.008,k=h*1.17/b.h,alto=sitting?Math.round(b.h*.66):b.h;
   g.save();g.imageSmoothingEnabled=false;g.fillStyle='#00000040';g.beginPath();g.ellipse(x,y,b.w*k*.4,h*.05,0,0,7);g.fill();g.drawImage(img,b.x,b.y,b.w,alto,x-b.w*k/2,y-(sitting?h*.1:0)-alto*k+(sitting?bob:0),b.w*k,alto*k);g.restore();}
- function hero(g,id,x,y,h,opt={}){const img=M?.images?.[id],b=M?.assetBounds?.[id];if(!img||!b)return;const w=b.w*h/b.h;g.save();g.imageSmoothingEnabled=false;g.translate(x,y);if(opt.rot)g.rotate(opt.rot);if(opt.flip)g.scale(-1,1);if(opt.gray)g.filter='grayscale(1) brightness(.6)';g.drawImage(img,b.x,b.y,b.w,b.h,-w/2,-h,w,h);g.restore();}
+ // Sprite en gris y oscuro (caras que no cuentan o que ya salieron). Se arma una vez con modos de fusión: Safari no aplica «filter» en un
+ // lienzo y las caras quedarían a color, iguales a las que sí cuentan.
+ const grises={};
+ function enGris(id,b){if(grises[id])return grises[id];const c=document.createElement('canvas'),q=c.getContext('2d');c.width=b.w;c.height=b.h;const pon=()=>q.drawImage(M.images[id],b.x,b.y,b.w,b.h,0,0,b.w,b.h);
+  pon();q.globalCompositeOperation='saturation';q.fillStyle='#808080';q.fillRect(0,0,b.w,b.h);q.globalCompositeOperation='multiply';q.fillStyle='#8c8c8c';q.fillRect(0,0,b.w,b.h);q.globalCompositeOperation='destination-in';pon();return grises[id]=c;}
+ function hero(g,id,x,y,h,opt={}){const img=M?.images?.[id],b=M?.assetBounds?.[id];if(!img||!b)return;const w=b.w*h/b.h;g.save();g.imageSmoothingEnabled=false;g.translate(x,y);if(opt.rot)g.rotate(opt.rot);if(opt.flip)g.scale(-1,1);g.drawImage(img,b.x,b.y,b.w,b.h,-w/2,-h,w,h);g.restore();}
  function face(g,id,x,y,size,opt={}){const img=M?.images?.[id],b=M?.assetBounds?.[id];g.save();g.fillStyle=opt.bg||'#173f47';g.fillRect(x-size/2,y-size/2,size,size);
-  if(img&&b){g.imageSmoothingEnabled=false;if(opt.gray)g.filter='grayscale(1) brightness(.55)';const side=Math.min(b.w,b.h)*.92;g.drawImage(img,b.x+(b.w-side)/2,b.y,side,side,x-size/2,y-size/2,size,size);}
-  if(opt.ring){g.filter='none';g.strokeStyle=opt.ring;g.lineWidth=Math.max(3,size*.06);g.strokeRect(x-size/2,y-size/2,size,size);}g.restore();}
+  if(img&&b){g.imageSmoothingEnabled=false;const side=Math.min(b.w,b.h)*.92,[src,sx,sy]=opt.gray?[enGris(id,b),0,0]:[img,b.x,b.y];g.drawImage(src,sx+(b.w-side)/2,sy,side,side,x-size/2,y-size/2,size,size);}
+  if(opt.ring){g.strokeStyle=opt.ring;g.lineWidth=Math.max(3,size*.06);g.strokeRect(x-size/2,y-size/2,size,size);}g.restore();}
  function bottle(g,x,y,h,level,color='#7ee0c8'){g.save();g.translate(x,y);const w=h*.34;g.fillStyle='#ffffff22';g.strokeStyle='#d8f3ea';g.lineWidth=2;g.beginPath();g.rect(-w/2,-h*.72,w,h*.72);g.moveTo(-w*.18,-h*.72);g.rect(-w*.18,-h,w*.36,h*.28);g.fill();g.stroke();
   g.fillStyle=color;const lh=h*.68*Math.max(0,Math.min(1,level));g.fillRect(-w/2+3,-lh-3,w-6,lh);g.fillStyle='#ffffff55';g.fillRect(-w/2+5,-h*.68,4,h*.6);g.restore();}
  function backdrop(g,w,h,t){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a1636');gr.addColorStop(1,'#120b18');g.fillStyle=gr;g.fillRect(0,0,w,h);

@@ -1,5 +1,19 @@
 # Cambios de versión
 
+## 0.12.2: Arreglos para iPhone y iPad · 23 de diciembre de 2026
+
+Revisión del código contra lo que Safari admite. Son correcciones deducidas del código y de su documentación: falta confirmarlas en un equipo real.
+
+- **Botones que se mantienen apretados:** ya no debería aparecer la lupa ni el menú «Copiar» sobre los controles en ninguna etapa.
+- **Sonido:** se retoma después de una llamada o de cambiar de aplicación. Antes la etapa podía quedar muda. La pregunta de sonido recuerda revisar el modo silencio.
+- **Etapas 5 a 8:** deslizar hacia abajo ya no hace rebotar la página, que en Safari podía recargar la etapa.
+- **Etapa 8, brindis:** las caras que no cuentan se ven grises también en Safari, donde salían a color.
+- **Etapa 7:** el fondo de la conversación se ve desenfocado también en Safari.
+- **Flechas de los botones:** son dibujos, porque como carácter el iPhone las muestra como emoji.
+- **App instalada:** se quita el estilo de barra de estado que dejaba una franja vacía al pie. Quien ya la instaló verá el arreglo solo si borra el ícono y lo agrega de nuevo, pero eso borra el avance guardado en la app: conviene hacerlo al terminar la campaña.
+- **INSTALAR** da en iPhone y iPad la indicación correcta (Compartir) y avisa que la app parte con el avance en cero. En pantallas chicas el aviso ahora queda a la vista, también en Android. `movil.html` explica además que Safari puede borrar el avance tras siete días sin jugar.
+- Prueba nueva `tools/safari-check.cjs`: imita en Chrome las diferencias de Safari en las ocho etapas.
+
 ## 0.12.1: Etapa 5 más liviana · 22 de diciembre de 2026
 
 - **Etapa 5:** de 0,86 a 0,35 MB. Las cinco láminas de nado pasan a WebP sin pérdida y un solo lado; el otro se arma en espejo al cargar. El dibujo es idéntico, píxel por píxel, hacia los dos lados.

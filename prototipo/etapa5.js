@@ -56,7 +56,7 @@
     reflect();
   }
   function reflect(){
-    $('hero-name').textContent=M.heroes[hero].name;$('health').textContent='♥'.repeat(sim.hp)+'♡'.repeat(sim.max-sim.hp);$('health').setAttribute('aria-label',`Resistencia: ${sim.hp} de ${sim.max}`);
+    $('hero-name').textContent=M.heroes[hero].name;$('health').textContent='♥\uFE0E'.repeat(sim.hp)+'♡'.repeat(sim.max-sim.hp);$('health').setAttribute('aria-label',`Resistencia: ${sim.hp} de ${sim.max}`);
     $('pages').textContent=`▤ ${sim.pages.length}/${S.C.pages.length}`;$('pages').setAttribute('aria-label',`Páginas del cuaderno: ${sim.pages.length} de ${S.C.pages.length}`);$('progress').value=Math.round(sim.x/S.C.width*100);$('objective').textContent=sim.hasIngredient?'Vuelve a la playita →':'Recupera el Agua Clara →';
     $('boost').disabled=sim.boostCD>0;$('boost').querySelector('small').textContent=sim.boostCD>0?`${Math.ceil(sim.boostCD)} s`:'IMPULSO';
     $('cote').disabled=sim.coteCD>0;$('cote').querySelector('small').textContent=sim.coteCD>0?`${Math.ceil(sim.coteCD)} s`:'COTÉ';

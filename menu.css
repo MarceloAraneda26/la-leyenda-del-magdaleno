@@ -4,6 +4,10 @@
  * La disposición propia de cada etapa (marcadores, botones de juego, recibo, estadísticas) sigue en su hoja. */
 :root{--ink:#f0e9d9;--muted:#a9bac9;--suave:#c6d4dc;--amber:#edb55b;--teal:#48cbb4;--line:#30475a;--panel:#12283a;--night:#081725;
  --acento:#62d3bd;--foco:#8fe3d0;--radio:3px;--cabecera:48px;--barra:#0b1828;--letra:'Segoe UI',system-ui,sans-serif}
+/* El iPhone agranda los párrafos en horizontal si no se le indica. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Flechas de los botones: como carácter, el iPhone las muestra como emoji. */
+button>svg.flecha{display:block;width:.85em;height:.85em;margin:auto;fill:currentColor;stroke:none;pointer-events:none}
 html[data-campaign-stage="1"]{--acento:#9cc3f0}html[data-campaign-stage="2"]{--acento:#b7cbd6}html[data-campaign-stage="3"]{--acento:#f2a882}html[data-campaign-stage="4"]{--acento:#dcaee0}
 html[data-campaign-stage="5"]{--acento:#62cfe0}html[data-campaign-stage="6"]{--acento:#8fdca0}html[data-campaign-stage="7"]{--acento:#c9de7c}html[data-campaign-stage="8"]{--acento:#5fe3c0}
 @media(orientation:landscape) and (max-height:500px){:root{--cabecera:44px}}
