@@ -1,13 +1,13 @@
-/* Láminas livianas de las etapas 7 y 8: WebP sin pérdida y un solo lado por personaje.
+/* Láminas livianas de las etapas 5, 7 y 8: WebP sin pérdida y un solo lado por personaje.
  * El lado izquierdo de cada lámina PNG es el espejo exacto del derecho, cuadro por cuadro; aquí se comprueba píxel por píxel
  * y, si alguna vez dejara de serlo, la herramienta se detiene en vez de perder un dibujo. El juego voltea al dibujar.
  * Los PNG originales no se modifican. Anota las rutas en los manifiestos (campo «livianas»), de donde las toman
- * etapa7-sprites.js, etapa8.js y tools/aventura-archivos.cjs. Necesita ffmpeg con libwebp.
+ * etapa7-sprites.js, etapa8.js, movimiento-v2/swim.js y tools/aventura-archivos.cjs. Necesita ffmpeg con libwebp.
  * Uso: node tools/prepare-laminas-webp.cjs   (después: node tools/aventura-sw.cjs) */
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
 const proto=path.join(__dirname,'..','prototipo'),F=256;
 const PACKS=[{dir:'combate-assets-v1',name:'MAGDALENO_COMBAT_ASSETS',groups:m=>({combate:Object.fromEntries(Object.entries(m.characters).map(([id,c])=>[id,c.atlases]))})},
- {dir:'movimiento-v2',name:'MAGDALENO_MOTION_V2',groups:m=>({sets:m.sets,rivals:m.rivals,powers:m.powers})}];
+ {dir:'movimiento-v2',name:'MAGDALENO_MOTION_V2',groups:m=>({sets:m.sets,rivals:m.rivals,powers:m.powers,swim:m.swim})}];
 const ffmpeg=args=>execFileSync('ffmpeg',['-v','error','-y',...args],{maxBuffer:1<<28});
 const pixels=file=>ffmpeg(['-i',file,'-f','rawvideo','-pix_fmt','rgba','-']);
 // Dos píxeles son iguales si coinciden en color y alfa; bajo un alfa cero el color no se ve.

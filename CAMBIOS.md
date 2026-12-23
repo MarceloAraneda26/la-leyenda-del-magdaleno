@@ -1,5 +1,11 @@
 # Cambios de versión
 
+## 0.12.1: Etapa 5 más liviana · 22 de diciembre de 2026
+
+- **Etapa 5:** de 0,86 a 0,35 MB. Las cinco láminas de nado pasan a WebP sin pérdida y un solo lado; el otro se arma en espejo al cargar. El dibujo es idéntico, píxel por píxel, hacia los dos lados.
+- Si falla la descarga de una lámina de nado, se pide otra vez.
+- `tools/peso-check.cjs` cubre también la etapa 5: peso, dibujo hacia los dos lados, reintento y partida sin conexión.
+
 ## 0.12.0: En vertical, menús iguales y etapas 7 y 8 más livianas · 22 de diciembre de 2026
 
 - **Las ocho etapas se juegan con el teléfono en vertical.** Las etapas 1 a 4 ya no piden girarlo. Cada una acomoda la cámara, el marcador y los botones, y deja ver los obstáculos con la misma anticipación que en horizontal o más. Girar a mitad de partida la deja en pausa y la conserva. El juego instalado tampoco fuerza la horizontal.

@@ -6,13 +6,13 @@ const root=path.resolve(__dirname,'..'),proto=path.join(root,'prototipo');
 const PAGES=['etapa5.html','etapa6.html','etapa7.html','etapa8.html'];
 const MANIFESTS={'movimiento-v2/manifest.js':'MAGDALENO_MOTION_V2','combate-assets-v1/manifest.js':'MAGDALENO_COMBAT_ASSETS'};
 
-// Láminas que usa el juego: las livianas (WebP de un solo lado, etapas 7 y 8) y las de nado (PNG, etapa 5).
-// Los PNG de combate y movimiento de los que salen quedan en el proyecto como originales y no se publican.
+// Láminas que usa el juego: las livianas (WebP de un solo lado, etapas 5, 7 y 8).
+// Los PNG de combate, movimiento y nado de los que salen quedan en el proyecto como originales y no se publican.
 function manifestImages(file,name){
  const box={window:{}};vm.runInNewContext(fs.readFileSync(path.join(proto,file),'utf8'),box);const data=box.window[name],found=new Set();
  if(!data.livianas)throw new Error('Faltan las láminas livianas en '+file+': node tools/prepare-laminas-webp.cjs');
  (function walk(v){if(typeof v==='string'){if(/^laminas\/[^/]+\.(png|webp)$/.test(v))found.add(path.posix.join(path.posix.dirname(file),v));return;}
-  if(v&&typeof v==='object')Object.values(v).forEach(walk);})([data.livianas,data.swim]);
+  if(v&&typeof v==='object')Object.values(v).forEach(walk);})(data.livianas);
  return[...found];
 }
 
