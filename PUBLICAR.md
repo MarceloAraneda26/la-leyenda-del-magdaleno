@@ -11,6 +11,8 @@ El juego es una web estática. No necesita base de datos, cuentas de jugadores n
 
 El archivo `.github/workflows/pages.yml` prepara `dist` y publica únicamente la web. Las rutas de imágenes, vídeo, scripts y el modo sin conexión son relativas para funcionar también dentro del nombre del repositorio.
 
+El flujo tiene dos trabajos: `paquete` prepara la web y `deploy` la publica, con hasta tres intentos porque GitHub a veces tarda en mostrar el paquete recién subido. Si aun así falla, usa **Re-run failed jobs** y no **Re-run all jobs**, que sube un segundo paquete y puede fallar por duplicado. Mientras tanto, el sitio sigue con la versión anterior.
+
 GitHub Pages está disponible con GitHub Free para repositorios públicos. También existe en repositorios privados con planes compatibles. Fuente: [documentación de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 ## Vercel
