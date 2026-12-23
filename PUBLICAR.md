@@ -13,6 +13,8 @@ El archivo `.github/workflows/pages.yml` prepara `dist` y publica únicamente la
 
 El flujo tiene dos trabajos: `paquete` prepara la web y `deploy` la publica, con hasta tres intentos porque GitHub a veces tarda en mostrar el paquete recién subido. Si aun así falla, usa **Re-run failed jobs** y no **Re-run all jobs**, que sube un segundo paquete y puede fallar por duplicado. Mientras tanto, el sitio sigue con la versión anterior.
 
+El paquete lleva una marca de edición en las páginas y en `sw.js`, además de la huella de cada archivo (`tools/edicion.cjs`). Por eso esos archivos publicados no son idénticos a los del repositorio: para comparar el sitio, arma antes el paquete con `node tools/build-web.cjs <carpeta>`.
+
 GitHub Pages está disponible con GitHub Free para repositorios públicos. También existe en repositorios privados con planes compatibles. Fuente: [documentación de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 ## Vercel

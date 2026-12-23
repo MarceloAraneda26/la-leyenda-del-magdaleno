@@ -3,7 +3,7 @@
  * - Sin «filter» en el lienzo: las caras grises del brindis siguen grises y la conversación de la plaza se dibuja sin errores.
  * - Sonido detenido por el sistema («interrupted»): vuelve al tocar la pantalla en las ocho etapas.
  * - Etapas sin desplazamiento de página, flechas visibles y centradas, e indicación de instalar para iPhone.
- * Uso: node tools/safari-check.cjs */
+ * Uso: node tools/safari-check.cjs (con MAGDALENO_MOTOR=webkit corre en el motor de Safari; el de Windows no tiene sonido y esa parte se omite) */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('./browser.cjs'),prime=require('./campaign-fixture.cjs');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'qa','safari'),base=process.env.MAGDALENO_TEST_URL||'http://127.0.0.1:4173';fs.mkdirSync(out,{recursive:true});
@@ -17,9 +17,9 @@ assert(!/black-translucent/.test(lee('index.html')),'black-translucent deja una 
 (async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'}),errors=[],result={};
  const abrir=async(n,{w=390,h=844,sonido=false,densidad=1}={})=>{const context=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:densidad,isMobile:true,hasTouch:true,serviceWorkers:'block'}),page=await context.newPage();await prime(page,8);
   page.on('pageerror',e=>errors.push(`Etapa ${n}: ${e.message}`));page.on('console',m=>{if(m.type()==='error')errors.push(`Etapa ${n}: ${m.text()}`);});
-  await page.addInitScript(sonido=>{delete CanvasRenderingContext2D.prototype.filter;Object.defineProperty(Navigator.prototype,'standalone',{configurable:true,get:()=>false});if(sonido)localStorage.setItem('magdaleno_sound_v1','on');
+  await page.addInitScript(sonido=>{delete CanvasRenderingContext2D.prototype.filter;Object.defineProperty(Navigator.prototype,'standalone',{configurable:true,get:()=>false});if(!navigator.maxTouchPoints)Object.defineProperty(Navigator.prototype,'maxTouchPoints',{configurable:true,get:()=>5});if(sonido)localStorage.setItem('magdaleno_sound_v1','on');
    // El sistema detiene el sonido cuando la prueba lo pide; resume() lo devuelve.
-   window.__audio={corte:false,llamadas:0};const P=BaseAudioContext.prototype,estado=Object.getOwnPropertyDescriptor(P,'state').get,resume=AudioContext.prototype.resume;
+   window.__audio={corte:false,llamadas:0};if(!window.AudioContext)return;const P=BaseAudioContext.prototype,estado=Object.getOwnPropertyDescriptor(P,'state').get,resume=AudioContext.prototype.resume;
    Object.defineProperty(P,'state',{configurable:true,get(){return __audio.corte?'interrupted':estado.call(this);}});AudioContext.prototype.resume=function(){if(__audio.corte){__audio.llamadas++;__audio.corte=false;}return resume.call(this);};},sonido);
   await page.goto(`${base}/${PAG(n)}?qa=1`);await page.waitForFunction(s=>{const b=document.querySelector(s);return b&&!b.disabled;},PARTIR[n],{timeout:60000});return{context,page};};
  try{
@@ -30,9 +30,9 @@ assert(!/black-translucent/.test(lee('index.html')),'black-translucent deja una 
    assert((fijo.html==='hidden'||fijo.html==='visible'&&fijo.body==='hidden')&&fijo.sobra<=1,`Etapa ${n}: la página se puede desplazar en Safari: ${JSON.stringify(fijo)}`);
    // 3. Sonido interrumpido: el siguiente toque lo retoma.
    await page.locator(PARTIR[n]).tap();await page.waitForTimeout(400);
-   await page.evaluate(()=>{__audio.corte=true;__audio.llamadas=0;});await page.evaluate(()=>document.body.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+   if(await page.evaluate(()=>!!window.AudioContext)){await page.evaluate(()=>{__audio.corte=true;__audio.llamadas=0;});await page.evaluate(()=>document.body.dispatchEvent(new MouseEvent('click',{bubbles:true})));
    assert(await page.evaluate(()=>__audio.llamadas)>0,`Etapa ${n}: el sonido no vuelve al tocar tras una llamada.`);
-   await page.evaluate(()=>{__audio.corte=true;__audio.llamadas=0;document.dispatchEvent(new Event('visibilitychange'));});assert(await page.evaluate(()=>__audio.llamadas)>0,`Etapa ${n}: el sonido no vuelve al regresar a la página.`);
+   await page.evaluate(()=>{__audio.corte=true;__audio.llamadas=0;document.dispatchEvent(new Event('visibilitychange'));});assert(await page.evaluate(()=>__audio.llamadas)>0,`Etapa ${n}: el sonido no vuelve al regresar a la página.`);}else result.sonido='omitido: el motor no tiene AudioContext';
    // 4. Flechas dibujadas: con tamaño, centradas en su botón y sin tapar el toque.
    const flechas=await page.evaluate(()=>[...document.querySelectorAll('svg.flecha')].map(s=>{for(let e=s;e;e=e.parentElement){e.hidden=false;if(getComputedStyle(e).display==='none')e.style.setProperty('display','block','important');}const a=s.getBoundingClientRect(),p=s.firstElementChild.getBoundingClientRect(),b=s.parentElement.getBoundingClientRect(),c=getComputedStyle(s);return{w:a.width,figura:Math.min(p.width,p.height)/parseFloat(getComputedStyle(s.parentElement).fontSize),dx:Math.abs(a.x+a.width/2-b.x-b.width/2),dy:Math.abs(a.y+a.height/2-b.y-b.height/2),toque:c.pointerEvents,relleno:c.fill};}));
    assert.equal(flechas.length,n===3?0:2,`Etapa ${n}: faltan flechas.`);

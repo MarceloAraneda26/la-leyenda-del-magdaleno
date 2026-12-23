@@ -15,4 +15,5 @@ const simular9=process.env.MAGDALENO_ETAPA9==='simular';
 if(aventura.etapa9Publica()&&!aventura.etapa9ConCancion())throw new Error('La etapa 9 está marcada como publicada, pero el guion sigue con la pista de prueba (prototipo/etapa9-guion.js).');
 if(aventura.etapa9Publica()||simular9){for(const file of aventura.etapa9Files())copy(file);
  if(simular9){const data=path.join(output,'src/data.js');fs.writeFileSync(data,fs.readFileSync(data,'utf8').replace(/^M\.etapa9Publica=false;/m,'M.etapa9Publica=true;'));}}
-fs.writeFileSync(path.join(output,'.nojekyll'),'');console.log('Web estática preparada en '+output);
+const edicion=require('./edicion.cjs').marcaPaquete(output);
+fs.writeFileSync(path.join(output,'.nojekyll'),'');console.log('Web estática preparada en '+output+' (edición '+edicion+')');

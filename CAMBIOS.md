@@ -1,5 +1,14 @@
 # Cambios de versión
 
+## 0.12.3: Señal débil · 23 de diciembre de 2026
+
+- **Con mala señal el juego abre igual.** Si ya se guardó en el equipo y la red no responde en 3 segundos, usa la copia guardada. Antes esperaba sin límite: en la prueba, más de un minuto sin abrir; ahora, unos 3,4 segundos.
+- Sin conexión también abre antes donde el sistema demora en avisar que no hay red.
+- Con buena señal nada cambia: se sigue viendo siempre lo último publicado. Cada publicación lleva una marca (`tools/edicion.cjs`, la pone `tools/build-web.cjs`) y cada página recuerda de cuál salió, así nunca se combina con archivos guardados de otra mientras haya red, aunque no cambie el número de versión.
+- La copia guardada ya no puede quedar con archivos de otra publicación: el paquete lleva la huella de cada archivo y solo se guarda lo que coincide.
+- Prueba nueva `tools/senal-check.cjs`: red que no contesta, red que se corta a medio archivo, señal que vuelve, publicación nueva, archivos atrasados al instalar, página abandonada, almacenamiento con fallas y service worker reiniciado.
+- Las pruebas pueden correr en el motor de Safari con `MAGDALENO_MOTOR=webkit` (`tools/webkit.cjs`).
+
 ## 0.12.2: Arreglos para iPhone y iPad · 23 de diciembre de 2026
 
 Revisión del código contra lo que Safari admite. Son correcciones deducidas del código y de su documentación: falta confirmarlas en un equipo real.

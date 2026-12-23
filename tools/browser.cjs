@@ -4,4 +4,5 @@ const candidates=[process.env.MAGDALENO_PLAYWRIGHT,'playwright',path.join(os.hom
 let library;
 for(const candidate of candidates){try{library=require(candidate);break}catch{}}
 if(!library)throw new Error('Las pruebas necesitan Playwright. Instálalo en el entorno de desarrollo o define MAGDALENO_PLAYWRIGHT con su ruta.');
-module.exports=library;
+// MAGDALENO_MOTOR=webkit corre las mismas pruebas en el motor de Safari.
+module.exports=process.env.MAGDALENO_MOTOR==='webkit'?require('./webkit.cjs')(library):library;
