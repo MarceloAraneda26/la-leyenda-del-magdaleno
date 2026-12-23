@@ -24,16 +24,16 @@ meter.formula::-webkit-meter-optimum-value{background:#7ee0c8}
 .friends button{width:60px;min-height:72px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#173f45;font-size:12px}
 .friends button img{width:44px;height:44px;object-fit:cover;object-position:top;image-rendering:pixelated}
 .friends canvas{width:44px;height:44px;image-rendering:pixelated}
-.reto-prompt{position:absolute;left:50%;top:12px;transform:translateX(-50%);margin:0;padding:8px 16px;background:#0b1e22e8;border:1px solid #ffe28a80;border-radius:10px;font-weight:800;color:#ffe28a;text-align:center;max-width:92%;pointer-events:none}
+.reto-prompt{position:absolute;left:50%;top:12px;transform:translateX(-50%);margin:0;padding:8px 16px;background:#0b1b29eb;border:1px solid #edb55b;border-radius:var(--radio);font-weight:800;color:#ffe28a;text-align:center;width:max-content;max-width:92%;pointer-events:none}
 .flash-ok{animation:ok .3s}.flash-bad{animation:bad .3s}
 @keyframes ok{from{box-shadow:inset 0 0 0 6px #5fe39a}to{box-shadow:none}}@keyframes bad{from{box-shadow:inset 0 0 0 6px #ff6a5a}to{box-shadow:none}}
 /* Teléfono vertical: barras en una línea y solo las fichas pendientes, para dejar más vista libre. */
-@media (max-width:520px){.hud{grid-template-columns:1fr;gap:4px}.hud>div{flex-wrap:nowrap;gap:6px}meter{width:58px}.meter-label{font-size:12px;letter-spacing:.5px}.hud #objective{text-align:left;font-size:12px;margin:0}.items .chip:not(.pending):not(.key){display:none}.chapter{font-size:12px;letter-spacing:.6px}}
+@media (max-width:520px){.hud{grid-template-columns:1fr;gap:4px}.hud>div{flex-wrap:nowrap;gap:6px}meter{width:58px}.meter-label{font-size:12px;letter-spacing:.5px}.hud #objective{text-align:left;font-size:12px;margin:0}.items .chip:not(.pending):not(.key){display:none}}
 @media (max-width:520px){.controls.shooter{padding-left:12px;padding-right:12px;gap:8px}.stick{width:112px;height:112px}.shooter .action{width:54px;min-height:66px;font-size:24px}.shooter .actions{gap:5px}.fire{width:78px!important;min-height:78px!important}.friends button{width:52px}.friends button img,.friends canvas{width:38px;height:38px}}
 @media (max-width:380px){.stick{width:100px;height:100px}.knob{width:46px;height:46px;margin:-23px 0 0 -23px}.shooter .action{width:50px;min-height:64px;font-size:22px}.shooter .actions{gap:5px}.fire{width:70px!important;min-height:70px!important}}
 @media (orientation:landscape) and (max-height:550px){
  .stick{width:112px;height:112px;pointer-events:auto}.fire{width:80px!important;min-height:80px!important}
- .controls.reto{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#082a3299);padding:4px 12px calc(4px + var(--safe-bottom))}
+ .controls.reto{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#0b182899);padding:4px 12px calc(4px + var(--safe-bottom))}
  .reto-pad .big{min-height:60px}.reto-pad.dirs{grid-template-rows:repeat(2,48px)}.reto-pad.dirs button{min-height:46px}.slider{height:52px}
  /* etapa5.css deja la barra de controles sin pointer-events y solo reactiva los botones: la barra del africano es un div y no recibía el dedo. */
  .controls.reto .slider{pointer-events:auto}
@@ -53,15 +53,15 @@ meter.formula::-webkit-meter-optimum-value{background:#7ee0c8}
 @keyframes alerta{from{transform:translateX(-50%) scale(1.12)}to{transform:translateX(-50%) scale(1)}}
 .howto-card{width:min(100%,560px);text-align:left}
 .howto-card .eyebrow,.howto-card h2{display:block;text-align:center}
-.howto-card h2{margin:6px 0 10px}
-#demo{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;border:1px solid #ffe28a66;background:#120b18;margin:0 0 12px}
+.howto-card h2{margin:6px 0 10px;font-size:clamp(22px,4vw,30px)}
+#demo{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--radio);border:1px solid #47647a;background:#120b18;margin:0 0 12px}
 .howto-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .howto-steps li{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.4}
-.howto-steps b{font-size:12px;letter-spacing:1px;padding:4px 6px;border-radius:6px;background:#173f47;color:var(--mint);text-align:center}
+.howto-steps b{font-size:12px;letter-spacing:1px;padding:4px 6px;border-radius:var(--radio);background:#142b3b;color:var(--acento);text-align:center}
 .howto-steps .ojo b{background:#ff9ad5;color:#2a1636}
-.howto-card .hint{text-align:center}
-.fallo-why{font-weight:800;color:#ffe28a}
-.card .fallo-tip{font-size:14px;margin-top:0}
+.howto-card .primary{width:100%;margin-top:14px;position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 8px #14283b}.howto-card .ayuda{text-align:center}
+.panel .fallo-why{font-weight:800;color:#ffe28a}
+.fallo-tip{margin-top:0}
 .slider{overflow:hidden}
 #slider-zone{position:absolute;top:0;bottom:0;left:40%;width:20%;background:#3fae7488;border-left:2px solid #5fe39a;border-right:2px solid #5fe39a;pointer-events:none}
 #slider-zone.dentro{background:#5fe39acc}
@@ -76,27 +76,28 @@ meter.formula::-webkit-meter-optimum-value{background:#7ee0c8}
  .reto-teclas{display:none}
  .reto-prompt{padding:5px 12px;font-size:13px}.reto-prompt small{font-size:12px}
  .howto-card h2{margin:2px 0 6px}.howto-steps li{font-size:12px;grid-template-columns:66px 1fr;gap:6px}.howto-steps b{font-size:12px;letter-spacing:.5px;padding:4px 2px}
- .howto-card .primary{margin-top:8px;padding:8px;min-height:44px}.howto-card .hint{margin-top:4px}
+ .howto-card .primary{margin-top:8px;padding:8px;min-height:44px}.howto-card .ayuda{margin-top:4px}
 }
 /* Pantallas anchas y celular horizontal: la demostración a la izquierda y las instrucciones a la derecha. */
 @media (min-width:700px),(orientation:landscape) and (max-height:550px){
  .howto-card{width:min(96%,900px);display:grid;grid-template-columns:1.15fr 1fr;column-gap:20px;align-items:start}
  .howto-card .eyebrow,.howto-card h2{grid-column:1/-1}
  #demo{grid-column:1;grid-row:3/6;margin:0}.howto-steps{grid-column:2;grid-row:3}
- .howto-card .primary{grid-column:2;grid-row:4}.howto-card .hint{grid-column:2;grid-row:5}
+ .howto-card .primary{grid-column:2;grid-row:4}.howto-card .ayuda{grid-column:2;grid-row:5}
 }
 /* Celular vertical: la demostración más alta, para que se lea. */
 @media (max-width:699px) and (orientation:portrait){#demo{aspect-ratio:4/3}}
 @media (max-width:380px){.howto-steps li{grid-template-columns:64px 1fr;font-size:13px}.howto-steps b{font-size:12px;letter-spacing:.5px;padding:4px 2px}}
 @media (prefers-reduced-motion:reduce){.reto-prompt.alerta,.reto-pad.on.preparar{animation:none}}
 
+/* Cierre en pantallas bajas: título en una línea y estadísticas juntas, para que el botón principal se vea sin deslizar. */
+@media (max-height:600px){#final .panel{padding-top:10px}#final h2{margin:4px 0;font-size:21px}#final h2 br{display:none}#final .stats{margin:5px auto;gap:0 14px;font-size:13px}#final .extras-medalla{margin:6px auto;padding:4px 10px}#final .acciones{margin-top:8px}}
+@media (orientation:landscape) and (max-height:550px){#final .stats{grid-template-columns:repeat(3,1fr auto);gap:0 8px}#final .stats dt{padding-left:0}#final .stats dt:not(:nth-of-type(3n+1)){padding-left:12px}}
+
 /* Pista de la etapa secreta en la tarjeta final: aparece solo al terminar la campaña. */
-.pista{margin-top:14px;padding:12px;border:1px dashed #f5d48799;border-radius:9px;color:#f5d487;background:#2a2412;font-weight:800;letter-spacing:1px;animation:pista 2.4s ease-in-out infinite}
+.pista{border:1px dashed #f5d48799;color:#f5d487;background:#2a2412;animation:pista 2.4s ease-in-out infinite}
 @keyframes pista{50%{box-shadow:0 0 18px #f5d48755}}
 @media (prefers-reduced-motion:reduce){.pista{animation:none}}
-.pista[hidden]{display:none!important}
 
 /* Videoclip de la etapa 9 en Drive: se abre en otra pestaña. */
-.videoclip{margin-top:12px;padding:12px;border:1px solid #f5d487;color:#2a2412;background:#f5d487;font-weight:800;letter-spacing:1px}
-.videoclip[hidden],.videoclip-nota[hidden]{display:none!important}
-.videoclip-nota{margin-top:6px}
+.videoclip{border-color:#f5d487;color:#f5d487}.panel .videoclip-nota{margin:-4px 0 0}

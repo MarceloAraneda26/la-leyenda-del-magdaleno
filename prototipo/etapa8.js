@@ -22,14 +22,14 @@
  function clearInput(){keyHolds.clear();held.clear();pulse={};stick={x:0,y:0,id:null};$('knob').style.transform='';document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'));}
  const OVER=['title','paused','dialog','lost','final','cartel','reto-fallo','howto'];
  function setMode(next){mode=next;clearInput();for(const id of OVER)$(id).hidden=next!==id;
-  $('hud').hidden=['title','loading'].includes(next)||part!=='A';$('controls').hidden=next!=='play';$('reto-controls').hidden=next!=='reto';$('reto-prompt').hidden=next!=='reto';$('pause').disabled=!['play','reto'].includes(next);
+  $('hud').hidden=['title','loading','final'].includes(next)||part!=='A';$('controls').hidden=next!=='play';$('reto-controls').hidden=next!=='reto';$('reto-prompt').hidden=next!=='reto';$('pause').disabled=!['play','reto'].includes(next);
   if(next!=='play')$('radio').hidden=true;if(['dialog','final','title','scene'].includes(next)){$('toast').hidden=true;toastLeft=0;}A.duck(next==='dialog');requestAnimationFrame(()=>drawer?.resize());}
  function select(id){hero=id;document.querySelectorAll('.hero').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hero===id)));}
  function toast(m,s=3){$('toast').textContent=m;$('toast').hidden=false;$('status').textContent=m;toastLeft=s;}
 
  // Conversaciones como cinemática (src/cinematica.js). Sobre una escena pintada, quien habla queda en una esquina y la escena se ve nítida.
  function dialogue(lines,after,opts={}){dialog={lines,index:0,after};scene=opts.scene||null;sceneT=0;cine?.start(lines.map(l=>who(l[0])).concat(hero),{lead:hero,place:opts.place||'La Bodega',style:scene&&scene!=='balsa'?'narrador':undefined});$('location').textContent=opts.place||'LA BODEGA';$('dialog').classList.toggle('over-scene',!!scene);$('dialog').classList.toggle('scene-bottom',!!opts.bottom);setMode('dialog');showLine();$('next').focus({preventScroll:true});}
- function showLine(){const [id,line]=dialog.lines[dialog.index];$('speaker').textContent=name(id);$('line').textContent=line;$('portrait').src=portrait(id);$('portrait').hidden=false;$('status').textContent=name(id)+': '+line;A.sfx('dialogo');cine?.say(who(id),line,{name:name(id),portrait:$('portrait')});$('next').textContent=dialog.index===dialog.lines.length-1?'CONTINUAR →':'SEGUIR →';}
+ function showLine(){const [id,line]=dialog.lines[dialog.index];$('speaker').textContent=name(id);$('line').textContent=line;$('portrait').src=portrait(id);$('portrait').hidden=false;$('status').textContent=name(id)+': '+line;A.sfx('dialogo');cine?.say(who(id),line,{name:name(id),portrait:$('portrait')});}
  function advance(){if(!dialog)return;if(++dialog.index<dialog.lines.length){showLine();return;}const done=dialog.after;dialog=null;scene=null;cine?.stop();done();}
  function skip(){if(!dialog)return;dialog.index=dialog.lines.length-1;advance();}
  // Escenas con tiempo propio (mezcla, revelación, brindis y cielo). Se pueden adelantar después de un momento.
@@ -65,10 +65,12 @@
   const turnStick=dead(stick.x,.14),fwdStick=dead(-stick.y,.18);
   return{forward:(has('fwd')?1:0)-(has('back')?1:0)+fwdStick,strafe:(has('sright')?1:0)-(has('sleft')?1:0),turn:(has('tright')?1:0)-(has('tleft')?1:0)+Math.sign(turnStick)*Math.abs(turnStick)**1.4*.9,fire:has('fire'),ability:!!pulse.ability,cote:!!pulse.cote};}
  function updateA(dt){X.tick(dt);const ctl=bot?S.autopilot(sim,dt):input();pulse={};S.step(sim,ctl,dt);for(const ev of sim.events)handle(ev);}
- function reflect(){$('hero-name').textContent=M.heroes[hero].name;$('animo').value=Math.round(sim.hp);$('formula').value=Math.round(sim.ammo);$('animo').setAttribute('aria-label','Ánimo: '+Math.round(sim.hp));$('formula').setAttribute('aria-label','Fórmula: '+Math.round(sim.ammo));
-  const ob=S.objective(sim).id;$('objective').textContent={azul:'Busca la llave azul en la sala de las columnas',['puerta-azul']:'Abre la puerta azul del patio',roja:'Busca la llave roja en el salón del escenario',['puerta-roja']:'Abre la puerta roja del escenario',tiempo:'Recupera el Tiempo Embotellado',fondo:'Entra a la sala del fondo'}[ob];
-  $('chip-azul').hidden=!sim.keys.azul||sim.checkpoint>=1;$('chip-roja').hidden=!sim.keys.roja||sim.checkpoint>=2;const ct=$('chip-tiempo');ct.textContent=sim.keys.tiempo?'TIEMPO EMBOTELLADO ✓':'TIEMPO EMBOTELLADO';ct.classList.toggle('pending',!sim.keys.tiempo);
-  for(const [id,cd,max] of [['cote',sim.coteCD,S.C.coteCooldown],['ability',sim.abilityCD,S.C.abilityCooldown]]){const b=$(id);b.disabled=cd>0;b.querySelector('small').textContent=cd>0?Math.ceil(cd)+' s':id==='cote'?'COTÉ':S.C.abilities[hero];b.querySelector('.cooldown').style.height=Math.min(100,cd/max*100)+'%';}}
+ // El panel se refresca en cada cuadro: solo se escribe lo que cambió, para no recalcular estilos y posiciones 60 veces por segundo.
+ const pon=(el,k,v)=>{if(el[k]!==v)el[k]=v;},rotulo=(el,v)=>{if(el.getAttribute('aria-label')!==v)el.setAttribute('aria-label',v);};
+ function reflect(){pon($('hero-name'),'textContent',M.heroes[hero].name);const hp=Math.round(sim.hp),am=Math.round(sim.ammo);pon($('animo'),'value',hp);pon($('formula'),'value',am);rotulo($('animo'),'Ánimo: '+hp);rotulo($('formula'),'Fórmula: '+am);
+  const ob=S.objective(sim).id;pon($('objective'),'textContent',{azul:'Busca la llave azul en la sala de las columnas',['puerta-azul']:'Abre la puerta azul del patio',roja:'Busca la llave roja en el salón del escenario',['puerta-roja']:'Abre la puerta roja del escenario',tiempo:'Recupera el Tiempo Embotellado',fondo:'Entra a la sala del fondo'}[ob]);
+  pon($('chip-azul'),'hidden',!sim.keys.azul||sim.checkpoint>=1);pon($('chip-roja'),'hidden',!sim.keys.roja||sim.checkpoint>=2);const ct=$('chip-tiempo');pon(ct,'textContent',sim.keys.tiempo?'TIEMPO EMBOTELLADO ✓':'TIEMPO EMBOTELLADO');ct.classList.toggle('pending',!sim.keys.tiempo);
+  for(const [id,cd,max] of [['cote',sim.coteCD,S.C.coteCooldown],['ability',sim.abilityCD,S.C.abilityCooldown]]){const b=$(id);pon(b,'disabled',cd>0);pon(b.querySelector('small'),'textContent',cd>0?Math.ceil(cd)+' s':id==='cote'?'COTÉ':S.C.abilities[hero]);pon(b.querySelector('.cooldown').style,'height',Math.max(0,Math.min(100,Math.round(cd/max*100)))+'%');}}
 
  // ---- Parte B: el campeonato ----
  function startB(index,round=0,resume=false){part='B';retoIndex=index;reto=null;save();$('chip-esencia').textContent='ÚLTIMA CASILLA';
@@ -108,7 +110,7 @@
   else if(reto.state==='fail'){extra.retoFails++;save();$('fallo-reto').textContent=R.INFO[reto.id].name;$('fallo-line').textContent=name('enmascarado')+': '+D.retos.fallo[0][1];const why=R.failReason(reto);$('fallo-why').textContent=why.why;$('fallo-tip').textContent='Consejo: '+why.tip;A.sfx('error');setMode('reto-fallo');$('reto-retry').focus({preventScroll:true});X.derrota({cuenta:'retos',seguir:()=>$('reto-retry').focus({preventScroll:true})});}}
  // Aviso superior (instrucción y marcador), color de alerta, control que pulsa durante «¡PREPARADOS!» y barra táctil del africano.
  let lastMsg='';
- function retoHud(){const msg=R.prompt(reto);if(msg!==lastMsg){lastMsg=msg;$('reto-msg').textContent=msg;}$('reto-score').textContent=R.score(reto);$('reto-prompt').classList.toggle('alerta',R.alerta(reto));
+ function retoHud(){const msg=R.prompt(reto);if(msg!==lastMsg){lastMsg=msg;$('reto-msg').textContent=msg;}pon($('reto-score'),'textContent',R.score(reto));$('reto-prompt').classList.toggle('alerta',R.alerta(reto));
   const pad=document.querySelector('.reto-pad.on');if(pad)pad.classList.toggle('preparar',reto.phase==='intro');document.querySelector('.reto-pad.friends').classList.toggle('barajado',reto.id==='brindis'&&!!reto.order&&reto.sub==='input');
   if(reto.id==='africano'){const z=$('slider-zone'),k=$('slider-knob');z.style.left=(reto.z-reto.zw/2)*100+'%';z.style.width=reto.zw*100+'%';z.classList.toggle('dentro',reto.inside);
    k.style.left=reto.x*100+'%';k.classList.toggle('fuera',!reto.inside&&reto.phase==='play');k.classList.toggle('hipo',reto.hipo>0);$('slider').setAttribute('aria-valuenow',Math.round(reto.x*100));}}
@@ -155,14 +157,14 @@
  // ---- Controles ----
  for(const id of M.order){const b=document.createElement('button');b.className='hero';b.dataset.hero=id;b.type='button';b.setAttribute('aria-pressed',String(hero===id));const img=document.createElement('img');img.src='../assets/'+id+'.png';img.alt='';const l=document.createElement('span');l.textContent=M.heroes[id].name;b.append(img,l);b.onclick=()=>select(id);$('heroes').append(b);}
  $('start').onclick=()=>{A.init();begin();};$('continue').onclick=()=>{A.init();begin(true);};
- function pause(){if(mode==='play'||mode==='reto'){save();$('pause-help').textContent=part==='A'?'Al volver al último punto recuperas ánimo y fórmula.':(reto?R.INFO[reto.id].how+' ':'')+'Reintentar repite solo el reto actual.';setMode('paused');$('resume').focus({preventScroll:true});}}
+ function pause(){if(mode==='play'||mode==='reto'){save();$('pause-help').textContent=part==='A'?'Al volver al último punto recuperas ánimo y fórmula.':(reto?R.INFO[reto.id].how+' ':'')+'Volver al último punto repite solo el reto actual.';setMode('paused');$('resume').focus({preventScroll:true});}}
  $('pause').onclick=pause;$('resume').onclick=()=>{if(part==='B'&&reto){setMode('reto');document.querySelectorAll('.reto-pad').forEach(p=>p.classList.toggle('on',p.dataset.kind===R.INFO[reto.id].kind));}else play();};
  $('restart').onclick=()=>{if(part==='B')beginReto(retoIndex,reto?.id==='brindis'?reto.round:0);else retryA();};$('retry').onclick=retryA;
  const toMenu=()=>{save();saved=readSave();$('continue').hidden=!saved||saved.completed;setMode('title');$('start').focus({preventScroll:true});};
  $('menu').onclick=toMenu;$('lost-menu').onclick=toMenu;$('reto-menu').onclick=toMenu;$('reto-retry').onclick=()=>beginReto(retoIndex,reto?.id==='brindis'?reto.round:0);
  $('reto-ayuda').onclick=()=>howto(retoIndex,reto?.id==='brindis'?reto.round:0,true);$('reto-listo').onclick=startFromHowto;
  $('next').onclick=advance;$('skip').onclick=skip;$('again').onclick=()=>{saved=null;try{localStorage.removeItem(KEY);}catch{}$('continue').hidden=true;part='A';setMode('title');};$('again-epilogo').onclick=()=>epilogo();
- $('sound').onclick=()=>A.toggle();A.onChange(on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');$('sound').querySelector('span').textContent=on?'SONIDO':'SILENCIO';});
+ $('sound').onclick=()=>A.toggle();A.onChange(on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');$('sound').querySelector('span').textContent='SONIDO: '+(on?'SÍ':'NO');});
  // Zonas táctiles grandes: en los retos, toda la pantalla recibe el mismo gesto que el control de abajo (un solo gesto por reto).
  // Al seco: tocar en cualquier parte. De cabeza: tocar el lado de la sala (arriba, abajo, izquierda o derecha del centro).
  // El africano: deslizar el dedo de lado a lado; la posición del dedo se alinea con la barra dibujada. Las reglas no cambian.
@@ -209,11 +211,15 @@
  window.addEventListener('blur',autoPause);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause();});window.addEventListener('orientationchange',autoPause);
  window.addEventListener('pagehide',()=>{if(drawer&&!['title','loading'].includes(mode))save();});new ResizeObserver(()=>{drawer?.resize();if(mode==='howto')sizeDemo();}).observe(canvas.parentElement);
 
- async function load(){try{const img=(src,store,key)=>new Promise((ok,bad)=>{const i=new Image();i.onload=()=>{store[key]=i;ok();};i.onerror=()=>bad(new Error('No se pudo cargar '+src+'; recarga la página.'));i.src=src;});
+ async function load(){try{// Una imagen que falla se vuelve a pedir dos veces antes de darla por perdida.
+  const img=(src,store,key,quedan=2)=>new Promise((ok,bad)=>{const i=new Image();i.onload=()=>{store[key]=i;ok();};i.onerror=()=>quedan?setTimeout(()=>img(src,store,key,quedan-1).then(ok,bad),quedan>1?500:1500):bad(new Error('No se pudo cargar '+src+'; recarga la página.'));i.src=src;});
   const jobs=[...M.order,'cote','enmascarado'].map(id=>img(M.rutaSprite(id,'../'),images,id));jobs.push(img(M.rutaSprite('invitado','../'),images,E.INVITADO));
-  for(const k of Object.keys(S.C.KINDS))for(const d of ['derecha','izquierda'])for(let f=0;f<4;f++)jobs.push(img(`movimiento-v2/sprites/${k}_${d}_${f}.png`,sprites,`${k}_${d}_${f}`));
+  // Rivales: las mismas láminas livianas de la etapa 7 (seis archivos en vez de 48 cuadros sueltos). Cada cuadro se recorta la primera
+  // vez que se usa; el lado izquierdo es el espejo exacto del derecho.
+  const L=window.MAGDALENO_MOTION_V2.livianas.rivals,hojas={},cuadro=(k,d,f)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');if(d==='izquierda'){g.translate(256,0);g.scale(-1,1);}g.drawImage(hojas[k],f*256,0,256,256,0,0,256,256);return c;};
+  for(const k of Object.keys(S.C.KINDS)){jobs.push(img('movimiento-v2/'+L[k],hojas,k));for(const d of ['derecha','izquierda'])for(let f=0;f<4;f++){let c;Object.defineProperty(sprites,`${k}_${d}_${f}`,{get:()=>c||=cuadro(k,d,f)});}}
   await Promise.all(jobs);M.images=images;drawer=window.Etapa8Draw.make(canvas,sprites);drawer.resize();if(M.Cinematica)cine=M.Cinematica.hook({stage:canvas.parentElement,dialog:$('dialog'),next:$('next'),skip:$('skip'),images,bounds:M.assetBounds});
-  $('start').disabled=false;$('start').textContent='ENTRAR A LA BODEGA';$('continue').hidden=!saved||saved.completed;setMode('title');
+  $('start').disabled=false;$('start').textContent='ENTRAR A LA BODEGA →';$('continue').hidden=!saved||saved.completed;setMode('title');
  }catch(e){$('load-error').textContent=e.message;$('load-error').hidden=false;$('start').textContent='NO SE PUDO CARGAR';}}
  if(qa)window.etapa8QA={
   snapshot:()=>({mode,part,hero,retoIndex,reto:reto?{id:reto.id,state:reto.state,phase:reto.phase}:null,dialog:dialog?{index:dialog.index,total:dialog.lines.length,speaker:$('speaker').textContent}:null,hp:sim.hp,ammo:sim.ammo,checkpoint:sim.checkpoint,keys:{...sim.keys},finished:sim.finished,stats:{...sim.stats},extra:{...extra},saved:readSave(),aventura:M.aventura?.load(),timed:!!timed}),

@@ -21,18 +21,27 @@
  M.aventura={key:KEY,free,load,completed,
   done:n=>load().completed.includes(n),
   complete(n,hero){if(free)return true;const r=load();if(!r.completed.includes(n))r.completed.push(n);r.completed.sort();if(M.order.includes(hero))r.hero=hero;try{localStorage.setItem(KEY,JSON.stringify(r));}catch{}
-   const c=campaign();if(c.completed>=n-1&&n>c.completed)writeCampaign({version:1,completed:n,hero:M.order.includes(hero)?hero:c.hero});else if(c.completed>=n&&M.order.includes(hero))writeCampaign({...c,hero});return true;},
+   const c=campaign();if(c.completed>=n-1&&n>c.completed)writeCampaign({version:1,completed:n,hero:M.order.includes(hero)?hero:c.hero});else if(c.completed>=n&&M.order.includes(hero))writeCampaign({...c,hero});if(amigos&&X)pintar();return true;},
   href:(page,hero)=>{const q=[];if(M.order.includes(hero))q.push('hero='+encodeURIComponent(hero));if(free)q.push('libre=1');return page+(q.length?'?'+q.join('&'):'');}};
  // Aviso de bloqueo: se ofrece la etapa que corresponde jugar y la revisión libre.
  const ROOT=['','../index.html','../etapa2.html','../etapa3.html','../etapa4.html','etapa5.html','etapa6.html','etapa7.html','etapa8.html'];
- const WHY={5:'Completa la etapa 4, en los arcades de Don Mario, para volver a La Balsa.',6:'Completa la etapa 5, en La Balsa, para bajar a Parral.',7:'Completa la etapa 6, el reparto en Parral, para llegar a la plaza.',8:'Completa la etapa 7, el torneo de la plaza, para entrar a la bodega.'};
- function gate(){const done=completed(),next=Math.min(stage-1,done+1),hero=M.campaignHero();
-  const box=document.createElement('section');box.id='aventura-gate';box.className='aventura-gate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','aventura-gate-title');
-  const card=document.createElement('div');card.className='card';const eye=document.createElement('span');eye.className='eyebrow';eye.textContent='LA LEYENDA DEL MAGDALENO · CAMPAÑA';
-  const h=document.createElement('h2');h.id='aventura-gate-title';h.textContent='ETAPA '+stage+' BLOQUEADA';const p=document.createElement('p');p.textContent=WHY[stage]+(done<stage-2?' Te faltan etapas anteriores.':'');
-  const go=document.createElement('a');go.className='primary link-button';go.href=ROOT[next]+(M.order.includes(hero)?'?hero='+encodeURIComponent(hero):'');go.textContent=(done?'CONTINUAR EN':'JUGAR')+' LA ETAPA '+next+' →';
-  const review=document.createElement('a');review.className='text-button';review.href=location.pathname.split('/').pop()+'?libre=1';review.textContent='Revisar esta etapa sin registrar progreso';
-  card.append(eye,h,p,go,review);box.append(card);document.body.append(box);document.querySelector('main')?.setAttribute('inert','');go.focus({preventScroll:true});}
- sync();
- if(stage&&!free&&!qa&&completed()<stage-1){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',gate);else gate();}
+ const WHY={2:'Completa la etapa 1, en la montaña, para continuar hacia Parral.',3:'Completa la etapa 2, en Parral, para subir al scooter.',4:'Completa la etapa 3, en Buenos Aires, para llegar a los arcades de Don Mario.',5:'Completa la etapa 4, en los arcades de Don Mario, para volver a La Balsa.',6:'Completa la etapa 5, en La Balsa, para bajar a Parral.',7:'Completa la etapa 6, el reparto en Parral, para llegar a la plaza.',8:'Completa la etapa 7, el torneo de la plaza, para entrar a la bodega.'};
+ function gate(n=stage,obligada=true){const done=completed(),next=Math.min(n-1,done+1),hero=M.campaignHero();document.getElementById('aventura-gate')?.remove();
+  const box=document.createElement('section');box.id='aventura-gate';box.className='capa aventura-gate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','aventura-gate-title');
+  const card=document.createElement('div');card.className='panel';const eye=document.createElement('span');eye.className='eyebrow';eye.textContent='LA LEYENDA DEL MAGDALENO · CAMPAÑA';
+  const h=document.createElement('h2');h.id='aventura-gate-title';h.textContent='ETAPA '+n+' BLOQUEADA';const p=document.createElement('p');p.textContent=(WHY[n]||'Completa la etapa '+(n-1)+' para continuar.')+(done<n-2?' Te faltan etapas anteriores.':'');
+  const go=document.createElement('a');go.className='primary';go.href=ROOT[next]+(M.order.includes(hero)?'?hero='+encodeURIComponent(hero):'');go.textContent=(done?'SEGUIR EN':'JUGAR')+' LA ETAPA '+next+' →';
+  const acciones=document.createElement('div');acciones.className='acciones';acciones.append(go);const cerrar=()=>{box.remove();document.querySelector('main')?.removeAttribute('inert');document.querySelector('.campaign-nav a[data-stage="'+n+'"]')?.focus();};
+  if(obligada){const review=document.createElement('a');review.className='text-button';review.href=location.pathname.split('/').pop()+'?libre=1';review.textContent='Revisar esta etapa sin registrar progreso';acciones.append(review);}
+  else{const volver=document.createElement('button');volver.type='button';volver.className='text-button';volver.textContent='Volver al menú';volver.onclick=cerrar;acciones.append(volver);box.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Escape')cerrar();});}
+  card.append(eye,h,p,acciones);box.append(card);document.body.append(box);document.querySelector('main')?.setAttribute('inert','');go.focus({preventScroll:true});}
+ // El mismo menú de ocho etapas de las portadas 1 a 4, con sus medallas. Una etapa bloqueada explica qué falta.
+ const X=window.MagdalenoExtras,amigos=stage&&document.querySelector('.portada .amigos');
+ // En la revisión libre la etapa abierta no se marca como bloqueada, aunque la campaña no haya llegado a ella.
+ function pintar(){sync();X.pintarEtapas(completed(),n=>M.aventura.href(ROOT[n],M.campaignHero()),free?stage:0);X.reflejar();}
+ if(amigos&&X){X.menuEtapas(amigos).addEventListener('click',e=>{const a=e.target.closest('a[aria-disabled=true]');if(a){e.preventDefault();gate(Number(a.dataset.stage),false);}});pintar();addEventListener('pageshow',pintar);addEventListener('storage',pintar);}
+ // La marca vuelve al menú de la campaña; con la partida corriendo, primero la deja en pausa.
+ document.querySelector('.cabecera .marca')?.addEventListener('click',e=>{const pausa=document.getElementById('pause'),charla=document.getElementById('dialog');if(pausa&&!pausa.disabled){e.preventDefault();pausa.click();}else if(charla&&!charla.hidden){e.preventDefault();document.getElementById('next').focus();}});
+ sync();document.documentElement.dataset.campaignReady='true';
+ if(stage&&!free&&!qa&&completed()<stage-1){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>gate());else gate();}
 })();

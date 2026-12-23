@@ -1,20 +1,47 @@
 /* Etapa 4: solo lo que no cubren styles.css, etapa2.css y story.css. */
 .runner-stage>canvas{width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated}
-.runner-header{justify-content:flex-start}.runner-header>a{margin-right:auto}
-.e4-badge{font:700 12px system-ui;letter-spacing:1px;color:#e4bf83;border:1px solid #8a6a35;padding:4px 8px;border-radius:3px}
-.e4-caption{position:absolute;left:50%;bottom:clamp(14px,4%,30px);transform:translateX(-50%);width:min(760px,62%);margin:0;padding:10px 14px;text-align:center;background:#0b1626e8;border:1px solid #d6b77880;color:#efe6cf;font:600 15px/1.45 system-ui;border-radius:4px;pointer-events:none;z-index:3}
-.e4-heroes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.e4-heroes button{min-height:44px;padding:8px 14px;border:1px solid #527083;background:#12283a;color:#dfe9e4;font:700 12px system-ui;letter-spacing:1px}.e4-heroes button[aria-pressed=true]{background:#e9ba70;color:#1d150b;border-color:#e9ba70}
-.e4-parts{font:12px system-ui;color:#a9bfc9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}.e4-parts button{min-height:34px;padding:4px 10px;border:1px solid #3c566c;background:#0f2232;color:#e9ba70;font:700 12px system-ui}
-.e4-overlay{position:absolute;inset:0;z-index:12;display:grid;place-items:center;background:#06101bcc}.e4-overlay>div{display:grid;gap:12px;justify-items:center;padding:24px 34px;border:2px solid #d6b778;background:#102537f5;text-align:center}.e4-overlay h2{margin:0;color:#f0ca8a;font:800 30px/1.15 system-ui}.e4-end{background:none;align-items:start;padding-top:2%}.e4-end>div{padding:12px 26px;gap:8px}.e4-end h2{font-size:24px}
-.e4-end-note{margin:0;color:#d8cfb7;font:600 13px/1.4 system-ui}.e4-hu-next{position:absolute;right:clamp(12px,3%,40px);bottom:clamp(14px,4%,30px);margin:0;z-index:5;min-height:44px;padding:10px 20px;font:800 13px system-ui;letter-spacing:1px}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* En la portada la calle llega a los bordes, como en las otras etapas. */
+.runner-stage:has(.portada:not([hidden]))>canvas{object-fit:cover}
+.e4-caption{position:absolute;left:50%;bottom:clamp(14px,4%,30px);transform:translateX(-50%);width:min(760px,62%);margin:0;padding:10px 14px;text-align:center;font-size:15px;font-weight:600;line-height:1.45;pointer-events:none;z-index:3}
+.panel .e4-parts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px;font-size:12px}.e4-parts button{min-height:44px;padding:4px 10px;border:1px solid #496272;border-radius:var(--radio);background:#142b3b;color:#eacb96;font:700 12px var(--letra)}
+.e4-overlay{z-index:12}
+/* El brindis se ve detrás del cierre. */
+.e4-end{background:none;align-items:start}.e4-end>.panel{padding:14px 26px}.e4-end h2{font-size:26px}.e4-end .acciones{margin-top:8px}.e4-end .extras-medalla{margin:8px auto}
+.e4-end .e4-end-note{margin:0;font-size:13px;font-weight:600}.e4-hu-next{position:absolute;right:clamp(12px,3%,40px);bottom:clamp(14px,4%,30px);margin:0;z-index:5}
 .e4-touch{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}.e4-touch>div{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));display:none;gap:10px}.e4-touch .e4-move,.e4-touch .e4-pong{left:14px}.e4-touch .e4-act{right:14px}
 .e4-touch button{width:70px;height:66px;border:1px solid #8baaba;background:#173247e0;border-radius:19px;color:#dfecdf;font:24px system-ui;pointer-events:auto;touch-action:none;user-select:none;display:grid;place-items:center;line-height:1}.e4-touch small{display:block;font:700 12px system-ui;letter-spacing:.5px}.e4-touch svg{width:26px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.e4-touch .is-held{background:#2c5574}.e4-touch .is-ready{background:#7a5a22;border-color:#f0ca8a;color:#fff3d6}
-@media(pointer:coarse),(any-pointer:coarse) and (max-width:900px){.e4-touch{display:block}html[data-e4=huincha] .e4-move,html[data-e4=street] .e4-move,html[data-e4=street] .e4-act{display:flex}html:not([data-e4=street]) .e4-calle{display:none}html[data-e4=pong] .e4-pong{display:flex;flex-direction:column}.e4-caption{width:min(520px,48%);font-size:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 92px))}html[data-e4=pong] .e4-caption{top:3px;bottom:auto}html[data-e4=street] .e4-caption{top:18%;bottom:auto}html[data-e4=huincha] .e4-end-note{margin:0;color:#d8cfb7;font:600 13px/1.4 system-ui}.e4-hu-next{right:max(12px,env(safe-area-inset-right));bottom:max(86px,calc(env(safe-area-inset-bottom) + 86px))}html[data-e4=huincha] .e4-caption{left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));transform:none;width:min(440px,52%)}}
-.e4-rotate:not([hidden]){position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0a1728f8;text-align:center;padding:25px;font-family:system-ui}.e4-rotate-icon{display:block;font-size:84px;line-height:1;color:#e7bc75}.e4-rotate h2{color:#edcc94;font-size:23px;letter-spacing:1px}.e4-rotate p{color:#b6cbda;line-height:1.6;font-size:15px}.e4-rotate .e4-rotate-note{color:#7e9ba9;font-size:12px}
-@media(max-height:430px){.e4-parts{margin-top:6px}.runner-menu-card h1{font-size:24px}.e4-caption{font-size:12px;padding:6px 10px}}
+@media(pointer:coarse),(any-pointer:coarse) and (max-width:900px){.e4-touch{display:block}html[data-e4=huincha] .e4-move,html[data-e4=street] .e4-move,html[data-e4=street] .e4-act{display:flex}html:not([data-e4=street]) .e4-calle{display:none}html[data-e4=pong] .e4-pong{display:flex;flex-direction:column}.e4-caption{width:min(520px,48%);font-size:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 92px))}html[data-e4=pong] .e4-caption{top:3px;bottom:auto}html[data-e4=street] .e4-caption{top:18%;bottom:auto}.e4-hu-next{right:max(12px,env(safe-area-inset-right));bottom:max(86px,calc(env(safe-area-inset-bottom) + 86px))}html[data-e4=huincha] .e4-caption{left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));transform:none;width:min(440px,52%)}}
+@media(max-height:430px){.e4-caption{font-size:12px;padding:6px 10px}}
 /* En la calle hay siete botones: en pantallas angostas se achican para no juntarse al centro. */
 @media(max-width:700px){.e4-touch>div{gap:8px}.e4-touch button{width:62px;height:62px}.e4-touch small{letter-spacing:0}}
-/* Enlace hacia la etapa 5 (La fórmula imposible) con el mismo aspecto que los botones. */
-#e4-formula{display:block;text-decoration:none;text-align:center;box-sizing:border-box}
-#e4-formula[hidden]{display:none}
+/* Durante una conversación no hay partida que detener. */
+body:has(#e4-dialog:not([hidden])) .pausa{display:none}
+/* Marco de las conversaciones: src/cinematica.js se ajusta al elemento que contiene el cuadro. */
+.e4-cine{position:absolute;inset:0;pointer-events:none}.e4-cine>.story-screen{pointer-events:auto}
+/* Celular en vertical (src/etapa4.js pone data-e4-vertical): la escena arriba a todo el ancho, el aviso debajo y los botones al pie.
+   --alto es lo que mide la escena en cada parte; siempre deja libre el lugar del aviso y de los botones. */
+html[data-e4-vertical]{--libre:calc(100dvh - var(--cabecera) - env(safe-area-inset-top) - env(safe-area-inset-bottom));--alto:var(--libre);--boton:clamp(60px,calc((100vw - 60px)/4),84px)}
+html[data-e4-vertical][data-e4=street]{--alto:max(210px,var(--libre) - 226px)}
+html[data-e4-vertical][data-e4=huincha]{--alto:max(200px,var(--libre) - 180px)}
+/* En las pantallas más angostas los comentarios largos ocupan cinco líneas. */
+@media(max-width:359px){html[data-e4-vertical][data-e4=huincha]{--alto:max(200px,var(--libre) - 212px)}}
+html[data-e4-vertical][data-e4=pong]{--alto:max(240px,var(--libre) - 146px)}
+html[data-e4-vertical] .runner-stage{background:#0b1826}
+html[data-e4-vertical] .runner-stage>canvas#game{height:var(--alto)}
+html[data-e4-vertical][data-e4] .e4-caption{left:12px;right:12px;top:calc(var(--alto) + 10px);bottom:auto;width:auto;max-width:560px;margin:0 auto;transform:none;padding:8px 12px;font-size:14px;line-height:1.4}
+/* Teléfono alto: en la calle sobra cielo, así que el aviso va ahí, bajo el marcador, y la escena llega hasta los botones. */
+@media(max-aspect-ratio:1/2){html[data-e4-vertical][data-e4=street]{--alto:calc(var(--libre) - 162px)}html[data-e4-vertical][data-e4=street] .e4-caption{top:82px}}
+html[data-e4-vertical] .e4-touch>div{bottom:12px;gap:8px}
+html[data-e4-vertical] .e4-touch button{width:var(--boton);height:64px}
+html[data-e4-vertical] .e4-touch .e4-move{left:12px}html[data-e4-vertical] .e4-touch .e4-act{right:12px}
+/* Siete botones en dos filas: el pulgar izquierdo camina y se agacha; el derecho salta y golpea abajo, lanza y usa la definitiva arriba. */
+html[data-e4-vertical][data-e4=street] .e4-move,html[data-e4-vertical][data-e4=street] .e4-act{display:grid;grid-template-columns:repeat(2,var(--boton))}
+html[data-e4-vertical][data-e4=street] .e4-calle{grid-column:1/-1;order:-1;width:100%}
+html[data-e4-vertical] .e4-act [data-key=KeyX],html[data-e4-vertical] .e4-act [data-key=KeyV]{order:-1}
+html[data-e4-vertical][data-e4=huincha] .e4-touch button{width:78px}
+html[data-e4-vertical][data-e4=pong] .e4-pong{left:12px;right:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}html[data-e4-vertical][data-e4=pong] .e4-touch button{width:100%;height:76px;font-size:30px}
+html[data-e4-vertical] .e4-hu-next{right:12px;bottom:12px;min-height:64px;padding:10px 18px}html[data-e4-vertical] #e4-skip{top:10px;bottom:auto;min-height:44px}
+/* Cierre: la escena del brindis arriba y la tarjeta abajo, con desplazamiento propio si no cabe. */
+html[data-e4-vertical] .e4-end{align-items:end}html[data-e4-vertical] .e4-end>.panel{padding:14px 16px 6px;max-height:calc(100dvh - var(--cabecera) - 90px);overflow-y:auto;overscroll-behavior:contain}
+/* Conversaciones: un cuadro más bajo que la pantalla, entre franjas negras, para que las líneas largas quepan sin tapar las caras. */
+html[data-e4-vertical] .e4-cine:has(>#e4-dialog:not([hidden])){--marco:min(var(--libre),150vw);inset:auto 0;top:calc((var(--libre) - var(--marco))/2);height:var(--marco);z-index:10;box-shadow:0 0 0 100vmax #000}

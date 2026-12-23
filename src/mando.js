@@ -65,8 +65,7 @@ function menu(c,s,ahora){const nuevo=k=>s.has(k)&&!antes.has(k)&&!ignorar.has(k)
 
 let aviso=null,reloj=0;
 function avisar(){if(!GUIA||avisado)return;avisado=true;aviso?.remove();aviso=document.createElement('p');aviso.className='mando-aviso';aviso.setAttribute('role','status');aviso.textContent='Control: '+GUIA+' · Start pausa';document.body.append(aviso);clearTimeout(reloj);reloj=setTimeout(()=>aviso.remove(),7000);}
-const estilo=document.createElement('style');estilo.textContent='.mando-aviso{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));z-index:60;max-width:92vw;margin:0;padding:8px 14px;transform:translateX(-50%);border:1px solid #edb55b;border-radius:9px;background:#0b1b29ee;color:#f0e9d9;font:600 14px/1.4 system-ui,sans-serif;letter-spacing:0;text-align:center;pointer-events:none}'+
- 'html.con-mando button:focus,html.con-mando a:focus{outline:3px solid #9edac8;outline-offset:3px}'+
+const estilo=document.createElement('style');estilo.textContent='html.con-mando button:focus,html.con-mando a:focus{outline:3px solid var(--foco);outline-offset:3px}'+
  'html.con-mando .reto-pad.friends [data-mando]::after{content:attr(data-mando);display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#f0e9d9;color:#1c2430;font:800 12px/18px system-ui,sans-serif}';
 document.head.append(estilo);
 function cuadro(ahora){

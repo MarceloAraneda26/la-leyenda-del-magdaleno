@@ -17,4 +17,5 @@ const root=path.resolve(__dirname,'..'),pack=path.join(root,'prototipo','movimie
  const old=path.join(pack,'manifest.json'),manifest=fs.existsSync(old)?JSON.parse(fs.readFileSync(old,'utf8')):{version:2,date:'2026-11-17',tool:'image_gen',frame:256,bodyHeight:160,columns:4,anchor:{derecha:{x:112,y:224},izquierda:{x:144,y:224}},sets:{}};
  if(powers)manifest.powers=Object.fromEntries(Object.entries(result.sets).map(([id,v])=>[id.replace('_poder',''),v]));else if(rivals)manifest.rivals=result.sets;else Object.assign(manifest.sets,result.sets);
  fs.writeFileSync(path.join(pack,'manifest.json'),JSON.stringify(manifest,null,2));fs.writeFileSync(path.join(pack,'manifest.js'),'window.MAGDALENO_MOTION_V2='+JSON.stringify(manifest)+';\n');console.log(JSON.stringify({sets:Object.keys(result.sets).length,files:result.files.length,folder:pack}));
+ require('./prepare-laminas-webp.cjs')();
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

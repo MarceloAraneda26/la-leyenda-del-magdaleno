@@ -33,8 +33,7 @@
  // Conversaciones que detienen la partida.
  // Conversaciones como cinemática (src/cinematica.js). Sobre una escena pintada, quien habla queda en una esquina y la escena se ve nítida.
  function dialogue(lines,after,opts={}){dialog={lines,index:0,after};scene=opts.scene||null;sceneT=0;cine?.start(lines.map(l=>who(l[0])).concat(hero),{lead:hero,place:opts.place||'Parral',style:scene&&scene!=='balsa'?'narrador':undefined});$('location').textContent=opts.place||'PARRAL';$('dialog').classList.toggle('over-scene',!!scene);$('dialog').classList.toggle('scene-bottom',scene==='poster');setMode('dialog');showLine();$('next').focus({preventScroll:true});}
- function showLine(){const [id,line]=dialog.lines[dialog.index];$('speaker').textContent=name(id);$('line').textContent=line;const src=portrait(id);$('portrait').src=src;$('portrait').hidden=!src;$('status').textContent=name(id)+': '+line;A.sfx('dialogo');cine?.say(who(id),line,{name:name(id),portrait:src||undefined});
-  $('next').textContent=dialog.index===dialog.lines.length-1?'CONTINUAR →':'SEGUIR →';}
+ function showLine(){const [id,line]=dialog.lines[dialog.index];$('speaker').textContent=name(id);$('line').textContent=line;const src=portrait(id);$('portrait').src=src;$('portrait').hidden=!src;$('status').textContent=name(id)+': '+line;A.sfx('dialogo');cine?.say(who(id),line,{name:name(id),portrait:src||undefined});}
  function advance(){if(!dialog)return;if(++dialog.index<dialog.lines.length){showLine();return;}const done=dialog.after;dialog=null;scene=null;cine?.stop();done();}
  function skip(){if(!dialog)return;dialog.index=dialog.lines.length-1;advance();}
 
@@ -99,7 +98,9 @@
   $('hero-name').textContent=M.heroes[hero].name;const v=Math.round(sim.integrity);$('integrity').value=v;$('integrity-text').textContent=v;$('integrity').setAttribute('aria-label',(sim.phase?'Carga':'Furgón')+': '+v+' de 100');
   document.querySelector('.meter-label').textContent=sim.phase?'CARGA':'FURGÓN';
   $('objective').textContent=sim.finished?'Entrega completada':sim.phase===0?(sim.van.done?'Acércate despacio al furgón del Repartidor':'Sigue al Repartidor (flecha amarilla)'):sim.gateClosed?'Estaciona despacio en el espacio marcado':!sim.barrierOpen&&sim.checkpoint>=2?'Llega al estacionamiento junto a la plaza':'Protege la caja · llega al estacionamiento';
-  const chip=$('chip-base');chip.textContent=sim.finished?'BASE DE UVA ✓':sim.phase?'BASE DE UVA · EN EL FURGÓN':'BASE DE UVA · PENDIENTE';chip.classList.toggle('pending',!sim.finished);
+  const chip=$('chip-base'),estado=sim.finished?' ✓':sim.phase?' · EN EL FURGÓN':' · PENDIENTE';
+  // El estado va aparte: en pantallas de 320 px se muestra solo el nombre, y el ✓ cuando está listo.
+  if(chip.dataset.estado!==estado){chip.dataset.estado=estado;const s=document.createElement('span');s.textContent=estado;s.className=sim.finished?'':'detalle';chip.replaceChildren('BASE DE UVA',s);}chip.classList.toggle('pending',!sim.finished);
   const cote=$('cote'),cd=sim.coteCD;cote.disabled=cd>0;cote.querySelector('small').textContent=cd>0?Math.ceil(cd)+' s':'COTÉ';cote.querySelector('.cooldown').style.height=Math.min(100,cd/S.C.coteCooldown*100)+'%';}
 
  function paintScene(dt){const g=canvas.getContext('2d'),v=drawer.view;sceneT+=dt;g.setTransform(v.dpr,0,0,v.dpr,0,0);g.imageSmoothingEnabled=false;
@@ -130,7 +131,7 @@
  $('result-next').onclick=()=>dialogue(D.transicion,()=>{setMode('final');$('to-plaza').href=M.aventura?M.aventura.href('etapa7.html',hero):'etapa7.html';$('to-plaza').focus({preventScroll:true});},{scene:'poster',place:'PLAZA DE PARRAL · AFICHE'});
  $('again').onclick=()=>{saved=null;try{localStorage.removeItem(KEY);}catch{}$('continue').hidden=true;setMode('title');$('start').focus({preventScroll:true});};
  $('sound').onclick=()=>A.toggle();
- A.onChange(on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');$('sound').querySelector('span').textContent=on?'SONIDO':'SILENCIO';});
+ A.onChange(on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');$('sound').querySelector('span').textContent='SONIDO: '+(on?'SÍ':'NO');});
  // Coté: un toque o clic (también con Enter si el botón tiene foco).
  $('cote').addEventListener('pointerdown',e=>{if(mode==='play'&&!$('cote').disabled){e.preventDefault();pendingCote=true;}});
  $('cote').addEventListener('click',e=>{if(e.detail===0&&mode==='play')pendingCote=true;});
@@ -158,7 +159,7 @@
  async function load(){try{
   await Promise.all([...M.order,'cote','repartidor','elegante'].map(id=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{images[id]=image;resolve();};image.onerror=()=>reject(new Error('No se pudo cargar '+(M.heroes[id]?.name||'Coté')+'; recarga la página.'));image.src=M.rutaSprite(id,'../');})));
   M.images=images;drawer=window.Etapa6Draw.make(canvas);drawer.resize();if(M.Cinematica)cine=M.Cinematica.hook({stage:canvas.parentElement,dialog:$('dialog'),next:$('next'),skip:$('skip'),images,bounds:M.assetBounds});demo=S.create('marcelo');loadOK=true;
-  $('start').disabled=false;$('start').textContent='PARTIR A PARRAL';$('continue').hidden=!saved||saved.completed;setMode('title');reflect();
+  $('start').disabled=false;$('start').textContent='PARTIR A PARRAL →';$('continue').hidden=!saved||saved.completed;setMode('title');reflect();
  }catch(error){$('load-error').textContent=error.message;$('load-error').hidden=false;$('start').textContent='NO SE PUDO CARGAR';}}
 
  if(qa)window.etapa6QA={

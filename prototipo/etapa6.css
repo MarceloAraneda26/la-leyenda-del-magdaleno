@@ -1,6 +1,4 @@
 /* Etapa 6: complementa etapa5.css con el HUD de conducción, la radio y los controles de manejo. */
-.header-buttons{display:flex;gap:8px}
-.header button[aria-pressed=true]{background:#2f5a52;border-color:var(--mint)}
 .stage{background:#3b3a37}
 .hud{grid-template-columns:1fr auto}
 .hud>div{flex-wrap:wrap;gap:8px 10px}
@@ -8,24 +6,18 @@
 meter{width:120px;height:12px}
 #integrity-text{font-variant-numeric:tabular-nums;min-width:2.5em}
 .items{grid-column:1/-1;margin:0;display:flex;gap:6px;flex-wrap:wrap}
-.chip{font-size:12px;letter-spacing:.8px;font-weight:800;padding:2px 8px;border-radius:999px;background:#173f47;color:#c3f1b9;border:1px solid #c3f1b950}
-.chip.pending{color:#e9dfbc;border-color:#e9dfbc50;background:#2b3a35}
-.radio{position:absolute;left:10px;right:150px;top:10px;margin:0;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#0b1e22e8;border:1px solid #a5d0b770;border-radius:10px;font-size:14px;line-height:1.35;pointer-events:none;max-width:560px}
-.radio img{width:34px;height:34px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:6px;background:#1d3a3f;flex-shrink:0}
+.chip{font-size:12px;letter-spacing:.8px;font-weight:800;padding:2px 8px;border-radius:999px;background:#1b3446;color:#c3f1b9;border:1px solid #c3f1b950}
+.chip.pending{color:#e9dfbc;border-color:#e9dfbc50;background:#2e3238}
+.radio{position:absolute;left:10px;right:150px;top:10px;margin:0;display:flex;gap:10px;align-items:center;padding:8px 12px;font-size:14px;line-height:1.35;pointer-events:none;max-width:560px}
+.radio img{width:34px;height:34px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:var(--radio);background:#1d3a4d;flex-shrink:0}
 .radio img[src=""],.radio img:not([src]){display:none}
 .radio b{color:var(--gold);font-size:12px;letter-spacing:.5px}
-.cartel{background:#041d2bb0;pointer-events:none}
+.cartel{pointer-events:none}
 .cartel h2{font-size:clamp(30px,7vw,52px)}
 .speaker-row{display:flex;align-items:center;gap:12px}
-#portrait{width:56px;height:56px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:8px;background:#173f47;flex-shrink:0}
-.option{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;margin-top:12px;min-height:44px;cursor:pointer}
-.option input{width:20px;height:20px;accent-color:var(--mint)}
-.link-button{display:flex!important;align-items:center;justify-content:center;min-height:48px;text-decoration:none;border-radius:9px;font-weight:750;box-sizing:border-box}
-.secondary.link-button{color:#eaf1df;border:1px solid #749b9770}
-/* El display:flex!important de arriba le ganaba al atributo hidden (etapa 8 mostraba «VER LAS ETAPAS LOCALES» en el sitio publicado). */
-.link-button[hidden]{display:none!important}
+#portrait{width:56px;height:56px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:var(--radio);background:#1d3a4d;flex-shrink:0}
 .stats{display:grid;grid-template-columns:1fr auto;gap:6px 18px;text-align:left;margin:16px auto;max-width:300px;font-size:15px}
-.stats dt{color:#b9cfc4}.stats dd{margin:0;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.stats dt{color:var(--suave)}.stats dd{margin:0;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .controls.drive{padding-top:8px}
 .steer{display:flex;gap:10px}
 .steer button{width:74px;min-height:72px;font-size:28px;touch-action:none;background:#20484e}
@@ -43,24 +35,24 @@ meter{width:120px;height:12px}
  .radio{top:8px;font-size:13px;padding:6px 10px}
  .radio img{width:28px;height:28px}
  .speaker-row #portrait{width:40px;height:40px}
- .stats{margin:8px auto;font-size:13px;gap:2px 14px}
- .title-card .option{grid-column:2;margin-top:4px;min-height:36px;font-size:12px}
+ .stats{grid-template-columns:repeat(2,1fr auto);max-width:none;margin:6px auto;font-size:13px;gap:2px 14px}.stats dt:nth-of-type(even){padding-left:14px}
 }
 @media (prefers-reduced-motion:reduce){.cooldown{transition:none}}
 /* Conversaciones sobre una escena pintada: la tarjeta sube para dejar ver al grupo. */
-#dialog.over-scene{align-items:flex-start;background:transparent}
-#dialog.over-scene .card{background:#082a32e0;margin-top:2vh}
+#dialog.over-scene{place-items:start center;background:transparent}
 #dialog.over-scene .dialog-card p{min-height:0}
 /* Celular vertical: controles y encabezado caben en 360 px sin desplazamiento lateral. */
 @media (max-width:520px){
  .controls.drive{padding-left:10px;padding-right:10px;gap:8px}
  .steer{gap:6px}.steer button{width:60px}
  .drive .actions{gap:6px}.drive .action{width:58px}
- .header{min-height:52px;padding:6px 12px}.chapter{font-size:12px;letter-spacing:1.2px}h1{font-size:16px;letter-spacing:2px}
- .header button{padding:0 12px;min-width:48px}.header button span{display:none}
  .hud{padding:6px 12px;min-height:0}meter{width:90px}
 }
-#dialog.over-scene.scene-bottom{align-items:flex-end}
-#dialog.over-scene.scene-bottom .card{margin:0 0 2vh}
+#dialog.over-scene.scene-bottom{place-items:end center}
+/* Hasta 380 px de ancho: nombre y barra en una fila, objetivo en otra y los dos ingredientes en la tercera. */
+@media (max-width:380px){#hud{grid-template-columns:minmax(0,1fr);gap:3px;padding:5px 10px}#hud>div{flex-wrap:nowrap;gap:8px}#hud meter{flex:1;min-width:0}#hud #objective{line-height:1.3}#hud .items{flex-wrap:nowrap;gap:5px}#hud .chip{padding:1px 7px;letter-spacing:.2px;white-space:nowrap}#hud .detalle{display:none}}
 /* 320 px de ancho: los cinco botones caben sin desplazar la página. */
 @media (max-width:340px){.controls.drive{padding-left:6px;padding-right:6px;gap:6px}.steer button{width:56px}.drive .actions{gap:4px}.drive .action{width:54px}.drive .action small{letter-spacing:-.6px}}
+/* Resultado en pantallas bajas: sin marcador, título en una línea y estadísticas juntas, para que SEGUIR se vea sin deslizar. */
+@media (max-height:600px){.shell:has(#result:not([hidden])) #hud{display:none}#result .panel{padding-top:10px}#result h2{margin:4px 0;font-size:21px}#result h2 br{display:none}#result .stats{margin:5px auto;gap:0 14px;font-size:13px}#result .extras-medalla{margin:6px auto;padding:4px 10px}#result .acciones{margin-top:8px}}
+@media (orientation:landscape) and (max-height:550px){#result .stats{grid-template-columns:repeat(3,1fr auto);gap:0 8px}#result .stats dt{padding-left:0}#result .stats dt:not(:nth-of-type(3n+1)){padding-left:12px}}

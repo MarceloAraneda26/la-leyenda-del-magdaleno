@@ -82,7 +82,7 @@ Los rótulos «Etapa 1/2/3» de las secciones históricas siguientes describen h
 ## Etapa 8: celular como plataforma principal (0.7.0)
 
 - [x] Escenario horizontal a todo el ancho, HUD compacto y zonas para dos pulgares.
-- [x] Menú en vertical y pausa con indicación para girar durante la partida.
+- [x] Menú en vertical y pausa al girar durante la partida (desde diciembre de 2026 también se juega en vertical).
 - [x] Cámara que acompaña los saltos a plataformas altas.
 - [x] Salto seguido de arma con dos pulgares, buffer de ataque y descenso de un toque.
 - [x] AYUDAR y BAJAR contextuales; iconos en lugar de teclas de escritorio.

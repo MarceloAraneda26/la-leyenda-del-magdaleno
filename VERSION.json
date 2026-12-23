@@ -1,10 +1,10 @@
 {
-  "gameVersion": "0.11.0",
+  "gameVersion": "0.12.0",
   "saveSchema": 1,
   "stage2SaveSchema": 2,
   "stage3SaveSchema": 3,
-  "stage": "13: La fórmula imposible, etapas 5 a 8, se juega también en el sitio publicado",
-  "date": "2026-12-08",
+  "stage": "14: las ocho etapas se juegan en vertical, menús unificados y etapas 7 y 8 más livianas",
+  "date": "2026-12-22",
   "campaignSaveSchema": 1,
   "stage4SaveSchema": 1
 }

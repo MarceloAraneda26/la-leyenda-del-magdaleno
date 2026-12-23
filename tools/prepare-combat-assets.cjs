@@ -43,6 +43,7 @@ const seq={guardia:{frames:[0],durations:[600],label:'Guardia'},jab:{frames:[0,1
  }
  fs.writeFileSync(path.join(pack,'manifest.json'),JSON.stringify(manifest,null,2));fs.writeFileSync(path.join(pack,'manifest.js'),'window.MAGDALENO_COMBAT_ASSETS='+JSON.stringify(manifest)+';\n');fs.writeFileSync(path.join(pack,'verificacion.json'),JSON.stringify({characters:report.length,frames:report.reduce((n,r)=>n+r.exported,0),reports:report},null,2));
  console.log(JSON.stringify({characters:report.length,frames:report.reduce((n,r)=>n+r.exported,0),sourceEdgeWarnings:report.flatMap(r=>r.frames.filter(f=>f.sourceClipped).map(f=>({id:r.id,frame:f.frame}))),folder:pack}));
+ require('./prepare-laminas-webp.cjs')();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
 

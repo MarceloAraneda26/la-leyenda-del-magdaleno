@@ -6,50 +6,51 @@
   <meta name="theme-color" content="#0b1530">
   <title>La Leyenda del Magdaleno</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=0.11.0">
-  <link rel="stylesheet" href="mobile.css?v=0.11.0">
-  <link rel="stylesheet" href="campaign.css?v=0.11.0">
+  <link rel="stylesheet" href="styles.css?v=0.12.0">
+  <link rel="stylesheet" href="menu.css?v=0.12.0">
+  <link rel="stylesheet" href="mobile.css?v=0.12.0">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script src="src/equipo.js?v=0.11.0"></script><script defer src="src/data.js?v=0.11.0"></script><script defer src="src/extras.js?v=0.11.0"></script>
-  <script defer src="assets/bounds.js?v=0.11.0"></script>
-  <script defer src="src/core.js?v=0.11.0"></script>
-  <script defer src="src/story-data.js?v=0.11.0"></script><script defer src="src/campaign.js?v=0.11.0"></script>
-  <script defer src="src/render.js?v=0.11.0"></script>
-  <script defer src="src/enemies.js?v=0.11.0"></script>
-  <script defer src="src/visuals.js?v=0.11.0"></script>
-  <script defer src="src/powers.js?v=0.11.0"></script>
-  <script defer src="src/melee.js?v=0.11.0"></script>
-  <script defer src="src/cinematica.js?v=0.11.0"></script>
-  <script defer src="src/game.js?v=0.11.0"></script>
-  <script defer src="src/chapter.js?v=0.11.0"></script>
-  <script defer src="src/lanzar.js?v=0.11.0"></script>
-  <script defer src="src/distancia.js?v=0.11.0"></script>
-  <script defer src="src/soundtrack.js?v=0.11.0"></script>
-  <script defer src="src/mobile.js?v=0.11.0"></script>
-  <script defer src="src/mando.js?v=0.11.0"></script><script defer src="src/sonido.js?v=0.11.0"></script>
+  <script src="src/equipo.js?v=0.12.0"></script><script defer src="src/data.js?v=0.12.0"></script><script defer src="src/extras.js?v=0.12.0"></script>
+  <script defer src="assets/bounds.js?v=0.12.0"></script>
+  <script defer src="src/core.js?v=0.12.0"></script>
+  <script defer src="src/story-data.js?v=0.12.0"></script><script defer src="src/campaign.js?v=0.12.0"></script>
+  <script defer src="src/render.js?v=0.12.0"></script>
+  <script defer src="src/enemies.js?v=0.12.0"></script>
+  <script defer src="src/visuals.js?v=0.12.0"></script>
+  <script defer src="src/powers.js?v=0.12.0"></script>
+  <script defer src="src/melee.js?v=0.12.0"></script>
+  <script defer src="src/cinematica.js?v=0.12.0"></script>
+  <script defer src="src/game.js?v=0.12.0"></script>
+  <script defer src="src/chapter.js?v=0.12.0"></script>
+  <script defer src="src/lanzar.js?v=0.12.0"></script>
+  <script defer src="src/distancia.js?v=0.12.0"></script>
+  <script defer src="src/soundtrack.js?v=0.12.0"></script>
+  <script defer src="src/mobile.js?v=0.12.0"></script>
+  <script defer src="src/mando.js?v=0.12.0"></script><script defer src="src/sonido.js?v=0.12.0"></script>
 </head>
 <body>
 <main class="shell">
-  <header class="masthead"><a href="index.html" class="brand"><span class="brand-mark">M</span><span>LA LEYENDA<br><strong>DEL MAGDALENO</strong></span></a><div class="top-actions"><span class="build-label">CAPÍTULO 01 · UNA NOCHE PARA LOS CINCO</span><button id="install-button" class="small-button" hidden>INSTALAR</button><button id="fullscreen-button" class="small-button" aria-label="Ampliar juego a pantalla completa" hidden>⛶</button><button id="sound-button" class="small-button" aria-label="Activar sonido">SONIDO: NO</button><button id="pause-button" class="small-button" aria-label="Pausar juego">PAUSA</button></div></header>
+  <header class="cabecera masthead"><a class="marca brand" href="index.html" aria-label="Volver al menú de la campaña"><b>M</b><span class="marca-texto"><strong>ETAPA 1</strong>LA MONTAÑA</span></a><div class="cabecera-botones"><button id="install-button" hidden>INSTALAR</button><button id="fullscreen-button" aria-label="Ampliar juego a pantalla completa" hidden>⛶</button><button id="sound-button" aria-label="Activar sonido">SONIDO: NO</button><button id="pause-button" class="pausa" aria-label="Pausar juego">PAUSA</button></div></header>
   <div class="mobile-status" hidden aria-label="Estado del protagonista"><strong id="mobile-hero">CHELO</strong><span>VIDA <b id="mobile-health">100</b><i><i id="mobile-health-bar"></i></i></span><span>ENERGÍA <b id="mobile-energy">30</b><i><i id="mobile-energy-bar"></i></i></span><span id="mobile-fichas">1/5 AMIGOS<br>0 PTS · 0/6 DESVÍOS</span></div>
   <section class="game-frame" aria-label="Juego La Leyenda del Magdaleno">
     <div id="mobile-callout" class="mobile-callout" hidden aria-hidden="true"><b id="mobile-prompt"></b><span id="mobile-notice"></span></div>
     <div id="mobile-boss" class="mobile-boss" hidden><span id="mobile-boss-name"></span><i><i id="mobile-boss-health"></i></i></div>
     <canvas id="game" width="960" height="540" tabindex="0" aria-label="Plataformas 2D. Flechas para moverse, espacio para saltar, abajo y espacio para bajar de plataformas, abajo para agacharse, Z para golpear, X para lanzar el arma y V para definitiva."></canvas>
-    <div id="title-screen" class="overlay title-screen">
-      <div class="title-copy"><span class="eyebrow">UNA AVENTURA DE AMISTAD Y PENDIENTES VIVIENTES</span><h1>LA LEYENDA <br>DEL <em>MAGDALENO</em></h1><p>Cinco amigos. Una montaña. Una botillería que solo abre una noche al año.</p></div>
-      <div class="selection-heading"><h2>¿Con quién sales esta noche?</h2><span>MISMO CAMINO · CINCO DEFINITIVAS</span></div>
-      <div id="hero-list" class="hero-list" role="group" aria-label="Elegir protagonista"></div>
-      <div class="start-row"><p id="hero-description"></p><div><button id="continue-button" class="secondary" hidden>CONTINUAR</button><button id="start-button" class="primary" disabled>PREPARANDO…</button></div></div>
-      <p id="loading-message" class="loading-message" role="status">Cargando a los cinco amigos…</p>
-    </div>
-    <div id="dialogue" class="dialogue" hidden><div class="dialogue-portrait"><canvas id="portrait" width="80" height="80"></canvas></div><div class="dialogue-copy"><span id="dialogue-speaker"></span><p id="dialogue-text"></p></div><button id="dialogue-skip" class="story-skip" type="button">Saltar conversación</button><button id="dialogue-next" class="dialogue-next">SEGUIR <span>↵</span></button></div>
-    <div id="pause-screen" class="overlay centered-overlay" hidden><div class="modal-card"><span class="eyebrow">LA JUNTA PUEDE ESPERAR UN MOMENTO</span><h2>UN RESPIRO</h2><p id="pause-save-status">Tu progreso se guarda en los puntos de control y al reunir a cada amigo.</p><button id="resume-button" class="primary">VOLVER AL CAMINO</button><button id="menu-button" class="text-button">Volver a la selección</button><div id="pause-fichas" class="ficha-notes"></div></div></div>
-    <div id="ending-screen" class="overlay centered-overlay" hidden><div class="modal-card ending-card"><span class="eyebrow">ETAPA 1 COMPLETADA · LA BÚSQUEDA SIGUE</span><h2>SE AGOTÓ.</h2><p>El Matahombres cerró sin una botella que vender.<br>Abajo, Parral empieza a desaparecer entre la camanchaca.</p><div id="ending-stats" class="ending-stats"></div><a id="ending-continue" class="primary" href="etapa2.html">ETAPA 2 · CORRER POR PARRAL →</a><button id="replay-button" class="text-button">Volver a elegir protagonista</button></div></div>
-    <div id="error-screen" class="overlay centered-overlay" hidden><div class="modal-card"><h2>FALTA UN ARCHIVO</h2><p id="error-message"></p><button onclick="location.reload()" class="primary">VOLVER A INTENTAR</button></div></div>
+    <div id="title-screen" class="capa portada overlay title-screen"><div class="panel">
+      <span class="eyebrow">ETAPA 1 · LA MONTAÑA</span><h1>LA LEYENDA <br>DEL <em>MAGDALENO</em></h1><p class="frase">Cinco amigos, una montaña y una botillería que solo abre una noche al año.</p>
+      <div id="hero-list" class="amigos" role="group" aria-label="Elegir protagonista"></div><p id="hero-description" class="extras-ventaja" aria-live="polite"></p>
+      <div class="acciones"><button id="start-button" class="primary" disabled>CARGANDO…</button><button id="continue-button" class="secondary" hidden>CONTINUAR</button></div>
+      <div class="enlaces"><a class="text-button" href="movil.html">Guía</a><a class="text-button" href="trailer.html">Tráiler</a></div>
+      <p class="ayuda"><span class="solo-teclas"><b>← →</b> mover · <b>ESPACIO</b> saltar · <b>↓</b> agacharse · <b>Z</b> arma · <b>X</b> lanzar · <b>V</b> definitiva · <b>E</b> hablar · <b>ESC</b> pausa · <b>M</b> sonido</span><span class="solo-tactil"><b>◀ ▶</b> mover · <b>SALTAR</b> · <b>AGACHA</b> · <b>ARMA</b> golpea · el botón <b>3/5</b> la lanza · el rayo es tu definitiva</span></p>
+      <p id="loading-message" class="ayuda" role="status"></p>
+    </div></div>
+    <div id="dialogue" class="panel dialogue" hidden><div class="dialogue-portrait"><canvas id="portrait" width="80" height="80"></canvas></div><div class="dialogue-copy"><span id="dialogue-speaker"></span><p id="dialogue-text"></p></div><button id="dialogue-skip" class="text-button story-skip" type="button">Saltar conversación</button><button id="dialogue-next" class="primary dialogue-next">SEGUIR →</button></div>
+    <div id="pause-screen" class="capa overlay" hidden><div class="panel"><span class="eyebrow">LA JUNTA PUEDE ESPERAR UN MOMENTO</span><h2>PAUSA</h2><p id="pause-save-status">Tu progreso se guarda en los puntos de control y al reunir a cada amigo.</p><p id="rotate-screen" class="rotate-screen" hidden>En horizontal el escenario se ve más grande. Puedes girar el celular cuando quieras.</p><div class="acciones"><button id="resume-button" class="primary">SEGUIR</button><button id="menu-button" class="text-button">Volver al menú</button></div><div id="pause-fichas" class="ficha-notes"></div></div></div>
+    <div id="ending-screen" class="capa overlay" hidden><div class="panel"><span class="eyebrow">ETAPA 1 COMPLETADA · LA BÚSQUEDA SIGUE</span><h2>SE AGOTÓ.</h2><p>El Matahombres cerró sin una botella que vender.<br>Abajo, Parral empieza a desaparecer entre la camanchaca.</p><div id="ending-stats" class="ending-stats"></div><div class="acciones"><a id="ending-continue" class="primary" href="etapa2.html">SEGUIR A LA ETAPA 2 →</a><button id="replay-button" class="text-button">Volver al menú</button></div></div></div>
+    <div id="error-screen" class="capa overlay" hidden><div class="panel"><h2>FALTA UN ARCHIVO</h2><p id="error-message"></p><div class="acciones"><button onclick="location.reload()" class="primary">REINTENTAR</button></div></div></div>
   </section>
   <div class="touch-controls" aria-label="Controles táctiles">
     <div class="touch-move"><button data-key="ArrowLeft" aria-label="Izquierda">◀</button><button data-key="ArrowRight" aria-label="Derecha">▶</button><button data-key="ArrowDown" data-action="drop" aria-label="Agacharse" hidden>↓<small>AGACHA</small></button></div>
@@ -61,10 +62,9 @@
       <button data-key="KeyE" aria-label="Interactuar" hidden>✦<small>AYUDAR</small></button>
     </div>
   </div>
-  <div id="rotate-screen" class="rotate-screen" hidden><div><span class="rotate-icon" aria-hidden="true">↻</span><h2>GIRA EL CELULAR</h2><p>La aventura se juega en horizontal,<br>con un pulgar a cada lado.</p><p class="rotate-note">Tu partida queda en pausa.</p></div></div>
   <aside id="touch-onboarding" class="touch-onboarding" hidden><span id="touch-onboarding-text">Izquierda: moverte. Derecha: saltar, golpear y lanzar tu arma.</span><button id="touch-onboarding-dismiss" aria-label="Cerrar ayuda de controles">ENTENDIDO</button></aside>
   <p id="mobile-hint" class="mobile-hint">Puedes jugar en vertical o girar el celular para ampliar el escenario.</p>
-  <footer class="controls"><div><kbd>←</kbd><kbd>→</kbd> MOVER <kbd>ESPACIO</kbd> SALTAR <kbd>↓</kbd> AGACHARSE <kbd>Z</kbd> ARMA <kbd>X</kbd> LANZAR <kbd>V</kbd> DEFINITIVA <kbd>E</kbd> HABLAR</div><div><kbd>ESC</kbd> PAUSA <kbd>M</kbd> SONIDO <a href="movil.html">GUÍA</a><a href="etapa2.html">ETAPA 2</a><a href="etapa3.html">ETAPA 3</a><a href="trailer.html">TRÁILER</a></div></footer>
+  <footer class="controls"><div><kbd>←</kbd><kbd>→</kbd> MOVER <kbd>ESPACIO</kbd> SALTAR <kbd>↓</kbd> AGACHARSE <kbd>Z</kbd> ARMA <kbd>X</kbd> LANZAR <kbd>V</kbd> DEFINITIVA <kbd>E</kbd> HABLAR</div><div><kbd>ESC</kbd> PAUSA <kbd>M</kbd> SONIDO</div></footer>
   <p class="sr-only" id="accessible-status" aria-live="polite"></p>
 </main>
 </body>

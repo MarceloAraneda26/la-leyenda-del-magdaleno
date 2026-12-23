@@ -1,0 +1,121 @@
+/* Menús de las ocho etapas: cabecera, portada, pausa, derrota, cierre, preguntas y avisos con un mismo aspecto.
+ * Va antes que la hoja de cada etapa, para que lo propio de ella mande sin apilar excepciones, y antes de src/equipo.js.
+ * Cada etapa conserva su fondo y cambia solo --acento: se usa en el antetítulo, el borde superior y los detalles.
+ * La disposición propia de cada etapa (marcadores, botones de juego, recibo, estadísticas) sigue en su hoja. */
+:root{--ink:#f0e9d9;--muted:#a9bac9;--suave:#c6d4dc;--amber:#edb55b;--teal:#48cbb4;--line:#30475a;--panel:#12283a;--night:#081725;
+ --acento:#62d3bd;--foco:#8fe3d0;--radio:3px;--cabecera:48px;--barra:#0b1828;--letra:'Segoe UI',system-ui,sans-serif}
+html[data-campaign-stage="1"]{--acento:#9cc3f0}html[data-campaign-stage="2"]{--acento:#b7cbd6}html[data-campaign-stage="3"]{--acento:#f2a882}html[data-campaign-stage="4"]{--acento:#dcaee0}
+html[data-campaign-stage="5"]{--acento:#62cfe0}html[data-campaign-stage="6"]{--acento:#8fdca0}html[data-campaign-stage="7"]{--acento:#c9de7c}html[data-campaign-stage="8"]{--acento:#5fe3c0}
+@media(orientation:landscape) and (max-height:500px){:root{--cabecera:44px}}
+[hidden]{display:none!important}
+:is(button,a,input):focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+
+/* Cabecera: marca (vuelve al menú de la campaña), etapa, avance si lo hay, SONIDO y PAUSA. */
+.cabecera{display:flex;align-items:center;gap:10px;min-width:0;height:var(--cabecera);padding:0 14px;border-bottom:1px solid var(--line);background:var(--barra);color:var(--ink);font:400 14px/1.5 var(--letra);z-index:12}
+.marca{display:flex;align-items:center;gap:10px;min-width:44px;min-height:44px;margin-right:auto;color:var(--ink);text-decoration:none;overflow:hidden;outline-offset:-3px!important}
+.marca>b{flex:none;width:32px;height:32px;border:2px solid var(--amber);color:var(--amber);font:900 20px/28px var(--letra);text-align:center}
+.marca-texto{min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--suave);font:700 12px/1.35 var(--letra);letter-spacing:1px}
+.marca-texto strong{display:block;color:var(--acento);font-weight:800}
+.cabecera-botones{display:flex;align-items:center;gap:8px;flex:none}
+/* Se ven de 36 px, pero el toque abarca 44: el marco es un ::before más bajo que el botón. */
+.cabecera button{position:relative;isolation:isolate;min-width:44px;height:44px;min-height:44px;padding:0 11px;border:0;border-radius:var(--radio);background:none;color:#d5e0e4;font:700 12px/1.2 var(--letra);letter-spacing:.5px;white-space:nowrap}
+.cabecera button::before{content:'';position:absolute;inset:4px 0;z-index:-1;border:1px solid #47647a;border-radius:var(--radio);background:#14293c}
+.cabecera button:hover::before{border-color:var(--amber)}
+/* Sin partida no hay nada que detener ni avance que mostrar; con un panel abierto, la pausa ya está hecha. */
+.cabecera button:disabled,body:has(.capa:not([hidden])) .cabecera .pausa,body:has(.portada:not([hidden])) .cabecera .avance{display:none}
+
+/* Capas sobre la escena: dejan ver el fondo de la etapa alrededor del panel. */
+.capa{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px;overflow:auto;overscroll-behavior:contain;background:#06132099;color:var(--ink);font:400 14px/1.5 var(--letra)}
+.capa.portada{background:#06132066}
+.panel{width:min(550px,100%);padding:22px 24px;border:1px solid #47647a;border-top:3px solid var(--acento);border-radius:var(--radio);background:linear-gradient(145deg,#1b3446f0,#0c1d2cf5);box-shadow:0 16px 50px #0006;color:var(--ink);font-family:var(--letra);text-align:center}
+.eyebrow{color:var(--acento);font:700 12px/1.4 var(--letra);letter-spacing:1.5px}
+.panel h1,.panel h2{margin:8px 0 10px;color:var(--amber);font:900 clamp(24px,5vw,38px)/1.08 var(--letra);letter-spacing:-.3px}
+.panel em{color:var(--ink);font-style:normal}
+.panel p{margin:8px 0;color:var(--suave);font:400 14px/1.55 var(--letra)}
+.panel .error{color:#ffbc9a}
+
+/* Botones: uno principal ámbar, el resto secundario y, para salir, uno de texto. */
+.primary,.secondary{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:10px 22px;border:1px solid;border-radius:var(--radio);font:800 13px/1.25 var(--letra);letter-spacing:.6px;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.primary{border-color:var(--amber);background:var(--amber);color:#20180d;box-shadow:0 3px 0 #8b672c}.primary:hover{background:#ffd18b}
+.primary:disabled{opacity:.6;cursor:wait}
+.secondary{border-color:#557083;background:#223849;color:var(--ink);box-shadow:0 3px 0 #0d1a26}.secondary:hover{border-color:var(--amber)}
+:is(.primary,.secondary) small{display:block;margin-top:3px;font:400 13px/1.25 var(--letra);letter-spacing:0}
+.text-button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:4px 12px;border:0;border-radius:var(--radio);background:none;color:var(--suave);font:600 13px/1.3 var(--letra);letter-spacing:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.text-button:hover{color:#fff}
+/* Dos enlaces seguidos quedan juntos, pero sus zonas de toque de 44 px no se enciman. */
+.acciones{--hueco:10px;display:flex;flex-direction:column;align-items:stretch;gap:var(--hueco);margin-top:16px}.acciones .text-button{align-self:center;margin:-2px 0 0}.acciones .text-button+.text-button{margin-top:calc(-1*var(--hueco))}
+
+/* Portada: antetítulo, título, una frase, las ocho etapas, los amigos, su ventaja, comenzar, ajustes y ayuda. */
+.portada .panel{width:min(780px,100%);padding:20px 26px 12px;background:linear-gradient(145deg,#1b3446e6,#0c1d2ceb);text-align:left}
+.portada h1{margin:4px 0 8px;color:var(--ink);font-size:clamp(26px,min(6vw,6dvh),46px);line-height:1.04}.portada h1 em{color:var(--amber)}
+.portada .frase{margin:0 0 10px}
+.campaign-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.campaign-nav>span{grid-column:1/-1;color:var(--muted);font:700 12px/1.3 var(--letra);letter-spacing:.7px}
+.campaign-nav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:3px 2px 5px;border:1px solid #567682;border-radius:var(--radio);background:#142b3bd9;color:#eacb96;font:700 12px/1.3 var(--letra);text-align:center;text-decoration:none;white-space:nowrap}
+.campaign-nav a:hover{border-color:var(--amber)}
+.campaign-nav a[aria-current=page]{border-color:var(--acento);background:#2b3d4e;color:#fff;box-shadow:0 0 0 1px var(--acento)}
+.campaign-nav a[aria-disabled=true]{border-color:#3e5263;color:#a3b2be}
+/* El punto que separa y la palabra BLOQUEADA quedan para los lectores de pantalla; a la vista van en dos líneas y con un candado. */
+.campaign-nav i,.campaign-nav [data-estado=bloqueada]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.campaign-nav a:has([data-estado=bloqueada])::before{content:'';order:1;width:12px;height:14px;margin-top:1px;background:currentColor;clip-path:path('M2 6V4a4 4 0 0 1 8 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 6h4V4a2 2 0 0 0-4 0z')}
+.campaign-nav a[data-medalla]::after{content:'';position:absolute;inset:auto 0 0;height:4px;background:var(--medalla)}
+/* Etapa secreta: ocupa toda la fila, en dorado, solo cuando está desbloqueada (local). */
+.campaign-nav a.campaign-secret{grid-column:1/-1;border-color:#d9b25e;background:#3a2c12;color:#ffe2a0;letter-spacing:1px}
+.amigos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.amigos button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;min-height:44px;padding:7px 2px 6px;border:1px solid #496272;border-radius:var(--radio);background:#142b3bd9;color:#d5e0e4;font:700 12px/1.2 var(--letra);letter-spacing:.4px;text-transform:uppercase}
+.amigos button:hover{background:#233c4f}
+.amigos button[aria-pressed=true]{padding:6px 1px 5px;border:2px solid var(--amber);background:#453e2c;color:#ffe4b4}
+.amigos img{display:block;width:100%;height:clamp(44px,10.5dvh,84px);object-fit:contain;image-rendering:pixelated}
+.extras-ventaja{margin:8px 0 0!important;color:var(--acento)!important;font-weight:600!important;font-size:13px!important;line-height:1.35!important}
+.portada .acciones{flex-flow:row wrap;margin-top:12px}
+.enlaces{display:flex;flex-wrap:wrap;gap:0 6px;margin:4px 0 0 -12px}
+.option{display:flex;align-items:center;gap:8px;width:fit-content;min-height:44px;color:var(--suave);font:400 13px/1.3 var(--letra);cursor:pointer}.option input{width:20px;height:20px;margin:0;accent-color:var(--amber)}
+.panel .ayuda{margin:2px 0 6px;color:var(--muted);font-size:12px;line-height:1.6}.ayuda b{color:#ead6ac}
+/* Instrucciones según el equipo: botones en pantalla táctil, teclas en computador. */
+.solo-teclas{display:none!important}
+@media(hover:hover) and (pointer:fine){.solo-teclas{display:revert!important}.solo-tactil{display:none!important}}
+
+/* Medallas: moneda en la portada y bloque en el cierre. */
+[data-medalla=bronce]{--medalla:#c98450}[data-medalla=plata]{--medalla:#c8d3d8}[data-medalla=oro]{--medalla:#f5c542}
+.extras-moneda{display:inline-block;width:14px;height:14px;margin-right:6px;border:2px solid #0006;border-radius:50%;background:var(--medalla);vertical-align:-2px}
+.extras-medalla{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 12px;width:fit-content;max-width:100%;margin:12px auto;padding:8px 14px;border:1px solid var(--medalla);border-radius:var(--radio);background:#0b1b29;color:#e8e3d4;font:400 14px/1.4 var(--letra);text-align:center}
+.extras-medalla strong{color:var(--medalla);font-weight:800;font-size:15px}.extras-medalla small{flex-basis:100%;color:var(--suave);font-size:13px}
+
+/* Conversaciones sin cinemática, etapa bloqueada y preguntas: el mismo panel. */
+.dialog-card{text-align:left}.dialog-card h2{font-size:22px}.dialog-card p{color:var(--ink);font-size:16px}
+.campaign-gate,.aventura-gate,.sonido-pregunta{position:fixed;z-index:100;background:#071421f2}
+.sonido-pregunta{z-index:70;background:#061320cc}.sonido-pregunta .panel{width:min(420px,100%)}.sonido-pregunta h2{font-size:24px}
+.aventura-gate{z-index:60}
+html[data-campaign-stage]:not([data-campaign-ready]) main,.campaign-locked main{visibility:hidden}
+
+/* Avisos durante la partida: un mismo rótulo; dónde se ubica lo decide cada etapa. */
+.runner-notice,.toast,.e4-caption,.radio,.cote-radio,.mando-aviso,.mobile-callout b,.mobile-callout span{border:1px solid #edb55b66;border-radius:var(--radio);background:#0b1b29eb;color:var(--ink);font-family:var(--letra)}
+.mando-aviso{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));z-index:60;max-width:92vw;margin:0;padding:8px 14px;transform:translateX(-50%);font-weight:600;font-size:14px;line-height:1.4;text-align:center;pointer-events:none}
+
+/* Teléfono en vertical y pantallas angostas. */
+@media(max-width:560px){
+ .cabecera{gap:8px;padding:0 8px}.marca{gap:8px}.marca-texto{letter-spacing:.3px}.cabecera-botones{gap:6px}.cabecera button{padding:0 9px;letter-spacing:0}
+ .capa{padding:12px}.panel{padding:18px 16px}
+ .portada .panel{padding:14px 14px 8px}.campaign-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .amigos{gap:5px}.amigos button{letter-spacing:-.2px}
+ .portada .acciones{flex-direction:column}.enlaces{justify-content:center;margin-left:0}
+}
+@media(max-width:359px){.capa{padding:8px}.portada .panel{padding:10px 10px 6px}/* Con INSTALAR no cabe el nombre: el antetítulo lo repite justo debajo. */.cabecera:has(#install-button:not([hidden])) .marca-texto{display:none}.campaign-nav>span{letter-spacing:-.1px;font-size:12px}.amigos button{text-transform:none}}
+/* Los rótulos de la cabecera pasan a dos líneas para dejarle lugar al avance. */
+@media(max-width:374px){.cabecera button{width:min-content;white-space:normal;line-height:14px;padding:0 7px}}
+@media(max-height:600px) and (orientation:portrait){.portada h1{font-size:23px}.portada .frase{display:none}.amigos img{height:44px}}
+/* Teléfono en horizontal: título en una línea y botones en una fila, para que comenzar se vea sin deslizar. */
+@media(orientation:landscape) and (max-height:500px){
+ .capa{padding:6px 12px}.panel{padding:12px 20px}.panel h1,.panel h2{margin:3px 0 6px;font-size:23px}.panel p{margin:5px 0;font-size:13px;line-height:1.4}
+ .acciones{flex-flow:row wrap;justify-content:center;gap:6px 10px;margin-top:8px}.acciones .text-button,.acciones .text-button+.text-button{margin:0}.primary,.secondary{min-height:44px;padding:8px 18px}
+ .extras-medalla{margin:6px auto;padding:4px 12px}
+ /* Opciones: las dos del mismo ancho y LISTO debajo. */
+ .sonido-pregunta .panel:has([data-valor=listo]){width:min(560px,100%)}.acciones:has([data-valor=listo]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}[data-valor=listo]{grid-column:1/-1}
+ .portada .panel{display:flex;flex-wrap:wrap;align-items:flex-start;padding:7px 16px 4px}.portada .panel>*{flex:0 0 100%;min-width:0}
+ .portada h1{margin:0 0 3px;font-size:21px;letter-spacing:0}.panel h1 br{display:none}.portada .frase{margin:0 0 5px;font-size:12px}
+ .campaign-nav{gap:4px;margin-bottom:6px}.amigos{gap:6px}.amigos button{gap:2px;padding:3px 2px}.amigos button[aria-pressed=true]{padding:2px 1px}.amigos img{height:clamp(30px,10.5dvh,46px)}
+ .extras-ventaja{margin-top:4px!important;font-size:12px!important}
+ .portada .panel>.acciones{flex:0 1 auto;justify-content:flex-start;margin:7px 0 4px}.portada .panel>.enlaces{flex:1 1 0;margin:7px 0 0 8px}.enlaces .text-button{padding:4px 8px}
+}
+@media(orientation:landscape) and (max-height:380px){.portada .frase{display:none}}
+@media(prefers-reduced-motion:reduce){.cabecera *,.capa *{transition:none!important}}

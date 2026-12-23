@@ -3,16 +3,27 @@
  * Marcha y curación usan movimiento-v2. Con ?modelos=0 se vuelve al cuerpo articulado para comparar. */
 (() => {
  'use strict';
- const MAN=window.MAGDALENO_COMBAT_ASSETS,MOTION=window.MAGDALENO_MOTION_V2,base='combate-assets-v1/',atlas={},motions={};
- const enabled=!!MAN&&new URLSearchParams(location.search).get('modelos')!=='0';
+ const MAN=window.MAGDALENO_COMBAT_ASSETS,MOTION=window.MAGDALENO_MOTION_V2,COMBAT='combate-assets-v1/',WALK='movimiento-v2/',atlas={},motions={};
+ const L={...MAN?.livianas,...MOTION?.livianas},enabled=!!MAN?.livianas&&!!MOTION?.livianas&&new URLSearchParams(location.search).get('modelos')!=='0';
  const ANIM={jab:'jab',cross:'cruzado',kick:'patada'};
+ // Cada lámina se pide una vez; si falla, se reintenta sola y después queda libre para pedirla de nuevo. Resuelve igual aunque
+ // falle: en ese caso el luchador se dibuja con el cuerpo articulado, nunca invisible.
+ const jobs=new Map(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ function sheet(store,key,src){if(!src||store[key])return Promise.resolve();if(jobs.has(src))return jobs.get(src);
+  const once=()=>new Promise((ok,bad)=>{const img=new Image();img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>{store[key]=img;ok();});img.onerror=bad;img.src=src;});
+  const job=once().catch(()=>wait(900).then(once)).catch(()=>{jobs.delete(src);});jobs.set(src,job);return job;}
+ // Al abrir la página solo lo común a toda partida: las seis tribus y Coté.
  function load(){if(!enabled)return Promise.resolve(false);
-  const jobs=[];for(const [id,ch] of Object.entries(MAN.characters))for(const [side,src] of Object.entries(ch.atlases))jobs.push(new Promise(resolve=>{const img=new Image();img.onload=()=>{atlas[id+'/'+side]=img;resolve();};img.onerror=()=>resolve();img.src=base+src;}));
-  for(const [id,sides]of Object.entries(MOTION?.sets||{}))for(const [side,src]of Object.entries(sides))jobs.push(new Promise(resolve=>{const img=new Image();img.onload=()=>{motions[id+'/'+side]=img;resolve();};img.onerror=()=>resolve();img.src='movimiento-v2/'+src;}));
-  for(const [id,sides]of Object.entries(MOTION?.rivals||{}))for(const [side,src]of Object.entries(sides))jobs.push(new Promise(resolve=>{const img=new Image();img.onload=()=>{motions['rival/'+id+'/'+side]=img;resolve();};img.onerror=()=>resolve();img.src='movimiento-v2/'+src;}));
-  for(const [id,sides]of Object.entries(MOTION?.powers||{}))for(const [side,src]of Object.entries(sides))jobs.push(new Promise(resolve=>{const img=new Image();img.onload=()=>{motions['power/'+id+'/'+side]=img;resolve();};img.onerror=()=>resolve();img.src='movimiento-v2/'+src;}));
-  return Promise.all(jobs).then(()=>Object.keys(atlas).length>0);}
- function has(id){return enabled&&(id==='cote'?!!motions['cote/derecha']&&!!motions['cote/izquierda']:!!atlas[id+'/derecha']&&!!atlas[id+'/izquierda']);}
+  return Promise.all([sheet(motions,'cote',WALK+L.sets.cote),...Object.entries(L.rivals).map(([id,src])=>sheet(motions,'rival/'+id,WALK+src))]).then(()=>true);}
+ // Los luchadores se piden cuando se sabe quiénes pelean: combate, marcha y remate (Pallo, su curación).
+ const done=new Set(),ready=ids=>!enabled||ids.every(id=>done.has(id));
+ function prepare(ids){if(!enabled)return Promise.resolve();
+  return Promise.all([...new Set(ids)].map(id=>Promise.all([sheet(atlas,id,L.combate[id]&&COMBAT+L.combate[id]),sheet(motions,id,L.sets[id]&&WALK+L.sets[id]),
+   id==='pallo'?sheet(motions,'pallo_curacion',WALK+L.sets.pallo_curacion):sheet(motions,'power/'+id,L.powers[id]&&WALK+L.powers[id])]).then(()=>{done.add(id);})));}
+ function has(id){return enabled&&!!(id==='cote'?motions.cote:atlas[id]);}
+ // Las láminas miran a la derecha. La izquierda era su espejo exacto (tools/prepare-laminas-webp.cjs), así que se voltea al dibujar.
+ function paint(g,img,frame,columns,h,body,an,dir){const F=256,k=h/body;g.save();g.imageSmoothingEnabled=false;if(!(dir>0))g.scale(-1,1);
+  g.drawImage(img,frame%columns*F,Math.floor(frame/columns)*F,F,F,-an.x*k,-an.y*k,F*k,F*k);g.restore();}
  // Cuadro según el estado: golpe en curso (mismos tiempos que la simulación), remate, ayuda, golpe recibido o guardia.
  // La marcha avanza sus cuadros por distancia recorrida; no reutiliza cargas de patada.
  const IDLE=[0,7,0,14];
@@ -31,13 +42,12 @@
   if(Math.hypot(a.vx||0,a.vy||0)>30)return 0;
   return IDLE[(Math.floor(time*2.2)+off)%4];}
  // Dibuja el cuadro con el ancla de los pies en (0,0); h es la altura del cuerpo en pantalla.
- function motionDraw(g,id,dir,h,a){const power=a.ultAge>=0||a.special>0,cast=id==='pallo'&&power,side=dir>0?'derecha':'izquierda',img=motions[(cast?'pallo_curacion':power?'power/'+id:id)+'/'+side];if(!img)return false;
+ function motionDraw(g,id,dir,h,a){const power=a.ultAge>=0||a.special>0,cast=id==='pallo'&&power,img=motions[cast?'pallo_curacion':power?'power/'+id:id];if(!img)return false;
   let frame;if(id==='cote')frame=a.shout?2:a.cheer?3:0;else if(power){const def=window.Etapa7Sim.C.powers[id],t=a.ultAge>=0?a.ultAge:(.7-a.special)/.7*def.duration;frame=cast?(t<.16?0:t<.34?1:t<.65?2:3):(t<def.impact*.25?0:t<def.impact-.02?1:t<def.impact+.18?2:3);}else frame=((Math.floor((a.walkPhase||0)/Math.PI*2)%4)+4)%4;
-  const k=h/MOTION.bodyHeight,an=MOTION.anchor[side];g.save();g.imageSmoothingEnabled=false;g.drawImage(img,frame*256,0,256,256,-an.x*k,-an.y*k,256*k,256*k);g.restore();return true;}
- function draw(g,id,dir,frame,h,a){if(id==='cote')return motionDraw(g,id,dir,h,a||{});const side=dir>0?'derecha':'izquierda',img=atlas[id+'/'+side];if(!img)return false;
+  paint(g,img,frame,4,h,MOTION.bodyHeight,MOTION.anchor.derecha,dir);return true;}
+ function draw(g,id,dir,frame,h,a){if(id==='cote')return motionDraw(g,id,dir,h,a||{});const img=atlas[id];if(!img)return false;
   if(a&&a.hurt<=0&&a.attackAge<0&&((a.ultAge>=0||a.special>0)||(a.ultAge<0&&!a.special&&Math.hypot(a.vx||0,a.vy||0)>30))&&motionDraw(g,id,dir,h,a))return true;
-  const ch=MAN.characters[id],F=MAN.frame.width,k=h/MAN.frame.bodyHeight,an=ch.anchor[side],col=frame%ch.columns,row=Math.floor(frame/ch.columns);
-  g.save();g.imageSmoothingEnabled=false;g.drawImage(img,col*F,row*F,F,F,-an.x*k,-an.y*k,F*k,F*k);g.restore();return true;}
- function drawRival(g,e,time,h){const side=e.face>0?'derecha':'izquierda',img=enabled&&motions['rival/'+e.type+'/'+side];if(!img)return false;const def=window.Etapa7Sim.C.rivals[e.type],striking=e.attackAge>=def.wind-.025&&e.attackAge<def.wind+.18,frame=striking?(e.combo===2?3:2):e.attackAge>=0||e.stun>0||!e.moving?0:Math.floor((e.walkPhase||0)/Math.PI*2)%2,k=h/MOTION.bodyHeight,an=MOTION.anchor[side];g.save();g.imageSmoothingEnabled=false;if(e.hit>0)g.globalAlpha*=.72;g.drawImage(img,frame*256,0,256,256,-an.x*k,-an.y*k,256*k,256*k);g.restore();return true;}
- window.Etapa7Sprites={load,has,frameFor,draw,drawRival,enabled};
+  const ch=MAN.characters[id];paint(g,img,frame,ch.columns,h,MAN.frame.bodyHeight,ch.anchor.derecha,dir);return true;}
+ function drawRival(g,e,time,h){const img=enabled&&motions['rival/'+e.type];if(!img)return false;const def=window.Etapa7Sim.C.rivals[e.type],striking=e.attackAge>=def.wind-.025&&e.attackAge<def.wind+.18,frame=striking?(e.combo===2?3:2):e.attackAge>=0||e.stun>0||!e.moving?0:Math.floor((e.walkPhase||0)/Math.PI*2)%2;g.save();if(e.hit>0)g.globalAlpha*=.72;paint(g,img,frame,4,h,MOTION.bodyHeight,MOTION.anchor.derecha,e.face);g.restore();return true;}
+ window.Etapa7Sprites={load,prepare,ready,has,frameFor,draw,drawRival,enabled};
 })();

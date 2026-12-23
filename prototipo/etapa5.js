@@ -65,7 +65,7 @@
     drawer?.render(sim,reduceMotion?1/60:dt,mode);A.music(mode==='play'?'agua':mode==='dialog'||mode==='end'?'calma':'');requestAnimationFrame(frame);
   }
   for(const id of M.order){const button=document.createElement('button');button.className='hero';button.dataset.hero=id;button.type='button';button.setAttribute('aria-pressed',String(hero===id));const img=document.createElement('img');img.src='../assets/'+id+'.png';img.alt='';const name=document.createElement('span');name.textContent=M.heroes[id].name;button.append(img,name);button.onclick=()=>select(id);$('heroes').append(button);}select(hero);
-  $('sound').onclick=()=>A.toggle();A.onChange(on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');$('sound').querySelector('span').textContent=on?'SONIDO':'SILENCIO';});
+  $('sound').onclick=()=>A.toggle();A.onChange(on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');$('sound').querySelector('span').textContent='SONIDO: '+(on?'SÍ':'NO');});
   $('start').onclick=()=>{A.init();begin();};$('continue').onclick=()=>{A.init();hero=saved.hero;select(hero);begin(true);};$('pause').onclick=()=>{if(mode==='play'){setMode('paused');$('resume').focus();}};
   $('resume').onclick=()=>{setMode('play');canvas.focus();};$('restart').onclick=resetAtCheckpoint;
   $('menu').onclick=()=>{save();$('continue').hidden=false;setMode('title');$('start').focus();};$('next').onclick=advance;$('skip').onclick=skip;
@@ -96,7 +96,7 @@
   async function load(){try{
     await window.MagdalenoSwim?.load();
     await Promise.all([...M.order,'cote'].map(id=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{images[id]=image;resolve();};image.onerror=()=>reject(new Error('No se pudo cargar '+M.heroes[id]?.name+'; recarga la página.'));image.src='../assets/'+id+'.png';})));
-    drawer=window.Etapa5Draw.make(canvas,images,bounds);drawer.resize();if(M.Cinematica)cine=M.Cinematica.hook({stage:canvas.parentElement,dialog:$('dialog'),next:$('next'),skip:$('skip'),images,bounds:M.assetBounds});loadOK=true;$('start').disabled=false;$('start').textContent='INICIAR INMERSIÓN';$('continue').hidden=!saved||saved.completed;setMode('title');reflect();
+    drawer=window.Etapa5Draw.make(canvas,images,bounds);drawer.resize();if(M.Cinematica)cine=M.Cinematica.hook({stage:canvas.parentElement,dialog:$('dialog'),next:$('next'),skip:$('skip'),images,bounds:M.assetBounds});loadOK=true;$('start').disabled=false;$('start').textContent='INICIAR INMERSIÓN →';$('continue').hidden=!saved||saved.completed;setMode('title');reflect();
   }catch(error){$('load-error').textContent=error.message;$('load-error').hidden=false;$('start').textContent='NO SE PUDO CARGAR';}}
   if(new URLSearchParams(location.search).has('qa'))window.etapa5QA={snapshot:()=>({mode,hero,sim:JSON.parse(JSON.stringify(sim)),view:{...drawer?.view},held:held.size}),start:begin,advance,step:(input,n=1)=>{for(let i=0;i<n;i++)S.step(sim,input,1/60);reflect();return sim;},setPosition:(x,y)=>{sim.x=x;sim.y=y;sim.vx=sim.vy=0;},pause:autoPause};
   load();requestAnimationFrame(frame);

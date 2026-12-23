@@ -36,7 +36,7 @@ Desde 0.10.12 el recorrido mide 2500 m (antes 2100), la niebla avanza más rápi
 | Ánimo de Coté | V | ÁNIMO. |
 | Pausa | Escape o P | PAUSA. Girar o salir de la aplicación también pausa. |
 
-El menú funciona en vertical. La persecución pide el celular en horizontal. Los controles principales admiten dos toques simultáneos.
+El menú funciona en vertical. La persecución se juega en vertical o en horizontal. Los controles principales admiten dos toques simultáneos.
 
 ## Obstáculos y camanchaca
 

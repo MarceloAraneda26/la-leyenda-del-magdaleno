@@ -1,6 +1,6 @@
 # La Leyenda del Magdaleno
 
-## Versión móvil 0.11.0 · campaña de ocho etapas
+## Versión móvil 0.12.0 · campaña de ocho etapas
 
 La etapa 4 cierra la leyenda: la botella de la Vieja Califa era falsa y la camanchaca lleva al protagonista a sus recuerdos del colegio. De vuelta en el presente, el equipo completo atraviesa la ciudad contra pasteros y viejas sapas hasta los arcades de Don Mario, donde el último Magdaleno se gana en un PONG. [Jugar la etapa 4](etapa4.html) · [Diseño](ETAPA_4.md).
 
@@ -8,7 +8,7 @@ Los cierres de las etapas 2 y 3 tienen conversaciones con retratos, avance manua
 
 La campaña se juega en orden: **1. El Matahombres de la montaña → 2. El Vecino → 3. La Vieja Califa de El Muñeco → 4. Los arcades de Don Mario**, y luego «La fórmula imposible»: **5. La Balsa → 6. Reparto en Parral → 7. Plaza de Parral → 8. Fórmula del caos**. Completar una etapa desbloquea la siguiente. El menú muestra el progreso y los enlaces directos también respetan los bloqueos. Las etapas desbloqueadas se pueden repetir sin perder acceso a las posteriores.
 
-[Jugar la campaña](index.html?v=0.11.0).
+[Jugar la campaña](index.html?v=0.12.0).
 
 Los desbloqueos se guardan en este navegador y dispositivo, aparte de los puntos de control. Las partidas válidas anteriores se reconocen al actualizar: una partida de etapa 2 conserva el acceso a la 2; una de etapa 3 conserva el acceso a las tres. No se borran las partidas existentes. Si el navegador impide el guardado permanente, se intenta conservar la campaña durante la pestaña.
 
@@ -20,7 +20,7 @@ La etapa 1 termina sin stock: el Matahombres cierra y manda al grupo a buscar en
 
 La etapa 2 termina con los seis bajo el acoplado de un camión, frente al clandestino «El Vecino». Coté los guía hasta el refugio y después vuelve a tranquilizar a sus amigos. La compra del licor queda para la etapa 3. Los guardados de las dos etapas se conservan por separado.
 
-La plataforma principal es el celular en horizontal, con controles de dos pulgares, cámara que acompaña los saltos, botones contextuales y guardado local. El menú funciona en vertical; la partida pide girar el teléfono. Escritorio conserva el teclado.
+La plataforma principal es el celular, en vertical o en horizontal, con controles de dos pulgares, cámara que acompaña los saltos, botones contextuales y guardado local. Girar el teléfono deja la partida en pausa y la conserva. Escritorio usa teclado o control de consola.
 
 Los siete enemigos comunes son patrulleros humanoides de masilla de 86–96 píxeles, con máscaras, puños y marcha articulada. Las facturas, teléfonos, carpetas y relojes aparecen en sus protecciones. Sus cuerpos y manos usan las mismas dimensiones que el combate. [Ver los diseños](auditoria_villanos/patrulleros_humanoides.png) · [Comparar su escala con Marcelo](auditoria_villanos/escala_en_juego.png).
 
@@ -122,6 +122,7 @@ Esta es una primera versión jugable. Los escenarios reproducen la dirección vi
 ## Archivos
 
 - index.html y styles.css: interfaz, selector, diálogos y controles.
+- menu.css: cabecera, portadas, paneles y botones comunes a las ocho etapas; cada etapa define solo su color de acento.
 - src/data.js: personajes, zonas, frases y guion.
 - src/core.js: entrada, colisiones, carga de imágenes y audio.
 - src/render.js: escenarios, enemigos y animación por piezas.

@@ -14,7 +14,7 @@ S.makeObstacles=seed=>{const random=M.rng(seed^0x78b3),rows=[];let i=0;for(let a
  for(const [j,lane]of lanes.entries())rows.push({id:'scooter-'+i+'-'+j,at,lane,kind:at>=S.downhillAt?'car':i%4===0?'hole':i%4===1?'cone':'car',color:Math.floor(random()*5),checked:false});i++;
  }return rows;};
 // Plano de 62 a 72 m/s y bajada de 96 a 115 m/s (30-11: antes 50 a 58 y 78 a 95, y antes aún 35 a 41 y 58 a 78).
-// El lienzo siempre mide 960 px de ancho: con el conductor al 24 % se ven unos 304 m hacia adelante,
+// En horizontal el lienzo mide 960 px de ancho: con el conductor al 24 % se ven unos 304 m hacia adelante (297 m en vertical, ver encuadre en scooter-render.js),
 // cerca de 3,8 s en el plano y 2,4 s en la bajada a velocidad máxima. La racha suma hasta un 12 % (S.streakBonus).
 // A 129 m/s el scooter avanza 2,15 m por paso, menos que la zona de choque de 4 m de hoyos y conos.
 S.nominalSpeed=distance=>distance<S.downhillAt?62+Math.min(10,distance/500):96+Math.min(19,(distance-S.downhillAt)/50);

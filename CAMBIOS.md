@@ -1,5 +1,15 @@
 # Cambios de versión
 
+## 0.12.0: En vertical, menús iguales y etapas 7 y 8 más livianas · 22 de diciembre de 2026
+
+- **Las ocho etapas se juegan con el teléfono en vertical.** Las etapas 1 a 4 ya no piden girarlo. Cada una acomoda la cámara, el marcador y los botones, y deja ver los obstáculos con la misma anticipación que en horizontal o más. Girar a mitad de partida la deja en pausa y la conserva. El juego instalado tampoco fuerza la horizontal.
+- **Conversaciones en vertical.** Los grupos grandes van en dos filas para que se vean todas las caras, y el retrato de quien no está en la escena sale solo mientras habla.
+- **Un mismo estilo de menús.** Portadas, cabecera, pausa, derrota, cierre y opciones comparten `menu.css`; cada etapa conserva su color. El menú con las ocho etapas se abre desde cualquiera.
+- **Etapa 7:** de 7,87 a 1,67 MB. **Etapa 8:** de 1,65 a 0,67 MB, con un dibujo menos costoso. Las láminas pasan a WebP sin pérdida y un solo lado: el otro se dibuja en espejo.
+- **Correcciones.** Los amigos ya no se duplican al volver a la portada de la etapa 4. La pelea de la etapa 7 no parte sola si se cambió de aplicación durante la carga. La etapa 8 reintenta la carga si falla la red. En pantallas bajas los botones de cierre se ven sin deslizar. En el teléfono los avisos ya no nombran teclas.
+- La guía de controles (`movil.html`) cubre las ocho etapas.
+- Pruebas nuevas: `vertical-etapa1-check`, `vertical-etapas23-check`, `vertical-etapa4-check`, `menus-check` y `peso-check`, en `tools/`.
+
 ## Para volver a jugar: medallas, ventajas, modo tranquilo y control · 22 de diciembre de 2026
 
 Tercera tanda de mejoras de la auditoría del 21 de diciembre.

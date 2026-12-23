@@ -1,14 +1,16 @@
 const primeCampaign=require('./campaign-fixture.cjs');
-/* Tacto real de Chrome emulado, giro, pausa, offline y enlace desde la etapa 1. */
+/* Tacto real de Chrome emulado en vertical y horizontal, giro, pausa, offline y enlace desde la etapa 1. */
 const {chromium}=require('./browser.cjs'),fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'..'),base=process.env.MAGDALENO_BASE_URL||'http://127.0.0.1:4173/';
 (async()=>{const b=await chromium.launch({headless:true,channel:'chrome'});try{const report=[],errors=[];
  for(const [width,height]of [[320,568],[393,852],[844,390],[640,320],[740,360],[1365,768]]){
  const c=await b.newContext({viewport:{width,height},isMobile:width!==1365,hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await primeCampaign(p,1);await p.goto(base+'etapa2.html?qa=1&hero=tobi');await p.waitForFunction(()=>Parral.loaded);assert.equal(await p.locator('[data-hero=tobi]').getAttribute('aria-pressed'),'true');
  const layout=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,menuScroll:document.getElementById('start-menu').scrollHeight,menuHeight:document.getElementById('start-menu').clientHeight}));assert(layout.overflow<=1);await p.locator('#runner-start').scrollIntoViewIfNeeded();await p.locator('#runner-start').tap();
- if(height>width){await p.waitForFunction(()=>!document.getElementById('runner-rotate').hidden);assert.equal(await p.evaluate(()=>Parral.state),'paused');await p.setViewportSize({width:height,height:width});await p.waitForFunction(()=>document.getElementById('runner-rotate').hidden);await p.locator('#runner-resume').tap();}
+ // En vertical se juega de inmediato; girar conserva la partida en pausa y vuelve a vertical para seguir probando ahí.
+ if(height>width){assert.equal(await p.evaluate(()=>Parral.state),'play');assert(await p.locator('#runner-rotate').isHidden());const before=await p.evaluate(()=>Parral.session.distance);
+  for(const size of [{width:height,height:width},{width,height}]){await p.setViewportSize(size);await p.waitForFunction(()=>Parral.state==='paused');assert(await p.evaluate(before=>Parral.session.distance>=before,before));assert(await p.locator('#runner-rotate').isHidden());await p.locator('#runner-resume').tap();await p.waitForFunction(()=>Parral.state==='play');}}
  await p.evaluate(()=>{__parral.setManual();Parral.session.distance=240;Parral.session.obstacles=[];__parral.step();});
- if(width!==1365){const controls=await p.locator('#runner-touch button').evaluateAll(bs=>bs.map(b=>({key:b.dataset.key,...b.getBoundingClientRect().toJSON()})));for(const r of controls){assert(r.width>=44&&r.height>=44);assert(r.x>=0&&r.y>=0&&r.right<=Math.max(width,height)+1,JSON.stringify(r));}
+ if(width!==1365){const controls=await p.locator('#runner-touch button').evaluateAll(bs=>bs.map(b=>({key:b.dataset.key,...b.getBoundingClientRect().toJSON()})));for(const r of controls){assert(r.width>=44&&r.height>=44);assert(r.x>=0&&r.y>=0&&r.right<=width+1&&r.bottom<=height+1,JSON.stringify(r));}
  const cd=await c.newCDPSession(p),point=async key=>{const r=await p.locator('[data-key='+key+']').boundingBox();return{x:r.x+r.width/2,y:r.y+r.height/2};};const right={...await point('ArrowRight'),id:0},jump={...await point('Space'),id:1};
  await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[right,jump]});await p.evaluate(()=>__parral.step(4));const action=await p.evaluate(()=>Parral.snapshot());assert.equal(action.targetLane,1);assert(action.jumpY>0);await cd.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});assert(await p.evaluate(()=>!Magdaleno.keys.ArrowRight&&!Magdaleno.keys.Space));
  await p.locator('[data-key=KeyV]').tap();await p.evaluate(()=>__parral.step());assert(await p.evaluate(()=>Parral.session.relief>5.9&&Parral.session.cooldown>21.9));

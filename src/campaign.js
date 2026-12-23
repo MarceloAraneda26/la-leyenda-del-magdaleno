@@ -4,7 +4,7 @@
 // Etapas 5 a 8 (La fórmula imposible) viven en prototipo/; el paquete publicado lleva solo sus archivos de juego (tools/aventura-archivos.cjs).
 // La etapa 9 secreta se ve solo en el servidor local, salvo que src/data.js la marque como publicada (M.etapa9Publica).
 const localHost=['127.0.0.1','localhost','[::1]'].includes(location.hostname)||location.hostname.endsWith('.localhost');
-const M=window.Magdaleno,key='magdaleno_campaign_v1',paths=['','index.html','etapa2.html','etapa3.html','etapa4.html','prototipo/etapa5.html','prototipo/etapa6.html','prototipo/etapa7.html','prototipo/etapa8.html'],last=8;
+const M=window.Magdaleno,X=window.MagdalenoExtras,key='magdaleno_campaign_v1',paths=['','index.html','etapa2.html','etapa3.html','etapa4.html','prototipo/etapa5.html','prototipo/etapa6.html','prototipo/etapa7.html','prototipo/etapa8.html'],last=8;
 const rootURL=new URL('..',document.currentScript?.src||location.href),prefix=(()=>{const rest=location.pathname.startsWith(rootURL.pathname)?location.pathname.slice(rootURL.pathname.length):'';return'../'.repeat(Math.max(0,rest.split('/').length-1));})();
 // Revisión local: ?libre=1 abre cualquier etapa sin registrar progreso.
 const free=new URLSearchParams(location.search).has('libre');
@@ -53,16 +53,16 @@ C.snapshot=()=>({...sync(),unlocked:Math.min(last,record.completed+1)});
 C.href=(n,hero=record.hero)=>prefix+paths[n]+(heroes.includes(hero)?'?hero='+encodeURIComponent(hero):'');
 C.complete=(n,hero)=>{if(free)return true;if(!C.canEnter(n))return false;record={version:1,completed:Math.max(record.completed,n),hero:heroes.includes(hero)?hero:record.hero};persist();C.refresh();return true;};
 
-function reason(n){if(n>=5)return['','','','','','Completa la etapa 4, en los arcades de Don Mario, para volver a La Balsa.','Completa la etapa 5, en La Balsa, para bajar a Parral.','Completa la etapa 6, el reparto en Parral, para llegar a la plaza.','Completa la etapa 7, el torneo de la plaza, para entrar a la bodega.'][n]+(record.completed<n-1?' Te faltan etapas anteriores.':'');return n===4?(record.completed<2?'Completa las etapas anteriores para llegar a la última.':'Completa la etapa 3, en Buenos Aires, para seguir con la última.'):n===2?'Completa la etapa 1, en la montaña, para continuar hacia Parral.':record.completed<1?'Completa primero la etapa 1 y después la etapa 2 para llegar a Buenos Aires.':'Completa la etapa 2, en Parral, para subir al scooter.';}
+function reason(n){if(n>=5)return['','','','','','Completa la etapa 4, en los arcades de Don Mario, para volver a La Balsa.','Completa la etapa 5, en La Balsa, para bajar a Parral.','Completa la etapa 6, el reparto en Parral, para llegar a la plaza.','Completa la etapa 7, el torneo de la plaza, para entrar a la bodega.'][n]+(record.completed<n-1?' Te faltan etapas anteriores.':'');return n===4?(record.completed<2?'Completa las etapas anteriores para llegar a la última.':'Completa la etapa 3, en Buenos Aires, para llegar a los arcades de Don Mario.'):n===2?'Completa la etapa 1, en la montaña, para continuar hacia Parral.':record.completed<1?'Completa primero la etapa 1 y después la etapa 2 para llegar a Buenos Aires.':'Completa la etapa 2, en Parral, para subir al scooter.';}
 function closeGate(){if(!gate)return;gate.remove();gate=null;document.querySelector('main').inert=false;document.documentElement.classList.remove('campaign-locked');}
 C.showGate=(n,required=false)=>{
  sync();if(gate)gate.remove();permanent=required;
- gate=document.createElement('section');gate.id='campaign-gate';gate.className='campaign-gate';gate.setAttribute('role','dialog');gate.setAttribute('aria-modal','true');gate.setAttribute('aria-labelledby','campaign-gate-title');gate.tabIndex=-1;
+ gate=document.createElement('section');gate.id='campaign-gate';gate.className='capa campaign-gate';gate.setAttribute('role','dialog');gate.setAttribute('aria-modal','true');gate.setAttribute('aria-labelledby','campaign-gate-title');gate.tabIndex=-1;
  const card=document.createElement('div'),eyebrow=document.createElement('span'),title=document.createElement('h1'),copy=document.createElement('p'),link=document.createElement('a');
  eyebrow.className='eyebrow';eyebrow.textContent='LA LEYENDA DEL MAGDALENO · CAMPAÑA';title.id='campaign-gate-title';title.textContent='ETAPA '+n+' BLOQUEADA';copy.textContent=reason(n);
- const next=Math.min(n-1,record.completed+1);link.className='primary';link.href=C.href(next);link.textContent=(record.completed?'CONTINUAR EN':'JUGAR')+' LA ETAPA '+next+' →';
- card.append(eyebrow,title,copy,link);
- if(!required){const back=document.createElement('button');back.className='text-button';back.textContent='Volver al menú';back.onclick=()=>{closeGate();document.querySelector('[data-campaign-link="'+n+'"]')?.focus();};card.append(back);}
+ const next=Math.min(n-1,record.completed+1);link.className='primary';link.href=C.href(next);link.textContent=(record.completed?'SEGUIR EN':'JUGAR')+' LA ETAPA '+next+' →';
+ card.className='panel';const acciones=document.createElement('div');acciones.className='acciones';acciones.append(link);card.append(eyebrow,title,copy,acciones);
+ if(!required){const back=document.createElement('button');back.className='text-button';back.textContent='Volver al menú';back.onclick=()=>{closeGate();document.querySelector('[data-campaign-link="'+n+'"]')?.focus();};acciones.append(back);}
  gate.append(card);document.body.append(gate);document.querySelector('main').inert=true;document.documentElement.classList.add('campaign-locked');gate.focus({preventScroll:true});
 };
 C.require=n=>{if(C.canEnter(n))return true;C.showGate(n,true);return false;};
@@ -73,15 +73,14 @@ C.refresh=()=>{
   const n=paths.findIndex((p,i)=>i>=2&&url.pathname.endsWith('/'+p));if(n<2)return;
   const locked=n>record.completed+1;link.dataset.campaignLink=n;link.setAttribute('aria-disabled',String(locked));link.classList.toggle('campaign-link-locked',locked);link.title=locked?reason(n):'Etapa '+n+' disponible';
  });
- document.querySelectorAll('[data-campaign-status]').forEach(label=>{label.textContent=record.completed===last?'CAMPAÑA COMPLETADA · PUEDES REPETIR LAS '+(last===8?'OCHO':'CUATRO')+' ETAPAS':'CAMPAÑA · '+record.completed+'/'+last+' ETAPAS COMPLETADAS';});
- document.querySelectorAll('.campaign-nav a[data-stage]').forEach(link=>{const n=Number(link.dataset.stage);link.href=C.href(n);link.textContent='ETAPA '+n+(n>record.completed+1?' · BLOQUEADA':n<=record.completed?' · ✓':' · JUGAR');if(n===stage)link.setAttribute('aria-current','page');});
+ X.pintarEtapas(record.completed,n=>C.href(n));
  // Etapa secreta (prototipo/etapa9.html): en local o publicada (M.etapa9Publica), y solo si el final de la etapa 8 escribió magdaleno_secreto_v1.
  const secret=(localHost||M.etapa9Publica===true)&&(s=>s?.version===1&&s.unlocked===true)(read('magdaleno_secreto_v1'));
  document.querySelectorAll('.campaign-nav').forEach(nav=>{let link=nav.querySelector('a[data-secret]');if(secret&&!link){link=document.createElement('a');link.dataset.secret='';link.className='campaign-secret';link.href=prefix+'prototipo/etapa9.html';link.textContent='★ ETAPA SECRETA';nav.append(link);}else if(!secret&&link)link.remove();});
  if(stage>record.completed+1){if(!gate||permanent)C.showGate(stage,true);}else if(gate&&permanent)closeGate();
 };
-const menu=document.querySelector('#title-screen .selection-heading,#start-menu .runner-heroes,#e4-title .runner-heroes');
-if(menu){const nav=document.createElement('nav');nav.className='campaign-nav';nav.setAttribute('aria-label','Progreso de la campaña');const status=document.createElement('span');status.dataset.campaignStatus='';nav.append(status);for(let n=1;n<=last;n++){const link=document.createElement('a');link.href=prefix+paths[n];link.dataset.stage=n;nav.append(link);}menu.before(nav);}
+const menu=document.querySelector('.portada .amigos');
+if(menu)X.menuEtapas(menu).querySelectorAll('a').forEach((link,i)=>{link.href=prefix+paths[i+1];});
 document.addEventListener('click',event=>{const link=event.target.closest('a[data-campaign-link]');if(link&&!C.canEnter(Number(link.dataset.campaignLink))){event.preventDefault();event.stopImmediatePropagation();C.showGate(Number(link.dataset.campaignLink),stage>record.completed+1);}},true);
 document.addEventListener('keydown',event=>{if(!gate)return;if(event.key==='Escape'&&!permanent){closeGate();return;}if(event.key==='Tab'){const items=[...gate.querySelectorAll('a,button')],first=items[0],last=items.at(-1);if(event.shiftKey&&(document.activeElement===first||document.activeElement===gate)){event.preventDefault();last.focus();}else if(!event.shiftKey&&(document.activeElement===last||document.activeElement===gate)){event.preventDefault();first.focus();}}});
 window.addEventListener('storage',event=>{if([key,M.SAVE_KEY,'magdaleno_parral_v1','magdaleno_scooter_v1','magdaleno_secreto_v1',null].includes(event.key))C.refresh();});

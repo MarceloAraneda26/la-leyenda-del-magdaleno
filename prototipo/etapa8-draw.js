@@ -25,31 +25,55 @@
   t:icon(g=>{g.fillStyle='#ffffff30';g.strokeStyle='#e9f7ff';g.lineWidth=2;g.beginPath();g.rect(9,8,14,22);g.fill();g.stroke();g.fillStyle='#e9f7ff';g.fillRect(13,3,6,6);g.fillStyle='#ffd65a';g.beginPath();g.moveTo(11,11);g.lineTo(21,11);g.lineTo(16,19);g.closePath();g.fill();g.beginPath();g.moveTo(16,19);g.lineTo(21,28);g.lineTo(11,28);g.closePath();g.fill();})};
  const darks=new WeakMap();
  function silhouette(img){let c=darks.get(img);if(c)return c;c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#08050c';g.fillRect(0,0,c.width,c.height);darks.set(img,c);return c;}
+ // Piso, techo y paredes se escriben directo en los píxeles de la imagen chica: en un celular es mucho más barato que pedirle
+ // al lienzo cientos de columnas por cuadro. Las texturas quedan ya oscurecidas en 64 pasos (error menor que 2 de 255).
+ // Se guardan por columnas, con la primera y la última fila repetidas: así cada columna de pantalla lee memoria seguida y puede
+ // mezclar dos filas vecinas (suavizado vertical) sin revisar los bordes.
+ const PASOS=64,LADO=8,ALTO=TS+2,MAXSOMBRA=.82,paredes=new Map();
+ function pared(tile){let c=paredes.get(tile);if(c)return c;c=document.createElement('canvas');c.width=c.height=TS*LADO;const g=c.getContext('2d',{willReadFrequently:true});
+  for(let i=0;i<PASOS;i++){const x=i%LADO*TS,y=Math.floor(i/LADO)*TS;g.drawImage(T[tile]||T['#'],x,y);g.fillStyle=`rgba(8,5,12,${i/(PASOS-1)*MAXSOMBRA})`;g.fillRect(x,y,TS,TS);}
+  const de=new Int32Array(g.getImageData(0,0,c.width,c.height).data.buffer),px=new Int32Array(PASOS*TS*ALTO);
+  for(let i=0,o=0;i<PASOS;i++)for(let x=0;x<TS;x++)for(let y=-1;y<=TS;y++)px[o++]=de[(Math.floor(i/LADO)*TS+Math.max(0,Math.min(TS-1,y)))*TS*LADO+i%LADO*TS+x];paredes.set(tile,px);return px;}
+ const rgb=h=>{const n=h.length<5?[...h.slice(1)].map(c=>c+c).join(''):h.slice(1);return[0,2,4].map(i=>parseInt(n.slice(i,i+2),16));};
+ const mezcla=(a,b,t)=>(255<<24|Math.round(a[2]+(b[2]-a[2])*t)<<16|Math.round(a[1]+(b[1]-a[1])*t)<<8|Math.round(a[0]+(b[0]-a[0])*t))>>>0;
+ const CIELO=rgb('#0d0a10'),SUELO=rgb('#141214');
+ // Muros del minimapa: no cambian, se pintan una vez por tamaño.
+ let plano=null;
+ function minimapa(cs,dpr){if(plano?.cs===cs&&plano.dpr===dpr)return plano.c;const c=document.createElement('canvas');c.width=Math.round((W*cs+4)*dpr);c.height=Math.round((H*cs+4)*dpr);const g=c.getContext('2d');g.scale(dpr,dpr);g.globalAlpha=.85;g.fillStyle='#0b0a10';g.fillRect(0,0,W*cs+4,H*cs+4);
+  g.fillStyle='#5a5560';for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(S.isWall(S.grid[y][x]))g.fillRect(2+x*cs,2+y*cs,cs,cs);plano={cs,dpr,c};return c;}
  let boss=null;
  function bossSprite(){if(boss)return boss;const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#5a3418';g.fillRect(10,92,108,10);g.fillRect(16,102,6,26);g.fillRect(106,102,6,26);
   window.Etapa8Retos?.enmascarado(g,64,104,96,0,true);g.fillStyle='#e9f7ff55';g.fillRect(24,80,12,12);g.fillRect(92,80,12,12);g.fillStyle='#7ee0c8';g.fillRect(86,76,8,16);boss=c;return c;}
 
- function make(canvas,sprites){const g=canvas.getContext('2d'),low=document.createElement('canvas'),lg=low.getContext('2d'),view={w:960,h:540,dpr:1,RW:320,RH:180,plane:.66};let zbuf=new Float32Array(320);
+ function make(canvas,sprites){const g=canvas.getContext('2d'),low=document.createElement('canvas'),lg=low.getContext('2d',{willReadFrequently:true}),view={w:960,h:540,dpr:1,RW:320,RH:180,plane:.66};let zbuf=new Float32Array(320),marco=null,px=null;
   function resize(){const box=canvas.parentElement.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);view.w=Math.max(1,box.width);view.h=Math.max(1,box.height);view.dpr=dpr;canvas.width=Math.round(view.w*dpr);canvas.height=Math.round(view.h*dpr);
-   const portrait=view.h>view.w;view.RW=portrait?200:320;view.RH=Math.max(120,Math.min(480,Math.round(view.RW*view.h/view.w)));view.plane=portrait?.52:.66;low.width=view.RW;low.height=view.RH;zbuf=new Float32Array(view.RW);}
+   const portrait=view.h>view.w;view.RW=portrait?200:320;view.RH=Math.max(120,Math.min(480,Math.round(view.RW*view.h/view.w)));view.plane=portrait?.52:.66;low.width=view.RW;low.height=view.RH;zbuf=new Float32Array(view.RW);marco=lg.createImageData(view.RW,view.RH);px=new Int32Array(marco.data.buffer);}
   const roomTint={patio:['#2b2a30','#55504a'],emo:['#1f1628','#3e3346'],metal:['#1b1b1e','#4a4038'],tiempo:['#16222c','#3d4a52'],jefe:['#1c0d14','#46222c'],pasillo:['#222','#4a4744']};
-  function draw(s,dt,mode,extra={}){const RW=view.RW,RH=view.RH,p=s.player,dirX=Math.cos(p.a),dirY=Math.sin(p.a),pl=view.plane,plX=-dirY*pl,plY=dirX*pl,focal=RW/2/pl,bob=Math.sin(p.bob)*2*(extra.reduceMotion?0:1),hz=RH/2+bob;
-   const tint=roomTint[s.room]||roomTint.pasillo;let gr=lg.createLinearGradient(0,0,0,hz);gr.addColorStop(0,'#0d0a10');gr.addColorStop(1,tint[0]);lg.fillStyle=gr;lg.fillRect(0,0,RW,hz);
-   gr=lg.createLinearGradient(0,hz,0,RH);gr.addColorStop(0,'#141214');gr.addColorStop(1,tint[1]);lg.fillStyle=gr;lg.fillRect(0,hz,RW,RH-hz);
+  for(const k of Object.keys(roomTint))roomTint[k]=roomTint[k].map(rgb);
+  function draw(s,dt,mode,extra={}){if(!px)resize();const RW=view.RW,RH=view.RH,p=s.player,dirX=Math.cos(p.a),dirY=Math.sin(p.a),pl=view.plane,plX=-dirY*pl,plY=dirX*pl,focal=RW/2/pl,bob=Math.sin(p.bob)*2*(extra.reduceMotion?0:1),hz=RH/2+bob;
+   const tint=roomTint[s.room]||roomTint.pasillo;for(let y=0;y<RH;y++){const c=y+.5;px.fill(c<hz?mezcla(CIELO,tint[0],c/hz):mezcla(SUELO,tint[1],(c-hz)/(RH-hz)),y*RW,(y+1)*RW);}
    for(let x=0;x<RW;x++){const cam=2*x/RW-1,rx=dirX+plX*cam,ry=dirY+plY*cam;let mx=Math.floor(p.x),my=Math.floor(p.y);const ddx=Math.abs(1/rx),ddy=Math.abs(1/ry),stx=rx<0?-1:1,sty=ry<0?-1:1;
     let sdx=rx<0?(p.x-mx)*ddx:(mx+1-p.x)*ddx,sdy=ry<0?(p.y-my)*ddy:(my+1-p.y)*ddy,side=0,hit=null,perp=30,u=0;
     for(let n=0;n<64;n++){if(sdx<sdy){sdx+=ddx;mx+=stx;side=0;}else{sdy+=ddy;my+=sty;side=1;}const c=S.tileAt(mx,my);if(S.isWall(c)||S.isDoor(c)){perp=side===0?sdx-ddx:sdy-ddy;let wx=side===0?p.y+perp*ry:p.x+perp*rx;wx-=Math.floor(wx);
       if(S.isDoor(c)){const d=s.doors.find(d=>d.x===mx&&d.y===my);const o=d?d.open:0;if(wx<o)continue;u=wx-o;}else u=wx;hit=c;break;}}
-    zbuf[x]=perp;if(!hit)continue;const lh=focal/perp,top=hz-lh/2,img=T[hit]||T['#'];let tx=Math.floor(u*TS);if((side===0&&rx>0)||(side===1&&ry<0))tx=TS-1-tx;
-    lg.drawImage(img,tx,0,1,TS,x,top,1,lh);const shade=Math.min(.82,perp/11+(side?.16:0));lg.fillStyle=`rgba(8,5,12,${shade})`;lg.fillRect(x,top,1,lh);}
+    zbuf[x]=perp;if(!hit)continue;const lh=focal/perp,top=hz-lh/2;let tx=Math.floor(u*TS);if((side===0&&rx<0)||(side===1&&ry>0))tx=TS-1-tx;
+    const paso=Math.round(Math.min(MAXSOMBRA,perp/11+(side?.16:0))/MAXSOMBRA*(PASOS-1)),tex=pared(hit),from=(paso*TS+tx)*ALTO,y1=Math.min(RH,Math.ceil(top+lh-.5)),dv=TS/lh;
+    // v en punto fijo: los 16 bits bajos son la fracción, y de ella bastan 5 bits para mezclar las dos filas.
+    let y=Math.max(0,Math.ceil(top-.5)),v=((y+.5-top)*dv+.5)*65536|0;const paso16=dv*65536|0;
+    for(let i=y*RW+x;y<y1;y++,i+=RW,v+=paso16){const k=from+(v>>16),a=tex[k],b=tex[k+1];if(a===b){px[i]=a;continue;}const f=v>>11&31,ar=a&0xff00ff,av=a&0xff00;
+     px[i]=-16777216|ar+(((b&0xff00ff)-ar)*f>>5)&0xff00ff|av+(((b&0xff00)-av)*f>>5)&0xff00;}}
+   lg.putImageData(marco,0,0);
    // Objetos y rivales, de atrás hacia adelante.
    const list=[];for(const f of s.foes)list.push({x:f.x,y:f.y,f});for(const it of s.items)if(!it.taken)list.push({x:it.x,y:it.y,it});for(const sh of s.shots)list.push({x:sh.x,y:sh.y,sh});for(const c of s.cards)list.push({x:c.x,y:c.y,card:c});for(const f of s.fx)list.push({x:f.x,y:f.y,fx:f});list.push({x:13.5,y:2.6,boss:true});
    const inv=1/(plX*dirY-dirX*plY);for(const o of list){const dx=o.x-p.x,dy=o.y-p.y;o.tx=inv*(dirY*dx-dirX*dy);o.ty=inv*(-plY*dx+plX*dy);}
    list.filter(o=>o.ty>.15).sort((a,b)=>b.ty-a.ty).forEach(o=>sprite(o));
    function column(img,sx,sy,sw,sh,cx,wWorld,hWorld,lift,o,alpha=1){const sc=focal/Math.max(o.ty,o.f?1.6:0),w=wWorld*sc,h=hWorld*sc,bottom=hz+sc*.5-lift*sc,left=cx-w/2;const x0=Math.max(0,Math.floor(left)),x1=Math.min(RW-1,Math.ceil(left+w));
-    if(alpha<1)lg.globalAlpha=alpha;for(let x=x0;x<=x1;x++){if(o.ty>=zbuf[x])continue;const u=(x-left)/w;if(u<0||u>=1)continue;lg.drawImage(img,sx+Math.floor(u*sw),sy,1,sh,x,bottom-h,1,h);}lg.globalAlpha=1;
+    // Los tramos visibles entre paredes se copian enteros, no columna por columna. El medio píxel conserva el muestreo por columna.
+    const px=sw/w,half=sx?px/2:0,runs=[];let a=-1;for(let x=x0;x<=x1+1;x++){const u=(x-left)/w,vis=x<=x1&&o.ty<zbuf[x]&&u>=0&&u<1;if(vis&&a<0)a=x;else if(!vis&&a>=0){runs.push([a,x-a]);a=-1;}}
+    const paint=src=>{for(const [x,n]of runs){const from=sx+(x-left)*px-half;lg.drawImage(src,from,sy,Math.min(n*px,sx+sw-from),sh,x,bottom-h,n,h);}};
+    if(alpha<1)lg.globalAlpha=alpha;paint(img);lg.globalAlpha=1;
     // La distancia oscurece solo la figura: se usa una silueta oscura de la misma lámina.
-    const shade=Math.min(.7,o.ty/12);if(shade>.05){const dark=silhouette(img);lg.globalAlpha=shade*alpha;for(let x=x0;x<=x1;x++){if(o.ty>=zbuf[x])continue;const u=(x-left)/w;if(u<0||u>=1)continue;lg.drawImage(dark,sx+Math.floor(u*sw),sy,1,sh,x,bottom-h,1,h);}lg.globalAlpha=1;}return{top:bottom-h,w,h,bottom};}
+    const shade=Math.min(.7,o.ty/12);if(shade>.05){lg.globalAlpha=shade*alpha;paint(silhouette(img));lg.globalAlpha=1;}return{top:bottom-h,w,h,bottom};}
    function sprite(o){const cx=RW/2*(1+o.tx/o.ty);if(cx<-RW||cx>RW*2)return;
     if(o.f){const f=o.f,dir=cx>RW/2?'izquierda':'derecha';let frame=f.sat?0:f.state==='windup'?(f.kind==='metalero'||f.kind==='flaite'?3:2):f.state==='chase'||f.state==='hide'?Math.floor(s.time*6+f.id)%2:0;
      const img=sprites?.[f.kind+'_'+dir+'_'+frame];if(!img)return;const sat=f.sat,r=column(img,48,56,160,172,cx,sat?.95:.9,sat?.62:.98,sat?-.02:0,o,f.stun>0?.85:1);
@@ -72,8 +96,8 @@
    g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(low,0,0,canvas.width,canvas.height);g.setTransform(view.dpr,0,0,view.dpr,0,0);
    // Mira y minimapa en resolución completa.
    g.strokeStyle='#ffffffb0';g.lineWidth=2;const mx0=view.w/2,my0=view.h/2;g.beginPath();g.moveTo(mx0-8,my0);g.lineTo(mx0-3,my0);g.moveTo(mx0+3,my0);g.lineTo(mx0+8,my0);g.moveTo(mx0,my0-8);g.lineTo(mx0,my0-3);g.moveTo(mx0,my0+3);g.lineTo(mx0,my0+8);g.stroke();
-   if(mode==='play'||mode==='paused'){const cs=view.w<520?3:4,mw=W*cs,mh=H*cs,ox=view.w-mw-8,oy=8;g.globalAlpha=.85;g.fillStyle='#0b0a10';g.fillRect(ox-2,oy-2,mw+4,mh+4);
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=S.grid[y][x];if(S.isWall(c)){g.fillStyle='#5a5560';g.fillRect(ox+x*cs,oy+y*cs,cs,cs);}else if(S.isDoor(c)){const d=s.doors.find(d=>d.x===x&&d.y===y);g.fillStyle=d.open>=1?'#2a2a2a':c==='1'?'#4a8ae0':c==='2'?'#e05a4a':c==='3'?'#c08ae0':'#a07a4a';g.fillRect(ox+x*cs,oy+y*cs,cs,cs);}}
+   if(mode==='play'||mode==='paused'){const cs=view.w<520?3:4,mw=W*cs,mh=H*cs,ox=Math.round((view.w-mw-8)*view.dpr)/view.dpr,oy=8;g.drawImage(minimapa(cs,view.dpr),ox-2,oy-2,mw+4,mh+4);g.globalAlpha=.85;
+    for(const d of s.doors){g.fillStyle=d.open>=1?'#2a2a2a':d.kind==='1'?'#4a8ae0':d.kind==='2'?'#e05a4a':d.kind==='3'?'#c08ae0':'#a07a4a';g.fillRect(ox+d.x*cs,oy+d.y*cs,cs,cs);}
     for(const it of s.items)if(!it.taken&&'kqt'.includes(it.k)){g.fillStyle=it.k==='k'?'#5fa8ff':it.k==='q'?'#ff6a5a':'#ffd65a';g.fillRect(ox+it.x*cs-2,oy+it.y*cs-2,4,4);}
     for(const f of s.foes)if(f.seen&&!f.sat){g.fillStyle='#ff5a4a';g.fillRect(ox+f.x*cs-1,oy+f.y*cs-1,2,2);}
     const ob=S.objective(s);if(Math.sin(s.time*6)>0){g.strokeStyle='#ffd65a';g.lineWidth=1.5;g.strokeRect(ox+ob.x*cs-1,oy+ob.y*cs-1,cs+2,cs+2);}
